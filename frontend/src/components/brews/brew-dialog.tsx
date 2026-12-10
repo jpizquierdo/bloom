@@ -27,6 +27,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
+import { useCurrentUser } from "@/lib/auth"
 import { beanLabel, isFrozen } from "@/lib/domain"
 import {
   MAX_BREWING_NOTES_LENGTH,
@@ -106,6 +107,7 @@ export function BrewDialog({
   recipe,
 }: BrewDialogProps) {
   const feedback = useCrudFeedback()
+  const { user } = useCurrentUser()
   const [showAllBeans, setShowAllBeans] = useState(false)
   // Only a blank create narrows to beans with an open lot of mine: otherwise the preselected bean
   // might be missing from the list.
@@ -165,12 +167,15 @@ export function BrewDialog({
   // On create, default the lot to the bean's most recent OPEN lot (once per bean). This also
   // clears a stale lot when the bean changes; editing keeps the brew's own lot untouched.
   useEffect(() => {
-    if (!open || brew || beanId === "" || !lots) return
+    if (!open || brew || beanId === "" || !lots || !user) return
     if (autoLotBeanRef.current === beanId) return
     autoLotBeanRef.current = beanId
-    const mostRecentOpen = lots.find((lot) => !lot.is_finished && !isFrozen(lot))
+    // Lots are shared: only default to a bag of your own.
+    const mostRecentOpen = lots.find(
+      (lot) => lot.user_id === user.id && !lot.is_finished && !isFrozen(lot),
+    )
     form.setValue("lot_id", mostRecentOpen ? String(mostRecentOpen.id) : "")
-  }, [open, brew, beanId, lots, form])
+  }, [open, brew, beanId, lots, user, form])
 
   const create = useMutation({
     ...brewsCreateBrewMutation(),

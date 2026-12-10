@@ -136,7 +136,8 @@ function BeanDetailPage() {
       cell: ({ row }) => (row.original.price ? formatNumber(row.original.price, 2) : "—"),
     },
     {
-      accessorKey: "is_finished",
+      id: "status",
+      accessorFn: (lot) => (lot.is_finished ? "finished" : isFrozen(lot) ? "frozen" : "open"),
       header: "Status",
       cell: ({ row }) =>
         row.original.is_finished ? (
