@@ -174,7 +174,7 @@ from it, and several may score that brew.
 |---------------|---------------------------------------------------------------------|
 | `user`        | Accounts with a role (`admin` / `user`) and a unique `username` handle. Owns beans, authors brews, makes tastings. |
 | `bean`        | A coffee (farm/lot from a roaster): its stable identity. Shared; `user_id` is the owner (see 1). |
-| `bean_lot`    | One physical bag bought of a bean: roast/purchase date, weight, price, `is_finished`; optional best-before and bag-opened dates, and freezing data (freeze/unfreeze dates: an unfreeze date needs a freeze date and cannot precede it; storage container; notes). An unfinished lot with a freeze date and no unfreeze date is *frozen*: `GET /beans?open_lot=true` (also used to suggest beans when logging a brew) leaves it out, and `?frozen_lot=true` keeps it. Shared; `user_id` is the buyer. |
+| `bean_lot`    | One physical bag bought of a bean: roast/purchase date, weight, price, `is_finished`; optional best-before and bag-opened dates, and freezing data (freeze/unfreeze dates: an unfreeze date needs a freeze date and cannot precede it; storage container; notes). A lot can be frozen in portions, each one a new lot with a bag code (see 26). An unfinished lot with a freeze date and no unfreeze date is *frozen*: `GET /beans?open_lot=true` (also used to suggest beans when logging a brew) leaves it out, and `?frozen_lot=true` keeps it. Shared; `user_id` is the buyer. |
 | `roaster`     | Who roasted the bean. User-creatable, unique on `lower(name)` (see 13). |
 | `brew_method` | Lookup: V60, Espresso, AeroPress… with a category.                  |
 | `equipment`   | Grinders, machines, kettles — one table, `type` discriminator.      |
@@ -601,6 +601,23 @@ login, since tokens are stateless.
 `DISABLE_LOCAL_AUTH` turns `POST /auth/token`, `/auth/recover-password` and
 `/auth/reset-password` into `403` and skips the invite email. The app refuses to start with it
 on but SSO off, or with SSO half-configured. `GET /auth/config` tells the UI which methods exist.
+
+### 26 — Freezing a bag in portions splits the lot
+
+People freeze a bag in several small portions and take them out one at a time, so each portion
+needs its own freeze/unfreeze dates. Since a lot already *is* a bag (decision 1), **each portion
+becomes its own lot** (`POST /lots/{id}/freeze`), copying the bag's roast/purchase dates.
+
+- **The original keeps the rest**: its weight drops by what was frozen, and it stays open. If
+  everything is frozen, the original becomes the first portion instead of an empty lot. Either
+  way its brews keep pointing at it.
+- **Price follows weight**: each portion's share is rounded down to the cent, and the remainder
+  stays with the lot that keeps the rest (`domain/freezing.py`), so the total never changes.
+- **Codes and groups**: every lot with a freeze date gets a short `frozen_id` to write on the
+  bag, unique across lots; it is set by the service, never by the client, and dropped if the
+  freeze date is cleared. The bag and its portions share a `frozen_group_id`.
+- **No partial unfreeze**: a portion is unfrozen whole by setting its unfreeze date. Portions are
+  already small, so splitting them again was not worth another flow.
 
 ### Users & auth
 - **Two roles only** (`admin` / `user`) as a column on `user`; no RBAC tables yet.

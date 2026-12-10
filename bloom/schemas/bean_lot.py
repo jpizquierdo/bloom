@@ -2,11 +2,12 @@
 
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Literal
+from typing import Annotated, Literal
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from bloom.schemas.common import MAX_FROZEN_NOTES_LENGTH, reject_null
+from bloom.schemas.common import MAX_FREEZE_PORTIONS, MAX_FROZEN_NOTES_LENGTH, reject_null
 from bloom.schemas.user import AuthorRead
 
 FreezingStorageType = Literal["unknown", "coffee_bag", "coffee_jar", "zip_lock", "vacuum_sealed", "tube"]
@@ -51,4 +52,22 @@ class BeanLotRead(BeanLotBase):
     user_id: int = Field(description="Owner id (who bought this bag).", examples=[1])
     owner: AuthorRead = Field(description="Owner (who bought this bag).")
     is_finished: bool = Field(examples=[False])
+    frozen_id: str | None = Field(description="Short code to write on the frozen bag. Set by Bloom.", examples=["a3f9c2"])
+    frozen_group_id: UUID | None = Field(description="Shared by a bag and the portions frozen from it. Set by Bloom.")
     created_at: datetime = Field(examples=["2026-07-05T09:30:00Z"])
+
+
+class BeanLotFreeze(BaseModel):
+    """Freeze part or all of a lot, one new lot per portion."""
+
+    freeze_date: date = Field(description="Date the portions go into the freezer.", examples=["2026-12-10"])
+    freezing_storage_type: FreezingStorageType | None = Field(
+        default=None, description="Container the portions are frozen in.", examples=["vacuum_sealed"]
+    )
+    frozen_notes: str | None = Field(default=None, max_length=MAX_FROZEN_NOTES_LENGTH, description="Notes about the freezing.")
+    portions: list[Annotated[int, Field(gt=0)]] = Field(
+        min_length=1,
+        max_length=MAX_FREEZE_PORTIONS,
+        description="Weight in grams of each portion. They may not add up to more than the lot's weight; what is left stays in the lot.",
+        examples=[[100, 100, 50]],
+    )

@@ -3,7 +3,7 @@
 from fastapi import APIRouter, Response, status
 
 from bloom.core.dependencies import CurrentUser, DbSession
-from bloom.schemas.bean_lot import BeanLotCreate, BeanLotRead, BeanLotUpdate
+from bloom.schemas.bean_lot import BeanLotCreate, BeanLotFreeze, BeanLotRead, BeanLotUpdate
 from bloom.services import bean_lot_service
 
 router = APIRouter(tags=["lots"])
@@ -36,6 +36,14 @@ def update_lot(lot_id: int, data: BeanLotUpdate, db: DbSession, user: CurrentUse
     """Update a lot. Only its buyer (or an admin) may edit it."""
     lot = bean_lot_service.get_owned_lot(db, lot_id, user)
     return bean_lot_service.update_lot(db, lot, data)
+
+
+@router.post("/lots/{lot_id}/freeze", response_model=list[BeanLotRead])
+def freeze_lot(lot_id: int, data: BeanLotFreeze, db: DbSession, user: CurrentUser) -> list[BeanLotRead]:
+    """Freeze a lot in portions: each portion becomes a new lot with its own code, and what is
+    left stays in this lot. Returns this lot first, then the portions. Only its buyer (or an admin)."""
+    lot = bean_lot_service.get_owned_lot(db, lot_id, user)
+    return bean_lot_service.freeze_lot(db, lot, data)
 
 
 @router.delete("/lots/{lot_id}", status_code=status.HTTP_204_NO_CONTENT)

@@ -10,6 +10,7 @@ from __future__ import annotations
 from datetime import date, datetime
 from decimal import Decimal
 from typing import TYPE_CHECKING
+from uuid import UUID
 
 from sqlalchemy import (
     Boolean,
@@ -21,6 +22,7 @@ from sqlalchemy import (
     Integer,
     Numeric,
     Text,
+    Uuid,
     func,
     text,
 )
@@ -46,6 +48,7 @@ class BeanLot(Base):
         CheckConstraint("unfreeze_date >= freeze_date", name="ck_bean_lot_unfreeze_after_freeze"),
         Index("idx_bean_lot_bean_id", "bean_id"),
         Index("idx_bean_lot_user_id", "user_id"),
+        Index("uq_bean_lot_frozen_id", "frozen_id", unique=True),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -63,6 +66,10 @@ class BeanLot(Base):
     unfreeze_date: Mapped[date | None] = mapped_column(Date)
     freezing_storage_type: Mapped[str | None] = mapped_column(Text)
     frozen_notes: Mapped[str | None] = mapped_column(Text)
+    # Short code written on a frozen bag; set whenever freeze_date is (see bean_lot_service).
+    frozen_id: Mapped[str | None] = mapped_column(Text)
+    # Shared by a bag and the portions frozen from it.
+    frozen_group_id: Mapped[UUID | None] = mapped_column(Uuid)
     is_finished: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
 

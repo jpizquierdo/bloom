@@ -12,6 +12,7 @@ import {
 } from "@/client/@tanstack/react-query.gen"
 import type { BeanLotRead, BrewRead, RecipeRead } from "@/client/types.gen"
 import { BeanDialog } from "@/components/beans/bean-dialog"
+import { FreezeLotDialog } from "@/components/beans/freeze-lot-dialog"
 import { LotDialog } from "@/components/beans/lot-dialog"
 import { MergeBeanDialog } from "@/components/beans/merge-bean-dialog"
 import { QuickBeanRating } from "@/components/beans/quick-rating"
@@ -35,7 +36,7 @@ import { PAGE_SIZE, loadedItems, nextOffset, totalOf } from "@/lib/paging"
 import { useInfiniteQuery, useMutation, useQuery } from "@tanstack/react-query"
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router"
 import type { ColumnDef } from "@tanstack/react-table"
-import { ArrowLeft, CheckCheck, Coffee, Merge, Pencil, Plus, RotateCcw, Star } from "lucide-react"
+import { ArrowLeft, CheckCheck, Coffee, Merge, Pencil, Plus, RotateCcw, Snowflake, Star } from "lucide-react"
 import type { ReactNode } from "react"
 import { useState } from "react"
 
@@ -65,6 +66,7 @@ function BeanDetailPage() {
   const [recipeDialogOpen, setRecipeDialogOpen] = useState(false)
   const [editingLot, setEditingLot] = useState<BeanLotRead | null>(null)
   const [deletingLot, setDeletingLot] = useState<BeanLotRead | null>(null)
+  const [freezingLot, setFreezingLot] = useState<BeanLotRead | null>(null)
   const [editingRecipe, setEditingRecipe] = useState<RecipeRead | null>(null)
   const [viewingRecipeId, setViewingRecipeId] = useState<number | null>(null)
   const [deletingRecipe, setDeletingRecipe] = useState<RecipeRead | null>(null)
@@ -131,6 +133,25 @@ function BeanDetailPage() {
         row.original.weight_grams ? `${formatNumber(row.original.weight_grams, 0)} g` : "—",
     },
     {
+      accessorKey: "frozen_id",
+      header: "Code",
+      cell: ({ row }) => {
+        const { frozen_id, frozen_group_id } = row.original
+        const groupSize = frozen_group_id
+          ? (lots ?? []).filter((lot) => lot.frozen_group_id === frozen_group_id).length
+          : 0
+        if (!frozen_id && groupSize < 2) return "—"
+        return (
+          <span className="flex flex-col">
+            {frozen_id ? <span className="font-mono">{frozen_id}</span> : null}
+            {groupSize > 1 ? (
+              <span className="text-xs text-muted-foreground">Split into {groupSize}</span>
+            ) : null}
+          </span>
+        )
+      },
+    },
+    {
       accessorKey: "price",
       header: "Price",
       cell: ({ row }) => (row.original.price ? formatNumber(row.original.price, 2) : "—"),
@@ -185,6 +206,17 @@ function BeanDetailPage() {
                           body: { is_finished: !row.original.is_finished },
                         }),
                     },
+                    ...(!row.original.is_finished &&
+                    !isFrozen(row.original) &&
+                    row.original.weight_grams
+                      ? [
+                          {
+                            label: "Freeze in portions",
+                            icon: <Snowflake className="size-4" />,
+                            onSelect: () => setFreezingLot(row.original),
+                          },
+                        ]
+                      : []),
                   ]
                 : []
             }
@@ -498,6 +530,11 @@ function BeanDetailPage() {
       <BeanDialog open={editDialogOpen} onOpenChange={setEditDialogOpen} bean={bean} />
       <MergeBeanDialog open={mergeDialogOpen} onOpenChange={setMergeDialogOpen} bean={bean} />
       <LotDialog open={lotDialogOpen} onOpenChange={setLotDialogOpen} beanId={bean.id} lot={editingLot} />
+      <FreezeLotDialog
+        open={freezingLot !== null}
+        onOpenChange={(next) => !next && setFreezingLot(null)}
+        lot={freezingLot}
+      />
       <RecipeDialog
         open={recipeDialogOpen}
         onOpenChange={setRecipeDialogOpen}

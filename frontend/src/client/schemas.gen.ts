@@ -483,6 +483,81 @@ export const BeanLotCreateSchema = {
     title: 'BeanLotCreate'
 } as const;
 
+export const BeanLotFreezeSchema = {
+    properties: {
+        freeze_date: {
+            type: 'string',
+            format: 'date',
+            title: 'Freeze Date',
+            description: 'Date the portions go into the freezer.',
+            examples: [
+                '2026-12-10'
+            ]
+        },
+        freezing_storage_type: {
+            anyOf: [
+                {
+                    type: 'string',
+                    enum: [
+                        'unknown',
+                        'coffee_bag',
+                        'coffee_jar',
+                        'zip_lock',
+                        'vacuum_sealed',
+                        'tube'
+                    ]
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Freezing Storage Type',
+            description: 'Container the portions are frozen in.',
+            examples: [
+                'vacuum_sealed'
+            ]
+        },
+        frozen_notes: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 1000
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Frozen Notes',
+            description: 'Notes about the freezing.'
+        },
+        portions: {
+            items: {
+                type: 'integer',
+                exclusiveMinimum: 0
+            },
+            type: 'array',
+            maxItems: 50,
+            minItems: 1,
+            title: 'Portions',
+            description: 'Weight in grams of each portion. They may not add up to more than the lot\'s weight; what is left stays in the lot.',
+            examples: [
+                [
+                    100,
+                    100,
+                    50
+                ]
+            ]
+        }
+    },
+    type: 'object',
+    required: [
+        'freeze_date',
+        'portions'
+    ],
+    title: 'BeanLotFreeze',
+    description: 'Freeze part or all of a lot, one new lot per portion.'
+} as const;
+
 export const BeanLotReadSchema = {
     properties: {
         roast_date: {
@@ -685,6 +760,34 @@ export const BeanLotReadSchema = {
                 false
             ]
         },
+        frozen_id: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Frozen Id',
+            description: 'Short code to write on the frozen bag. Set by Bloom.',
+            examples: [
+                'a3f9c2'
+            ]
+        },
+        frozen_group_id: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'uuid'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Frozen Group Id',
+            description: 'Shared by a bag and the portions frozen from it. Set by Bloom.'
+        },
         created_at: {
             type: 'string',
             format: 'date-time',
@@ -701,6 +804,8 @@ export const BeanLotReadSchema = {
         'user_id',
         'owner',
         'is_finished',
+        'frozen_id',
+        'frozen_group_id',
         'created_at'
     ],
     title: 'BeanLotRead'
