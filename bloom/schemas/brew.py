@@ -27,6 +27,9 @@ class BrewBase(BaseModel):
     grind_setting: GrindSetting | None = Field(default=None, description="Grinder setting (grinder-specific).", examples=["18"])
     water_temp_celsius: Celsius | None = Field(default=None, description="Water temperature (°C).", examples=["93.0"])
     brew_time_seconds: Seconds | None = Field(default=None, description="Total brew time (s).", examples=[150])
+    bloom_seconds: Seconds | None = Field(
+        default=None, description="Bloom or pre-infusion time (s), part of the total brew time.", examples=[45]
+    )
     tds_percent: TdsPercent | None = Field(default=None, description="Measured TDS % (refractometer).", examples=["1.35"])
     notes: Notes | None = Field(default=None, description="Free-form notes.", examples=["Even extraction"])
 

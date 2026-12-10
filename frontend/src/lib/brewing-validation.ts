@@ -40,6 +40,10 @@ export const preparationFieldSchema = {
     (n) => Number.isInteger(n) && n > 0 && n <= MAX_BREW_TIME_SECONDS,
     `Brew time must be a whole number between 1 and ${MAX_BREW_TIME_SECONDS}`,
   ),
+  bloom_seconds: optionalNumber(
+    (n) => Number.isInteger(n) && n > 0 && n <= MAX_BREW_TIME_SECONDS,
+    "Bloom time must be a whole number of seconds",
+  ),
 }
 
 export const tdsSchema = between("TDS", 0, MAX_TDS_PERCENT)

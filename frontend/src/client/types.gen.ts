@@ -125,6 +125,18 @@ export type BeanCreate = {
      */
     website?: string | null;
     /**
+     * Sca Score
+     *
+     * Cupping score printed by the roaster (SCA, out of 100).
+     */
+    sca_score?: number | string | null;
+    /**
+     * Ean
+     *
+     * Barcode number on the bag (8 to 14 digits; spaces are dropped).
+     */
+    ean?: string | null;
+    /**
      * Notes
      *
      * Your own notes.
@@ -631,6 +643,18 @@ export type BeanRead = {
      */
     website?: string | null;
     /**
+     * Sca Score
+     *
+     * Cupping score printed by the roaster (SCA, out of 100).
+     */
+    sca_score?: string | null;
+    /**
+     * Ean
+     *
+     * Barcode number on the bag (8 to 14 digits; spaces are dropped).
+     */
+    ean?: string | null;
+    /**
      * Notes
      *
      * Your own notes.
@@ -749,6 +773,18 @@ export type BeanUpdate = {
      */
     website?: string | null;
     /**
+     * Sca Score
+     *
+     * Cupping score printed by the roaster (SCA, out of 100).
+     */
+    sca_score?: number | string | null;
+    /**
+     * Ean
+     *
+     * Barcode number on the bag (8 to 14 digits; spaces are dropped).
+     */
+    ean?: string | null;
+    /**
      * Notes
      *
      * Your own notes.
@@ -851,6 +887,12 @@ export type BrewCreate = {
      */
     brew_time_seconds?: number | null;
     /**
+     * Bloom Seconds
+     *
+     * Bloom or pre-infusion time (s), part of the total brew time.
+     */
+    bloom_seconds?: number | null;
+    /**
      * Tds Percent
      *
      * Measured TDS % (refractometer).
@@ -924,6 +966,12 @@ export type BrewFromRecipeCreate = {
      * Target total brew time (s).
      */
     brew_time_seconds?: number | null;
+    /**
+     * Bloom Seconds
+     *
+     * Target bloom or pre-infusion time (s), part of the total brew time.
+     */
+    bloom_seconds?: number | null;
     /**
      * Lot Id
      *
@@ -1099,6 +1147,12 @@ export type BrewRead = {
      */
     brew_time_seconds?: number | null;
     /**
+     * Bloom Seconds
+     *
+     * Bloom or pre-infusion time (s), part of the total brew time.
+     */
+    bloom_seconds?: number | null;
+    /**
      * Tds Percent
      *
      * Measured TDS % (refractometer).
@@ -1215,6 +1269,12 @@ export type BrewUpdate = {
      * Total brew time (s).
      */
     brew_time_seconds?: number | null;
+    /**
+     * Bloom Seconds
+     *
+     * Bloom or pre-infusion time (s), part of the total brew time.
+     */
+    bloom_seconds?: number | null;
     /**
      * Tds Percent
      *
@@ -1410,6 +1470,12 @@ export type RecipeCreate = {
      */
     brew_time_seconds?: number | null;
     /**
+     * Bloom Seconds
+     *
+     * Target bloom or pre-infusion time (s), part of the total brew time.
+     */
+    bloom_seconds?: number | null;
+    /**
      * Name
      *
      * Human-readable recipe name.
@@ -1475,6 +1541,12 @@ export type RecipeRead = {
      * Target total brew time (s).
      */
     brew_time_seconds?: number | null;
+    /**
+     * Bloom Seconds
+     *
+     * Target bloom or pre-infusion time (s), part of the total brew time.
+     */
+    bloom_seconds?: number | null;
     /**
      * Name
      *
@@ -1573,6 +1645,12 @@ export type RecipeUpdate = {
      * Target total brew time (s).
      */
     brew_time_seconds?: number | null;
+    /**
+     * Bloom Seconds
+     *
+     * Target bloom or pre-infusion time (s), part of the total brew time.
+     */
+    bloom_seconds?: number | null;
     /**
      * Name
      *

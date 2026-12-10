@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime
+from decimal import Decimal
 from typing import TYPE_CHECKING
 
 from sqlalchemy import (
@@ -12,6 +13,7 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    Numeric,
     SmallInteger,
     Text,
     func,
@@ -55,6 +57,8 @@ class Bean(Base):
             name="ck_bean_blend",
         ),
         CheckConstraint("rating BETWEEN 1 AND 5", name="ck_bean_rating_range"),
+        CheckConstraint("sca_score BETWEEN 0 AND 100", name="ck_bean_sca_score_range"),
+        CheckConstraint("ean ~ '^[0-9]{8,14}$'", name="ck_bean_ean_digits"),
         Index("idx_bean_roaster_id", "roaster_id"),
         Index("idx_bean_user_id", "user_id"),
     )
@@ -81,6 +85,10 @@ class Bean(Base):
     # Overall rating of the coffee itself (null = unrated), independent of any brew's tasting.
     rating: Mapped[int | None] = mapped_column(SmallInteger)
     website: Mapped[str | None] = mapped_column(Text)
+    # Cupping score printed by the roaster (SCA scale, out of 100), not the user's own rating.
+    sca_score: Mapped[Decimal | None] = mapped_column(Numeric(5, 2))
+    # Barcode number on the bag (EAN-8/13, UPC, GTIN-14), digits only.
+    ean: Mapped[str | None] = mapped_column(Text)
     notes: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
 

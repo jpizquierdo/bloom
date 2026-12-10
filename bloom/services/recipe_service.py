@@ -5,11 +5,12 @@ from sqlalchemy.orm import Session
 from bloom.core.logger import get_logger
 from bloom.db.models.recipe import Recipe
 from bloom.db.models.user import User
+from bloom.domain.calculations import bloom_exceeds_brew_time
 from bloom.repositories import recipes as recipes_repo
 from bloom.schemas.recipe import RecipeCreate, RecipeRead, RecipeUpdate
 from bloom.services import bean_service, lookups_service
 from bloom.services.access import owns_or_admin
-from bloom.services.errors import ForbiddenError, NotFoundError
+from bloom.services.errors import ForbiddenError, NotFoundError, UnprocessableError
 
 logger = get_logger(__name__)
 
@@ -50,12 +51,19 @@ def get_owned_recipe(db: Session, recipe_id: int, user: User) -> Recipe:
     return recipe
 
 
+def check_bloom(bloom_seconds: int | None, brew_time_seconds: int | None) -> None:
+    """422 if the bloom outlasts the whole brew; shared with brew_service."""
+    if bloom_exceeds_brew_time(bloom_seconds, brew_time_seconds):
+        raise UnprocessableError("The bloom time cannot be longer than the total brew time")
+
+
 def create_recipe(db: Session, bean_id: int, data: RecipeCreate, user: User) -> Recipe:
     """Create a recipe for any shared bean, owned by ``user``."""
     bean_service.get_bean(db, bean_id)
     lookups_service.get_brew_method(db, data.method_id)
     if data.grinder_id is not None:
         lookups_service.get_equipment(db, data.grinder_id)
+    check_bloom(data.bloom_seconds, data.brew_time_seconds)
     recipe = recipes_repo.add(db, bean_id=bean_id, user_id=user.id, **data.model_dump(exclude_none=True))
     db.commit()
     db.refresh(recipe)
@@ -70,6 +78,7 @@ def update_recipe(db: Session, recipe: Recipe, data: RecipeUpdate) -> Recipe:
         lookups_service.get_brew_method(db, changes["method_id"])
     if changes.get("grinder_id") is not None:
         lookups_service.get_equipment(db, changes["grinder_id"])
+    check_bloom(changes.get("bloom_seconds", recipe.bloom_seconds), changes.get("brew_time_seconds", recipe.brew_time_seconds))
     for field, value in changes.items():
         setattr(recipe, field, value)
     db.commit()

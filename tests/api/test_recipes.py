@@ -389,3 +389,15 @@ def test_bean_owner_delete_cascades_foreign_recipe_and_favorite(
     assert client.delete(f"/beans/{bean_id}", headers=alice_headers).status_code == 204
     assert client.get(f"/recipes/{recipe['id']}", headers=alice_headers).status_code == 404
     assert db.scalar(select(func.count()).select_from(RecipeFavorite)) == 0
+
+
+def test_recipe_bloom_is_validated_and_copied_to_brews(client, alice_headers, lookups, bean_id):
+    # brew_time_seconds is 30 in the default payload.
+    assert _create_recipe(client, alice_headers, bean_id, lookups, bloom_seconds=31).status_code == 422
+    recipe = _create_recipe(client, alice_headers, bean_id, lookups, bloom_seconds=8).json()
+    assert recipe["bloom_seconds"] == 8
+    assert client.patch(f"/recipes/{recipe['id']}", headers=alice_headers, json={"bloom_seconds": 40}).status_code == 422
+
+    # Brewing from the recipe copies its bloom time with the other parameters.
+    brew = client.post(f"/recipes/{recipe['id']}/brews", headers=alice_headers, json={}).json()
+    assert brew["bloom_seconds"] == 8

@@ -211,6 +211,26 @@ export function PreparationFields({
           </FormItem>
         )}
       />
+      <FormField
+        control={form.control}
+        name="bloom_seconds"
+        render={({ field }) => (
+          <FormItem>
+            <FormLabel>Bloom / pre-infusion (s)</FormLabel>
+            <FormControl>
+              <Input
+                type="number"
+                min={0}
+                max={MAX_BREW_TIME_SECONDS}
+                placeholder="45"
+                {...field}
+              />
+            </FormControl>
+            <FormDescription>Part of the brew time.</FormDescription>
+            <FormMessage />
+          </FormItem>
+        )}
+      />
     </>
   )
 }

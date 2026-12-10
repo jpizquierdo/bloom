@@ -25,6 +25,9 @@ class RecipeParameters(BaseModel):
     grind_setting: GrindSetting | None = Field(default=None, description="Target grinder setting.", examples=["14"])
     water_temp_celsius: Celsius | None = Field(default=None, description="Target water temperature (°C).", examples=["94.0"])
     brew_time_seconds: Seconds | None = Field(default=None, description="Target total brew time (s).", examples=[30])
+    bloom_seconds: Seconds | None = Field(
+        default=None, description="Target bloom or pre-infusion time (s), part of the total brew time.", examples=[45]
+    )
 
 
 class RecipeCreate(RecipeParameters):

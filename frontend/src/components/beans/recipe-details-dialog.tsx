@@ -70,6 +70,7 @@ export function RecipeDetailsDialog({
                 }
               />
               <Metric label="Target time" value={formatSeconds(recipe.brew_time_seconds)} />
+              <Metric label="Target bloom" value={formatSeconds(recipe.bloom_seconds)} />
             </div>
             {recipe.notes ? (
               <div className="grid gap-1">
