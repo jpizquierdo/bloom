@@ -27,7 +27,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
-import { beanLabel } from "@/lib/domain"
+import { beanLabel, isFrozen } from "@/lib/domain"
 import {
   MAX_BREWING_NOTES_LENGTH,
   MAX_TDS_PERCENT,
@@ -168,7 +168,7 @@ export function BrewDialog({
     if (!open || brew || beanId === "" || !lots) return
     if (autoLotBeanRef.current === beanId) return
     autoLotBeanRef.current = beanId
-    const mostRecentOpen = lots.find((lot) => !lot.is_finished)
+    const mostRecentOpen = lots.find((lot) => !lot.is_finished && !isFrozen(lot))
     form.setValue("lot_id", mostRecentOpen ? String(mostRecentOpen.id) : "")
   }, [open, brew, beanId, lots, form])
 
@@ -296,8 +296,9 @@ export function BrewDialog({
                 onValueChange={(value) => field.onChange(value === "none" ? "" : value)}
               >
                 <FormControl>
-                  <SelectTrigger className="w-full">
-                    <SelectValue />
+                  {/* min-w-0 + truncate: a long lot label is cut, instead of widening the dialog. */}
+                  <SelectTrigger className="w-full min-w-0">
+                    <SelectValue className="truncate" />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
@@ -310,7 +311,7 @@ export function BrewDialog({
                     .map((lot) => (
                       <SelectItem key={lot.id} value={String(lot.id)}>
                         {lotLabel(lot)}
-                        {lot.is_finished ? " · finished" : ""}
+                        {lot.is_finished ? " · finished" : isFrozen(lot) ? " · frozen" : ""}
                       </SelectItem>
                     ))}
                 </SelectContent>
