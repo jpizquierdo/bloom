@@ -320,8 +320,8 @@ function BrewsPage() {
                   </div>
 
                   {hasDiagnostics || hasNumbers ? (
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      {hasDiagnostics ? <BrewDiagnostics brew={brew} /> : <span />}
+                    <div className="grid justify-items-start gap-2">
+                      {hasDiagnostics ? <BrewDiagnostics brew={brew} /> : null}
                       {hasNumbers ? (
                         <div className="flex gap-3 text-sm tabular-nums text-muted-foreground">
                           {brew.tds_percent ? (
