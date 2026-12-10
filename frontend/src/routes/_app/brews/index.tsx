@@ -323,7 +323,8 @@ function BrewsPage() {
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       {hasDiagnostics ? <BrewDiagnostics brew={brew} /> : <span />}
                       {hasNumbers ? (
-                        <div className="flex gap-3 text-sm tabular-nums text-muted-foreground">
+                        // ml-auto: stays right-aligned when it wraps under the badges, as on a phone.
+                        <div className="ml-auto flex gap-3 text-sm tabular-nums text-muted-foreground">
                           {brew.tds_percent ? (
                             <span>TDS {formatNumber(brew.tds_percent, 2)}%</span>
                           ) : null}
