@@ -28,6 +28,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { canEdit, useCurrentUser } from "@/lib/auth"
+import { isFrozen } from "@/lib/domain"
 import { formatDate, formatDateTime, formatNumber, formatSeconds, humanize } from "@/lib/format"
 import { useCrudFeedback } from "@/lib/mutations"
 import { PAGE_SIZE, loadedItems, nextOffset, totalOf } from "@/lib/paging"
@@ -135,20 +136,17 @@ function BeanDetailPage() {
       cell: ({ row }) => (row.original.price ? formatNumber(row.original.price, 2) : "—"),
     },
     {
-      accessorKey: "is_finished",
+      id: "status",
+      accessorFn: (lot) => (lot.is_finished ? "finished" : isFrozen(lot) ? "frozen" : "open"),
       header: "Status",
-      cell: ({ row }) => (
-        <div className="flex gap-1">
-          {row.original.is_finished ? (
-            <Badge variant="outline">Finished</Badge>
-          ) : (
-            <Badge variant="secondary">Open</Badge>
-          )}
-          {row.original.freeze_date && !row.original.unfreeze_date ? (
-            <Badge variant="outline">Frozen</Badge>
-          ) : null}
-        </div>
-      ),
+      cell: ({ row }) =>
+        row.original.is_finished ? (
+          <Badge variant="outline">Finished</Badge>
+        ) : isFrozen(row.original) ? (
+          <Badge variant="outline">Frozen</Badge>
+        ) : (
+          <Badge variant="secondary">Open</Badge>
+        ),
     },
     {
       id: "owner",

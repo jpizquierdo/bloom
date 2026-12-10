@@ -2372,6 +2372,10 @@ export type BeansListBeansData = {
          * Open Lot
          */
         open_lot?: boolean;
+        /**
+         * Frozen Lot
+         */
+        frozen_lot?: boolean;
     };
     url: '/api/v1/beans';
 };

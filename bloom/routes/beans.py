@@ -27,10 +27,13 @@ def create_bean(data: BeanCreate, db: DbSession, user: CurrentUser, allow_duplic
 
 
 @router.get("", response_model=list[BeanRead])
-def list_beans(db: DbSession, user: CurrentUser, mine: bool = False, open_lot: bool = False) -> list[BeanRead]:
-    """List all beans (shared). Use `?mine=true` to return only the beans you own, and
-    `?open_lot=true` to return only beans where you have an unfinished lot."""
-    return bean_service.list_beans(db, user, mine=mine, open_lot=open_lot)
+def list_beans(db: DbSession, user: CurrentUser, mine: bool = False, open_lot: bool = False, frozen_lot: bool = False) -> list[BeanRead]:
+    """List all beans (shared). Use `?mine=true` to return only the beans you own.
+
+    `?open_lot=true` returns beans where you have an unfinished lot that is not in the freezer
+    (frozen and not unfrozen yet), `?frozen_lot=true` those with one in the freezer. Both together
+    return beans matching either."""
+    return bean_service.list_beans(db, user, mine=mine, open_lot=open_lot, frozen_lot=frozen_lot)
 
 
 @router.get("/{bean_id}", response_model=BeanRead)

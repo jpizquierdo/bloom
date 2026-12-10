@@ -1,4 +1,9 @@
-import type { BeanRead } from "@/client/types.gen"
+import type { BeanLotRead, BeanRead } from "@/client/types.gen"
+
+/** A bag still in the freezer. Same rule as `in_freezer` in bloom/repositories/beans.py. */
+export function isFrozen(lot: BeanLotRead): boolean {
+  return !lot.is_finished && Boolean(lot.freeze_date) && !lot.unfreeze_date
+}
 
 export const PROCESSES = [
   "washed",
