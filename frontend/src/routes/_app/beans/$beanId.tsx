@@ -206,17 +206,12 @@ function BeanDetailPage() {
                           body: { is_finished: !row.original.is_finished },
                         }),
                     },
-                    ...(!row.original.is_finished &&
-                    !isFrozen(row.original) &&
-                    row.original.weight_grams
-                      ? [
-                          {
-                            label: "Freeze in portions",
-                            icon: <Snowflake className="size-4" />,
-                            onSelect: () => setFreezingLot(row.original),
-                          },
-                        ]
-                      : []),
+                    {
+                      label: "Freeze in portions",
+                      icon: <Snowflake className="size-4" />,
+                      onSelect: () => setFreezingLot(row.original),
+                      disabledReason: freezeBlocker(row.original),
+                    },
                   ]
                 : []
             }
@@ -580,6 +575,14 @@ function BeanDetailPage() {
       />
     </>
   )
+}
+
+/** Why a lot cannot be frozen in portions right now, or undefined if it can. */
+function freezeBlocker(lot: BeanLotRead): string | undefined {
+  if (lot.is_finished) return "The lot is finished"
+  if (isFrozen(lot)) return "Already in the freezer"
+  if (!lot.weight_grams) return "Set the lot's weight first"
+  return undefined
 }
 
 function Field({ label, value }: { label: string; value: ReactNode }) {

@@ -28,21 +28,19 @@ def get_duplicate(db: Session, *, roaster_id: int, name: str, exclude_id: int | 
     return db.execute(stmt.order_by(Bean.id).limit(1)).scalars().first()
 
 
-def list_beans(
-    db: Session, *, owner_id: int | None = None, open_lot_for: int | None = None, frozen_lot_for: int | None = None
-) -> list[Bean]:
-    """List beans (shared), optionally only those owned by ``owner_id``. ``open_lot_for`` keeps
-    beans where that user has an unfinished lot outside the freezer, ``frozen_lot_for`` those
-    with one still in it; given both, a bean matching either is kept."""
+def list_beans(db: Session, *, owner_id: int | None = None, open_lot: bool = False, frozen_lot: bool = False) -> list[Bean]:
+    """List beans (shared), optionally only those owned by ``owner_id``. ``open_lot`` keeps beans
+    with an unfinished lot outside the freezer, ``frozen_lot`` those with one still in it, whoever
+    bought it; given both, a bean matching either is kept."""
     stmt = select(Bean).options(joinedload(Bean.roaster)).order_by(Bean.id)
     if owner_id is not None:
         stmt = stmt.where(Bean.user_id == owner_id)
     in_freezer = and_(BeanLot.freeze_date.is_not(None), BeanLot.unfreeze_date.is_(None))
     lot_matches = []
-    if open_lot_for is not None:
-        lot_matches.append(and_(BeanLot.user_id == open_lot_for, not_(in_freezer)))
-    if frozen_lot_for is not None:
-        lot_matches.append(and_(BeanLot.user_id == frozen_lot_for, in_freezer))
+    if open_lot:
+        lot_matches.append(not_(in_freezer))
+    if frozen_lot:
+        lot_matches.append(in_freezer)
     if lot_matches:
         stmt = stmt.where(exists().where(BeanLot.bean_id == Bean.id, BeanLot.is_finished.is_(False), or_(*lot_matches)))
     return list(db.execute(stmt).scalars().all())
