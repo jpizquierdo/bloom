@@ -82,6 +82,19 @@ react-hook-form + zod. See `frontend/README.md` for the stack and how to add a p
   reintroduce an absolute base URL, or the image stops working behind a reverse proxy.
 - Checks: `npm run lint`, `npm run build` (both run in CI, and the build gates the release
   image). Node comes from `nvm`.
+- **Check every UI change in a browser — without being asked.** Drive it with Playwright in
+  Chromium at a desktop size (e.g. 1280×900) **and** with a phone profile
+  (`devices['iPhone 14']`); look at the screenshots and fail on console errors. Measure layout
+  (bounding boxes) rather than eyeballing it. Chromium only approximates Safari: say so when
+  reporting.
+- **Running the app for those checks without touching `.env`.** Settings read `.env` from the
+  working directory, so start the API from a temporary directory with explicit variables
+  (`POSTGRES_*`, `JWT_SECRET`, `BLOOM_ADMIN_EMAIL` / `BLOOM_ADMIN_PASSWORD`) and symlinks to
+  `alembic.ini` and `alembic/` (the app migrates on startup and finds them in the working
+  directory): `uv run --project <repo> fastapi run <repo>/bloom/main.py`. Point it at a
+  throwaway database in the compose `db` (`CREATE DATABASE …`), seed it through the API, run
+  `npm run dev` (Vite proxies `/api` to port 8000), and drop the database afterwards. Never run
+  `scripts/reset_demo.py` against a database you want to keep: it truncates every table.
 
 ## Releasing
 
