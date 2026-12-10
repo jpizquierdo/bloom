@@ -25,6 +25,7 @@ class BeanBase(BaseModel):
     roast_type: RoastType = Field(default="unknown", description="Brewing intent this coffee is roasted for.", examples=["filter"])
     blend: Blend = Field(default="single_origin", description="Single origin or a blend.", examples=["single_origin"])
     altitude_masl: int | None = Field(default=None, description="Growing altitude (metres above sea level).", examples=[2100])
+    decaffeinated: bool = Field(default=False, description="Whether the coffee is decaffeinated.", examples=[False])
     tasting_notes_label: str | None = Field(
         default=None,
         description="Tasting notes printed on the bag.",
@@ -63,8 +64,9 @@ class BeanUpdate(BeanBase):
     # (null = unrated), so an explicit null is allowed to clear it — like the tasting scores.
     roast_type: RoastType | None = Field(default=None, description="Brewing intent this coffee is roasted for.", examples=["filter"])
     blend: Blend | None = Field(default=None, description="Single origin or a blend.", examples=["single_origin"])
+    decaffeinated: bool | None = Field(default=None, description="Whether the coffee is decaffeinated.", examples=[False])
 
-    _no_null = reject_null("name", "roaster", "roast_type", "blend")
+    _no_null = reject_null("name", "roaster", "roast_type", "blend", "decaffeinated")
 
 
 class BeanRead(BeanBase):

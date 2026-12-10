@@ -20,6 +20,7 @@ from sqlalchemy import (
     Index,
     Integer,
     Numeric,
+    Text,
     func,
     text,
 )
@@ -38,6 +39,11 @@ class BeanLot(Base):
     __tablename__ = "bean_lot"
     __table_args__ = (
         CheckConstraint("weight_grams > 0", name="ck_bean_lot_weight_positive"),
+        CheckConstraint(
+            "freezing_storage_type IN ('unknown', 'coffee_bag', 'coffee_jar', 'zip_lock', 'vacuum_sealed', 'tube')",
+            name="ck_bean_lot_freezing_storage_type",
+        ),
+        CheckConstraint("unfreeze_date >= freeze_date", name="ck_bean_lot_unfreeze_after_freeze"),
         Index("idx_bean_lot_bean_id", "bean_id"),
         Index("idx_bean_lot_user_id", "user_id"),
     )
@@ -51,6 +57,12 @@ class BeanLot(Base):
     purchase_date: Mapped[date | None] = mapped_column(Date)
     weight_grams: Mapped[int | None] = mapped_column(Integer)
     price: Mapped[Decimal | None] = mapped_column(Numeric(7, 2))
+    best_bean_date: Mapped[date | None] = mapped_column(Date)
+    bag_open_date: Mapped[date | None] = mapped_column(Date)
+    freeze_date: Mapped[date | None] = mapped_column(Date)
+    unfreeze_date: Mapped[date | None] = mapped_column(Date)
+    freezing_storage_type: Mapped[str | None] = mapped_column(Text)
+    frozen_notes: Mapped[str | None] = mapped_column(Text)
     is_finished: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
 

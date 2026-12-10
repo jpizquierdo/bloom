@@ -423,3 +423,27 @@ def test_merging_away_the_last_bean_of_a_roaster_discards_it(client, alice_heade
 
     roasters = {r["name"] for r in client.get("/roasters", headers=alice_headers).json()}
     assert roasters == {"Nomad"}
+
+
+def test_decaffeinated_defaults_to_false_and_can_be_set(client, alice_headers):
+    bean = _make_bean(client, alice_headers).json()
+    assert bean["decaffeinated"] is False
+
+    resp = client.patch(f"/beans/{bean['id']}", headers=alice_headers, json={"decaffeinated": True})
+    assert resp.status_code == 200
+    assert resp.json()["decaffeinated"] is True
+    # NOT NULL column: an explicit null is a 422, never a 500.
+    assert client.patch(f"/beans/{bean['id']}", headers=alice_headers, json={"decaffeinated": None}).status_code == 422
+
+
+def test_merge_keeps_decaffeinated_from_either_side(client, alice_headers):
+    # False is the "no information" value, so a decaf duplicate makes the merged coffee decaf.
+    target = _make_bean(client, alice_headers, name="Decaf Colombia").json()
+    source = client.post(
+        "/beans?allow_duplicate=true",
+        headers=alice_headers,
+        json={"name": "Decaf Colombia", "roaster": "Nomad", "decaffeinated": True},
+    ).json()
+
+    merged = client.post(f"/beans/{target['id']}/merge", headers=alice_headers, json={"source_id": source["id"]}).json()
+    assert merged["decaffeinated"] is True

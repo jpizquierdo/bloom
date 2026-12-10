@@ -137,12 +137,18 @@ function BeanDetailPage() {
     {
       accessorKey: "is_finished",
       header: "Status",
-      cell: ({ row }) =>
-        row.original.is_finished ? (
-          <Badge variant="outline">Finished</Badge>
-        ) : (
-          <Badge variant="secondary">Open</Badge>
-        ),
+      cell: ({ row }) => (
+        <div className="flex gap-1">
+          {row.original.is_finished ? (
+            <Badge variant="outline">Finished</Badge>
+          ) : (
+            <Badge variant="secondary">Open</Badge>
+          )}
+          {row.original.freeze_date && !row.original.unfreeze_date ? (
+            <Badge variant="outline">Frozen</Badge>
+          ) : null}
+        </div>
+      ),
     },
     {
       id: "owner",
@@ -385,6 +391,7 @@ function BeanDetailPage() {
               <Field label="Roast level" value={humanize(bean.roast_level)} />
               <Field label="Roast type" value={humanize(bean.roast_type)} />
               <Field label="Blend" value={humanize(bean.blend)} />
+              <Field label="Decaffeinated" value={bean.decaffeinated ? "Yes" : "No"} />
               <Field
                 label="Rating"
                 value={<QuickBeanRating bean={bean} />}

@@ -5,6 +5,8 @@ anyone may read them, but only the buyer (``lot.user_id``) or an admin may edit 
 delete one.
 """
 
+from datetime import date
+
 from sqlalchemy.orm import Session
 
 from bloom.core.logger import get_logger
@@ -14,9 +16,16 @@ from bloom.repositories import bean_lots as lots_repo
 from bloom.schemas.bean_lot import BeanLotCreate, BeanLotUpdate
 from bloom.services import bean_service
 from bloom.services.access import owns_or_admin
-from bloom.services.errors import ForbiddenError, NotFoundError
+from bloom.services.errors import ForbiddenError, NotFoundError, UnprocessableError
 
 logger = get_logger(__name__)
+
+
+def _check_freeze_dates(freeze_date: date | None, unfreeze_date: date | None) -> None:
+    if unfreeze_date and not freeze_date:
+        raise UnprocessableError("unfreeze_date needs a freeze_date")
+    if freeze_date and unfreeze_date and unfreeze_date < freeze_date:
+        raise UnprocessableError("unfreeze_date cannot be before freeze_date")
 
 
 def list_for_bean(db: Session, bean_id: int) -> list[BeanLot]:
@@ -44,6 +53,7 @@ def get_owned_lot(db: Session, lot_id: int, user: User) -> BeanLot:
 def create_lot(db: Session, bean_id: int, data: BeanLotCreate, user: User) -> BeanLot:
     """Add a lot (bought by ``user``) to an existing bean."""
     bean_service.get_bean(db, bean_id)  # 404 if the bean does not exist
+    _check_freeze_dates(data.freeze_date, data.unfreeze_date)
     lot = lots_repo.add(db, bean_id=bean_id, user_id=user.id, **data.model_dump(exclude_none=True))
     db.commit()
     db.refresh(lot)
@@ -54,6 +64,8 @@ def create_lot(db: Session, bean_id: int, data: BeanLotCreate, user: User) -> Be
 def update_lot(db: Session, lot: BeanLot, data: BeanLotUpdate) -> BeanLot:
     """Apply a partial update to an already-authorized lot."""
     changes = data.model_dump(exclude_unset=True)
+    # A PATCH may set only one of the two dates, so check against the stored other one.
+    _check_freeze_dates(changes.get("freeze_date", lot.freeze_date), changes.get("unfreeze_date", lot.unfreeze_date))
     for field, value in changes.items():
         setattr(lot, field, value)
     db.commit()
