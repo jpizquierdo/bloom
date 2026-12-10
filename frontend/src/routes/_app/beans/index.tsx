@@ -4,6 +4,7 @@ import {
   roastersListRoastersOptions,
 } from "@/client/@tanstack/react-query.gen"
 import type { BeanRead } from "@/client/types.gen"
+import { BagCodeCard } from "@/components/beans/bag-code-card"
 import { BeanDialog } from "@/components/beans/bean-dialog"
 import { QuickBeanRating } from "@/components/beans/quick-rating"
 import { DeleteAlert } from "@/components/data/delete-alert"
@@ -31,7 +32,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton"
 import { Switch } from "@/components/ui/switch"
 import { canEdit, useCurrentUser } from "@/lib/auth"
-import { ROAST_TYPES } from "@/lib/domain"
+import { BAG_CODE_PATTERN, ROAST_TYPES } from "@/lib/domain"
 import { humanize } from "@/lib/format"
 import { useCrudFeedback } from "@/lib/mutations"
 import { useMutation, useQuery } from "@tanstack/react-query"
@@ -65,6 +66,7 @@ function BeansPage() {
   ].sort()
 
   const query = search.trim().toLowerCase()
+  const isBagCode = BAG_CODE_PATTERN.test(query)
   const filtered = (data ?? [])
     .filter((bean) => roasterFilter === "all" || String(bean.roaster.id) === roasterFilter)
     .filter((bean) => roastTypeFilter === "all" || bean.roast_type === roastTypeFilter)
@@ -117,7 +119,7 @@ function BeansPage() {
 
       <div className="mb-6 flex flex-wrap items-center gap-2">
         <Input
-          placeholder="Search beans…"
+          placeholder="Search beans or a bag code…"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           className="w-full sm:w-64"
@@ -182,6 +184,10 @@ function BeansPage() {
         ) : null}
       </div>
 
+      {isBagCode ? (
+        <BagCodeCard code={query} showNotFound={!isLoading && filtered.length === 0} />
+      ) : null}
+
       {isLoading ? (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 3 }, (_, i) => (
@@ -189,6 +195,8 @@ function BeansPage() {
           ))}
         </div>
       ) : filtered.length === 0 ? (
+        // A bag code that matched no bean: the card above already answers.
+        isBagCode ? null : (
         <div className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
           {openOnly || showFrozen ? (
             <>
@@ -209,6 +217,7 @@ function BeansPage() {
             "No beans yet. Add the coffee you are drinking."
           )}
         </div>
+        )
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {filtered.map((bean) => (

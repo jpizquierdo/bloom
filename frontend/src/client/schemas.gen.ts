@@ -1005,6 +1005,265 @@ export const BeanLotUpdateSchema = {
     description: 'All fields optional; only provided fields are applied (PATCH semantics).'
 } as const;
 
+export const BeanLotWithBeanReadSchema = {
+    properties: {
+        roast_date: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Roast Date',
+            description: 'Roast date.',
+            examples: [
+                '2026-07-01'
+            ]
+        },
+        purchase_date: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Purchase Date',
+            description: 'Purchase date.',
+            examples: [
+                '2026-07-05'
+            ]
+        },
+        weight_grams: {
+            anyOf: [
+                {
+                    type: 'integer',
+                    exclusiveMinimum: 0
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Weight Grams',
+            description: 'Bag weight in grams.',
+            examples: [
+                250
+            ]
+        },
+        price: {
+            anyOf: [
+                {
+                    type: 'string',
+                    pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Price',
+            description: 'Price paid for the bag.',
+            examples: [
+                '18.50'
+            ]
+        },
+        best_bean_date: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Best Bean Date',
+            description: 'Best-before date printed on the bag.',
+            examples: [
+                '2026-10-01'
+            ]
+        },
+        bag_open_date: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Bag Open Date',
+            description: 'Date the bag was opened.',
+            examples: [
+                '2026-07-08'
+            ]
+        },
+        freeze_date: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Freeze Date',
+            description: 'Date the bag was frozen.',
+            examples: [
+                '2026-07-10'
+            ]
+        },
+        unfreeze_date: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Unfreeze Date',
+            description: 'Date the bag was taken out of the freezer; not before `freeze_date`.',
+            examples: [
+                '2026-08-01'
+            ]
+        },
+        freezing_storage_type: {
+            anyOf: [
+                {
+                    type: 'string',
+                    enum: [
+                        'unknown',
+                        'coffee_bag',
+                        'coffee_jar',
+                        'zip_lock',
+                        'vacuum_sealed',
+                        'tube'
+                    ]
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Freezing Storage Type',
+            description: 'Container the coffee was frozen in.',
+            examples: [
+                'vacuum_sealed'
+            ]
+        },
+        frozen_notes: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 1000
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Frozen Notes',
+            description: 'Notes about the freezing.',
+            examples: [
+                'Split into 20 g doses'
+            ]
+        },
+        id: {
+            type: 'integer',
+            title: 'Id',
+            examples: [
+                1
+            ]
+        },
+        bean_id: {
+            type: 'integer',
+            title: 'Bean Id',
+            examples: [
+                1
+            ]
+        },
+        user_id: {
+            type: 'integer',
+            title: 'User Id',
+            description: 'Owner id (who bought this bag).',
+            examples: [
+                1
+            ]
+        },
+        owner: {
+            $ref: '#/components/schemas/AuthorRead',
+            description: 'Owner (who bought this bag).'
+        },
+        is_finished: {
+            type: 'boolean',
+            title: 'Is Finished',
+            examples: [
+                false
+            ]
+        },
+        frozen_id: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Frozen Id',
+            description: 'Short code to write on the frozen bag. Set by Bloom.',
+            examples: [
+                'a3f9c2'
+            ]
+        },
+        frozen_group_id: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'uuid'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Frozen Group Id',
+            description: 'Shared by a bag and the portions frozen from it. Set by Bloom.'
+        },
+        created_at: {
+            type: 'string',
+            format: 'date-time',
+            title: 'Created At',
+            examples: [
+                '2026-07-05T09:30:00Z'
+            ]
+        },
+        bean: {
+            $ref: '#/components/schemas/BeanRead',
+            description: 'The coffee this lot belongs to.'
+        }
+    },
+    type: 'object',
+    required: [
+        'id',
+        'bean_id',
+        'user_id',
+        'owner',
+        'is_finished',
+        'frozen_id',
+        'frozen_group_id',
+        'created_at',
+        'bean'
+    ],
+    title: 'BeanLotWithBeanRead',
+    description: 'A lot together with the coffee it belongs to, for lookups that start from the lot.'
+} as const;
+
 export const BeanMergeSchema = {
     properties: {
         source_id: {

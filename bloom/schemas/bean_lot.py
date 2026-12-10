@@ -7,6 +7,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from bloom.schemas.bean import BeanRead
 from bloom.schemas.common import MAX_FREEZE_PORTIONS, MAX_FROZEN_NOTES_LENGTH, reject_null
 from bloom.schemas.user import AuthorRead
 
@@ -55,6 +56,12 @@ class BeanLotRead(BeanLotBase):
     frozen_id: str | None = Field(description="Short code to write on the frozen bag. Set by Bloom.", examples=["a3f9c2"])
     frozen_group_id: UUID | None = Field(description="Shared by a bag and the portions frozen from it. Set by Bloom.")
     created_at: datetime = Field(examples=["2026-07-05T09:30:00Z"])
+
+
+class BeanLotWithBeanRead(BeanLotRead):
+    """A lot together with the coffee it belongs to, for lookups that start from the lot."""
+
+    bean: BeanRead = Field(description="The coffee this lot belongs to.")
 
 
 class BeanLotFreeze(BaseModel):

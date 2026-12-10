@@ -3,8 +3,9 @@
 from typing import Any
 
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
+from bloom.db.models.bean import Bean
 from bloom.db.models.bean_lot import BeanLot
 
 
@@ -23,6 +24,15 @@ def add(db: Session, *, bean_id: int, user_id: int, **fields: Any) -> BeanLot:
     db.add(lot)
     db.flush()
     return lot
+
+
+def get_by_frozen_code(db: Session, code: str) -> BeanLot | None:
+    stmt = (
+        select(BeanLot)
+        .where(BeanLot.frozen_id == code)
+        .options(joinedload(BeanLot.bean).joinedload(Bean.roaster), joinedload(BeanLot.bean).joinedload(Bean.owner))
+    )
+    return db.execute(stmt).scalars().first()
 
 
 def frozen_code_taken(db: Session, code: str) -> bool:

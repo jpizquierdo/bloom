@@ -5,6 +5,9 @@ export function isFrozen(lot: BeanLotRead): boolean {
   return !lot.is_finished && Boolean(lot.freeze_date) && !lot.unfreeze_date
 }
 
+/** A bag code as Bloom generates it; same alphabet as bloom/domain/freezing.py. */
+export const BAG_CODE_PATTERN = /^[abcdefghjkmnpqrstuvwxyz23456789]{6}$/i
+
 export const PROCESSES = [
   "washed",
   "natural",

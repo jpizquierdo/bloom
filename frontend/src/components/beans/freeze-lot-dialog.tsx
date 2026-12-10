@@ -14,7 +14,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { isFrozen } from "@/lib/domain"
-import { stripEmpty, toDateTimeLocal } from "@/lib/format"
+import { stripEmpty, todayInput } from "@/lib/format"
 import { submitAndClose, useCrudFeedback } from "@/lib/mutations"
 import { useMutation } from "@tanstack/react-query"
 import { Plus, X } from "lucide-react"
@@ -45,7 +45,7 @@ export function FreezeLotDialog({ open, onOpenChange, lot }: FreezeLotDialogProp
   useEffect(() => {
     if (!open || !lot) return
     form.reset({
-      freeze_date: toDateTimeLocal(new Date().toISOString()).slice(0, 10),
+      freeze_date: todayInput(),
       freezing_storage_type: "",
       frozen_notes: "",
       portions: [{ grams: String(lot.weight_grams ?? "") }],

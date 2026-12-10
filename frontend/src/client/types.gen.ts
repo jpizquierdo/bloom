@@ -427,6 +427,116 @@ export type BeanLotUpdate = {
 };
 
 /**
+ * BeanLotWithBeanRead
+ *
+ * A lot together with the coffee it belongs to, for lookups that start from the lot.
+ */
+export type BeanLotWithBeanRead = {
+    /**
+     * Roast Date
+     *
+     * Roast date.
+     */
+    roast_date?: string | null;
+    /**
+     * Purchase Date
+     *
+     * Purchase date.
+     */
+    purchase_date?: string | null;
+    /**
+     * Weight Grams
+     *
+     * Bag weight in grams.
+     */
+    weight_grams?: number | null;
+    /**
+     * Price
+     *
+     * Price paid for the bag.
+     */
+    price?: string | null;
+    /**
+     * Best Bean Date
+     *
+     * Best-before date printed on the bag.
+     */
+    best_bean_date?: string | null;
+    /**
+     * Bag Open Date
+     *
+     * Date the bag was opened.
+     */
+    bag_open_date?: string | null;
+    /**
+     * Freeze Date
+     *
+     * Date the bag was frozen.
+     */
+    freeze_date?: string | null;
+    /**
+     * Unfreeze Date
+     *
+     * Date the bag was taken out of the freezer; not before `freeze_date`.
+     */
+    unfreeze_date?: string | null;
+    /**
+     * Freezing Storage Type
+     *
+     * Container the coffee was frozen in.
+     */
+    freezing_storage_type?: 'unknown' | 'coffee_bag' | 'coffee_jar' | 'zip_lock' | 'vacuum_sealed' | 'tube' | null;
+    /**
+     * Frozen Notes
+     *
+     * Notes about the freezing.
+     */
+    frozen_notes?: string | null;
+    /**
+     * Id
+     */
+    id: number;
+    /**
+     * Bean Id
+     */
+    bean_id: number;
+    /**
+     * User Id
+     *
+     * Owner id (who bought this bag).
+     */
+    user_id: number;
+    /**
+     * Owner (who bought this bag).
+     */
+    owner: AuthorRead;
+    /**
+     * Is Finished
+     */
+    is_finished: boolean;
+    /**
+     * Frozen Id
+     *
+     * Short code to write on the frozen bag. Set by Bloom.
+     */
+    frozen_id: string | null;
+    /**
+     * Frozen Group Id
+     *
+     * Shared by a bag and the portions frozen from it. Set by Bloom.
+     */
+    frozen_group_id: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * The coffee this lot belongs to.
+     */
+    bean: BeanRead;
+};
+
+/**
  * BeanMerge
  */
 export type BeanMerge = {
@@ -2664,6 +2774,40 @@ export type LotsCreateLotResponses = {
 };
 
 export type LotsCreateLotResponse = LotsCreateLotResponses[keyof LotsCreateLotResponses];
+
+export type LotsFindLotByCodeData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Frozen Id
+         *
+         * Bag code written on a frozen bag (case-insensitive).
+         */
+        frozen_id: string;
+    };
+    url: '/api/v1/lots';
+};
+
+export type LotsFindLotByCodeErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type LotsFindLotByCodeError = LotsFindLotByCodeErrors[keyof LotsFindLotByCodeErrors];
+
+export type LotsFindLotByCodeResponses = {
+    /**
+     * Response Lots-Find Lot By Code
+     *
+     * Successful Response
+     */
+    200: Array<BeanLotWithBeanRead>;
+};
+
+export type LotsFindLotByCodeResponse = LotsFindLotByCodeResponses[keyof LotsFindLotByCodeResponses];
 
 export type LotsDeleteLotData = {
     body?: never;
