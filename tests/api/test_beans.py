@@ -101,6 +101,49 @@ def test_open_lot_filter_returns_beans_with_my_unfinished_lots(client, alice_hea
     assert names("/beans?open_lot=true&mine=true", alice_headers) == {"Open"}
 
 
+def test_frozen_lot_filter_and_open_lot_or(client, alice_headers):
+    open_id = _make_bean(client, alice_headers, name="Open").json()["id"]
+    frozen_id = _make_bean(client, alice_headers, name="Frozen").json()["id"]
+    thawed_id = _make_bean(client, alice_headers, name="Thawed").json()["id"]
+    finished_frozen_id = _make_bean(client, alice_headers, name="Finished frozen").json()["id"]
+
+    client.post(f"/beans/{open_id}/lots", headers=alice_headers, json={})
+    client.post(f"/beans/{frozen_id}/lots", headers=alice_headers, json={"freeze_date": "2026-11-01"})
+    # Taken out of the freezer: back to being an open bag.
+    client.post(
+        f"/beans/{thawed_id}/lots",
+        headers=alice_headers,
+        json={"freeze_date": "2026-11-01", "unfreeze_date": "2026-11-20"},
+    )
+    # A used-up bag is neither open nor frozen, even if the freeze was never closed.
+    client.post(
+        f"/beans/{finished_frozen_id}/lots",
+        headers=alice_headers,
+        json={"freeze_date": "2026-11-01", "is_finished": True},
+    )
+
+    def names(url):
+        return {b["name"] for b in client.get(url, headers=alice_headers).json()}
+
+    # Open lots no longer include bags still in the freezer.
+    assert names("/beans?open_lot=true") == {"Open", "Thawed"}
+    assert names("/beans?frozen_lot=true") == {"Frozen"}
+    # Both filters together are a logical OR.
+    assert names("/beans?open_lot=true&frozen_lot=true") == {"Open", "Thawed", "Frozen"}
+    # No lot filter: every bean.
+    assert names("/beans") == {"Open", "Frozen", "Thawed", "Finished frozen"}
+
+
+def test_bean_with_open_and_frozen_lots_matches_both_filters(client, alice_headers):
+    bean_id = _make_bean(client, alice_headers, name="Both").json()["id"]
+    client.post(f"/beans/{bean_id}/lots", headers=alice_headers, json={})
+    client.post(f"/beans/{bean_id}/lots", headers=alice_headers, json={"freeze_date": "2026-11-01"})
+
+    for url in ("/beans?open_lot=true", "/beans?frozen_lot=true", "/beans?open_lot=true&frozen_lot=true"):
+        # Listed once, not once per matching lot.
+        assert [b["name"] for b in client.get(url, headers=alice_headers).json()] == ["Both"], url
+
+
 def test_non_owner_can_read_but_not_modify_bean(client, alice_headers, bob_headers):
     bean_id = _make_bean(client, alice_headers).json()["id"]
     # A non-owner can read a shared bean...

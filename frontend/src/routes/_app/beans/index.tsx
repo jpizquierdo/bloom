@@ -45,7 +45,10 @@ function BeansPage() {
   const { user } = useCurrentUser()
   const feedback = useCrudFeedback()
   const [openOnly, setOpenOnly] = useState(true)
-  const { data, isLoading } = useQuery(beansListBeansOptions({ query: { open_lot: openOnly } }))
+  const [showFrozen, setShowFrozen] = useState(false)
+  const { data, isLoading } = useQuery(
+    beansListBeansOptions({ query: { open_lot: openOnly, frozen_lot: showFrozen } }),
+  )
   const { data: roasters } = useQuery(roastersListRoastersOptions())
 
   const [editing, setEditing] = useState<BeanRead | null>(null)
@@ -166,6 +169,11 @@ function BeansPage() {
           <Label htmlFor="open-only">Open lots only</Label>
         </div>
 
+        <div className="flex items-center gap-2">
+          <Switch id="show-frozen" checked={showFrozen} onCheckedChange={setShowFrozen} />
+          <Label htmlFor="show-frozen">Show frozen</Label>
+        </div>
+
         {hasFilters ? (
           <Button variant="ghost" size="sm" onClick={clearFilters}>
             <X className="size-4" />
@@ -182,10 +190,18 @@ function BeansPage() {
         </div>
       ) : filtered.length === 0 ? (
         <div className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
-          {openOnly ? (
+          {openOnly || showFrozen ? (
             <>
-              No beans with an open lot of yours.{" "}
-              <Button variant="link" className="h-auto p-0" onClick={() => setOpenOnly(false)}>
+              No beans with {openOnly && showFrozen ? "an open or frozen" : openOnly ? "an open" : "a frozen"}{" "}
+              lot of yours.{" "}
+              <Button
+                variant="link"
+                className="h-auto p-0"
+                onClick={() => {
+                  setOpenOnly(false)
+                  setShowFrozen(false)
+                }}
+              >
                 Show all beans
               </Button>
             </>
