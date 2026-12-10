@@ -162,3 +162,112 @@ def test_unfreeze_without_freeze_rejected(client, alice_headers, bean_id):
     # ...while clearing both together is fine.
     resp = client.patch(f"/lots/{lot_id}", headers=alice_headers, json={"freeze_date": None, "unfreeze_date": None})
     assert resp.status_code == 200
+
+
+def _lot(client, headers, bean_id, **fields):
+    return client.post(f"/beans/{bean_id}/lots", headers=headers, json=fields).json()
+
+
+def test_manual_freeze_gets_a_code_and_clearing_the_date_drops_it(client, alice_headers, bean_id):
+    # Every lot with a freeze date carries a code, wherever the date was set.
+    created = _lot(client, alice_headers, bean_id, freeze_date="2026-12-01")
+    assert len(created["frozen_id"]) == 6
+
+    plain = _lot(client, alice_headers, bean_id)
+    assert plain["frozen_id"] is None
+    patched = client.patch(f"/lots/{plain['id']}", headers=alice_headers, json={"freeze_date": "2026-12-01"}).json()
+    assert len(patched["frozen_id"]) == 6
+
+    # Unfreezing keeps the code (the bag still has it written on it)...
+    unfrozen = client.patch(f"/lots/{plain['id']}", headers=alice_headers, json={"unfreeze_date": "2026-12-05"}).json()
+    assert unfrozen["frozen_id"] == patched["frozen_id"]
+    # ...but clearing the freeze date means it was never frozen, so the code goes.
+    cleared = client.patch(f"/lots/{plain['id']}", headers=alice_headers, json={"freeze_date": None, "unfreeze_date": None}).json()
+    assert cleared["frozen_id"] is None
+
+
+def test_freeze_in_portions_keeps_the_rest_in_the_lot(client, alice_headers, bean_id):
+    lot = _lot(client, alice_headers, bean_id, roast_date="2026-11-28", weight_grams=250, price="18.00")
+    resp = client.post(
+        f"/lots/{lot['id']}/freeze",
+        headers=alice_headers,
+        json={"freeze_date": "2026-12-01", "freezing_storage_type": "vacuum_sealed", "portions": [100, 100]},
+    )
+    assert resp.status_code == 200
+    original, *portions = resp.json()
+
+    # The lot keeps the 50 g not frozen, with its share of the price, and stays open.
+    assert original["id"] == lot["id"]
+    assert original["weight_grams"] == 50
+    assert original["price"] == "3.60"
+    assert original["freeze_date"] is None and original["frozen_id"] is None
+
+    # Two new lots, frozen, each with its own code, copying the bag's dates.
+    assert [p["weight_grams"] for p in portions] == [100, 100]
+    assert [p["price"] for p in portions] == ["7.20", "7.20"]
+    assert all(p["freeze_date"] == "2026-12-01" and p["freezing_storage_type"] == "vacuum_sealed" for p in portions)
+    assert all(p["roast_date"] == "2026-11-28" for p in portions)
+    assert len({p["frozen_id"] for p in portions}) == 2
+    # The bag and its portions share one group.
+    assert len({original["frozen_group_id"], *(p["frozen_group_id"] for p in portions)}) == 1
+
+    assert len(client.get(f"/beans/{bean_id}/lots", headers=alice_headers).json()) == 3
+
+
+def test_freezing_everything_turns_the_lot_into_the_first_portion(client, alice_headers, bean_id):
+    lot = _lot(client, alice_headers, bean_id, weight_grams=300, price="10.00")
+    original, *portions = client.post(
+        f"/lots/{lot['id']}/freeze", headers=alice_headers, json={"freeze_date": "2026-12-01", "portions": [100, 100, 100]}
+    ).json()
+
+    # No empty lot left behind: the lot itself is the first frozen portion.
+    assert original["id"] == lot["id"]
+    assert original["weight_grams"] == 100 and original["freeze_date"] == "2026-12-01" and original["frozen_id"]
+    # 10.00 / 3: the rounding cent stays with the lot, so the total is still 10.00.
+    assert original["price"] == "3.34"
+    assert [p["price"] for p in portions] == ["3.33", "3.33"]
+    assert len(client.get(f"/beans/{bean_id}/lots", headers=alice_headers).json()) == 3
+
+
+def test_freeze_without_price_keeps_prices_empty(client, alice_headers, bean_id):
+    lot = _lot(client, alice_headers, bean_id, weight_grams=250)
+    original, portion = client.post(
+        f"/lots/{lot['id']}/freeze", headers=alice_headers, json={"freeze_date": "2026-12-01", "portions": [100]}
+    ).json()
+    assert original["price"] is None and portion["price"] is None
+
+
+def test_refreezing_an_unfrozen_lot_reuses_its_group(client, alice_headers, bean_id):
+    lot = _lot(client, alice_headers, bean_id, weight_grams=250)
+    first = client.post(f"/lots/{lot['id']}/freeze", headers=alice_headers, json={"freeze_date": "2026-12-01", "portions": [250]}).json()[0]
+    client.patch(f"/lots/{lot['id']}", headers=alice_headers, json={"unfreeze_date": "2026-12-05"})
+
+    original, portion = client.post(
+        f"/lots/{lot['id']}/freeze", headers=alice_headers, json={"freeze_date": "2026-12-06", "portions": [100]}
+    ).json()
+    assert portion["frozen_group_id"] == first["frozen_group_id"] == original["frozen_group_id"]
+
+
+@pytest.mark.parametrize(
+    ("lot_fields", "portions", "status"),
+    [
+        ({"weight_grams": 250, "is_finished": True}, [100], 409),  # finished bag
+        ({"weight_grams": 250, "freeze_date": "2026-12-01"}, [100], 409),  # already in the freezer
+        ({}, [100], 422),  # no weight to split
+        ({"weight_grams": 250}, [200, 100], 422),  # portions add up to more than the bag
+        ({"weight_grams": 250}, [0], 422),  # empty portion
+        ({"weight_grams": 250}, [], 422),  # no portions
+    ],
+)
+def test_freeze_rejections(client, alice_headers, bean_id, lot_fields, portions, status):
+    lot = _lot(client, alice_headers, bean_id, **lot_fields)
+    resp = client.post(f"/lots/{lot['id']}/freeze", headers=alice_headers, json={"freeze_date": "2026-12-01", "portions": portions})
+    assert resp.status_code == status
+    # Nothing was split on a rejection.
+    assert len(client.get(f"/beans/{bean_id}/lots", headers=alice_headers).json()) == 1
+
+
+def test_only_the_buyer_can_freeze_a_lot(client, alice_headers, bob_headers, bean_id):
+    lot = _lot(client, alice_headers, bean_id, weight_grams=250)
+    resp = client.post(f"/lots/{lot['id']}/freeze", headers=bob_headers, json={"freeze_date": "2026-12-01", "portions": [100]})
+    assert resp.status_code == 403

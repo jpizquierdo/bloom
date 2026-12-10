@@ -25,5 +25,9 @@ def add(db: Session, *, bean_id: int, user_id: int, **fields: Any) -> BeanLot:
     return lot
 
 
+def frozen_code_taken(db: Session, code: str) -> bool:
+    return db.execute(select(BeanLot.id).where(BeanLot.frozen_id == code).limit(1)).first() is not None
+
+
 def delete(db: Session, lot: BeanLot) -> None:
     db.delete(lot)

@@ -43,7 +43,7 @@ type FormValues = {
   bag_open_date: string
   freeze_date: string
   unfreeze_date: string
-  freezing_storage_type: (typeof FREEZING_STORAGE_TYPES)[number] | ""
+  freezing_storage_type: FreezingStorage
   frozen_notes: string
 }
 
@@ -220,6 +220,11 @@ export function LotDialog({ open, onOpenChange, beanId, lot }: LotDialogProps) {
           lot?.freeze_date || lot?.unfreeze_date || lot?.freezing_storage_type || lot?.frozen_notes,
         )}
       >
+        {lot?.frozen_id ? (
+          <p className="text-sm">
+            Bag code: <span className="font-mono font-medium">{lot.frozen_id}</span>
+          </p>
+        ) : null}
         {dateField("freeze_date", "Frozen on")}
         {dateField("unfreeze_date", "Unfrozen on")}
         <FormField
@@ -228,33 +233,7 @@ export function LotDialog({ open, onOpenChange, beanId, lot }: LotDialogProps) {
           render={({ field }) => (
             <FormItem>
               <FormLabel>Storage</FormLabel>
-              <div className="flex gap-2">
-                <Select value={field.value} onValueChange={field.onChange}>
-                  <FormControl>
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select a container" />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    {FREEZING_STORAGE_TYPES.map((type) => (
-                      <SelectItem key={type} value={type}>
-                        {humanize(type)}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                {field.value ? (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    aria-label="Clear storage"
-                    onClick={() => field.onChange("")}
-                  >
-                    <X />
-                  </Button>
-                ) : null}
-              </div>
+              <FreezingStorageSelect value={field.value} onChange={field.onChange} />
               <FormMessage />
             </FormItem>
           )}
@@ -291,5 +270,46 @@ function Section({
       <summary className="cursor-pointer text-sm font-medium select-none">{title}</summary>
       <div className="mt-3 grid gap-4">{children}</div>
     </details>
+  )
+}
+
+export type FreezingStorage = (typeof FREEZING_STORAGE_TYPES)[number] | ""
+
+/** Storage container picker for a form field; "" is unset, and the X button returns to it. */
+export function FreezingStorageSelect({
+  value,
+  onChange,
+}: {
+  value: FreezingStorage
+  onChange: (value: FreezingStorage) => void
+}) {
+  return (
+    <div className="flex gap-2">
+      <Select value={value} onValueChange={onChange}>
+        <FormControl>
+          <SelectTrigger className="w-full">
+            <SelectValue placeholder="Select a container" />
+          </SelectTrigger>
+        </FormControl>
+        <SelectContent>
+          {FREEZING_STORAGE_TYPES.map((type) => (
+            <SelectItem key={type} value={type}>
+              {humanize(type)}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      {value ? (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          aria-label="Clear storage"
+          onClick={() => onChange("")}
+        >
+          <X />
+        </Button>
+      ) : null}
+    </div>
   )
 }

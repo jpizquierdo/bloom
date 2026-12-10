@@ -217,6 +217,38 @@ export type BeanLotCreate = {
 };
 
 /**
+ * BeanLotFreeze
+ *
+ * Freeze part or all of a lot, one new lot per portion.
+ */
+export type BeanLotFreeze = {
+    /**
+     * Freeze Date
+     *
+     * Date the portions go into the freezer.
+     */
+    freeze_date: string;
+    /**
+     * Freezing Storage Type
+     *
+     * Container the portions are frozen in.
+     */
+    freezing_storage_type?: 'unknown' | 'coffee_bag' | 'coffee_jar' | 'zip_lock' | 'vacuum_sealed' | 'tube' | null;
+    /**
+     * Frozen Notes
+     *
+     * Notes about the freezing.
+     */
+    frozen_notes?: string | null;
+    /**
+     * Portions
+     *
+     * Weight in grams of each portion. They may not add up to more than the lot's weight; what is left stays in the lot.
+     */
+    portions: Array<number>;
+};
+
+/**
  * BeanLotRead
  */
 export type BeanLotRead = {
@@ -302,6 +334,18 @@ export type BeanLotRead = {
      * Is Finished
      */
     is_finished: boolean;
+    /**
+     * Frozen Id
+     *
+     * Short code to write on the frozen bag. Set by Bloom.
+     */
+    frozen_id: string | null;
+    /**
+     * Frozen Group Id
+     *
+     * Shared by a bag and the portions frozen from it. Set by Bloom.
+     */
+    frozen_group_id: string | null;
     /**
      * Created At
      */
@@ -2710,6 +2754,38 @@ export type LotsUpdateLotResponses = {
 };
 
 export type LotsUpdateLotResponse = LotsUpdateLotResponses[keyof LotsUpdateLotResponses];
+
+export type LotsFreezeLotData = {
+    body: BeanLotFreeze;
+    path: {
+        /**
+         * Lot Id
+         */
+        lot_id: number;
+    };
+    query?: never;
+    url: '/api/v1/lots/{lot_id}/freeze';
+};
+
+export type LotsFreezeLotErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type LotsFreezeLotError = LotsFreezeLotErrors[keyof LotsFreezeLotErrors];
+
+export type LotsFreezeLotResponses = {
+    /**
+     * Response Lots-Freeze Lot
+     *
+     * Successful Response
+     */
+    200: Array<BeanLotRead>;
+};
+
+export type LotsFreezeLotResponse = LotsFreezeLotResponses[keyof LotsFreezeLotResponses];
 
 export type BrewMethodsListBrewMethodsData = {
     body?: never;
