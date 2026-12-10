@@ -109,7 +109,7 @@ export function BrewDialog({
   const feedback = useCrudFeedback()
   const { user } = useCurrentUser()
   const [showAllBeans, setShowAllBeans] = useState(false)
-  // Only a blank create narrows to beans with an open lot of mine: otherwise the preselected bean
+  // Only a blank create narrows to beans with an open lot: otherwise the preselected bean
   // might be missing from the list.
   const blankCreate = !brew && !recipe && !prefillFrom && !defaultBeanId
   const { data: beans } = useQuery(

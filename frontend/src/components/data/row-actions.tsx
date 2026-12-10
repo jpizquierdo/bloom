@@ -12,6 +12,8 @@ interface AdditionalRowAction {
   label: string
   icon?: ReactNode
   onSelect: () => void
+  /** Shown greyed out with this explanation, instead of hiding an action the user may expect. */
+  disabledReason?: string
 }
 
 interface RowActionsProps {
@@ -64,9 +66,20 @@ export function RowActions({
           </DropdownMenuItem>
         ) : null}
         {additionalActions.map((action) => (
-          <DropdownMenuItem key={action.label} onSelect={action.onSelect}>
+          <DropdownMenuItem
+            key={action.label}
+            onSelect={action.onSelect}
+            disabled={action.disabledReason !== undefined}
+          >
             {action.icon}
-            {action.label}
+            {action.disabledReason ? (
+              <span className="flex flex-col">
+                {action.label}
+                <span className="text-xs">{action.disabledReason}</span>
+              </span>
+            ) : (
+              action.label
+            )}
           </DropdownMenuItem>
         ))}
         {canEdit ? (

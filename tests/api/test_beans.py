@@ -80,7 +80,7 @@ def test_mine_filter_returns_only_own_beans(client, alice_headers, bob_headers):
     assert mine == {"Alice bean"}
 
 
-def test_open_lot_filter_returns_beans_with_my_unfinished_lots(client, alice_headers, bob_headers):
+def test_open_lot_filter_returns_beans_with_anyones_unfinished_lots(client, alice_headers, bob_headers):
     open_id = _make_bean(client, alice_headers, name="Open").json()["id"]
     finished_id = _make_bean(client, alice_headers, name="Finished").json()["id"]
     bobs_id = _make_bean(client, alice_headers, name="Bob's bag").json()["id"]
@@ -88,17 +88,24 @@ def test_open_lot_filter_returns_beans_with_my_unfinished_lots(client, alice_hea
 
     client.post(f"/beans/{open_id}/lots", headers=alice_headers, json={})
     client.post(f"/beans/{finished_id}/lots", headers=alice_headers, json={"is_finished": True})
-    # Bob's open bag on a bean Alice owns: counts for Bob, not for Alice.
+    # Bob's open bag on a bean Alice owns: the shelf is shared, so it counts for both of them.
     client.post(f"/beans/{bobs_id}/lots", headers=bob_headers, json={})
 
     def names(url, headers):
         return {b["name"] for b in client.get(url, headers=headers).json()}
 
-    assert names("/beans?open_lot=true", alice_headers) == {"Open"}
-    assert names("/beans?open_lot=true", bob_headers) == {"Bob's bag"}
-    # Combined with mine: Bob owns none of these beans, so nothing is left.
+    assert names("/beans?open_lot=true", alice_headers) == {"Open", "Bob's bag"}
+    assert names("/beans?open_lot=true", bob_headers) == {"Open", "Bob's bag"}
+    # Combined with mine (beans you own): Bob owns none of these beans, so nothing is left.
     assert names("/beans?open_lot=true&mine=true", bob_headers) == set()
-    assert names("/beans?open_lot=true&mine=true", alice_headers) == {"Open"}
+    assert names("/beans?open_lot=true&mine=true", alice_headers) == {"Open", "Bob's bag"}
+
+
+def test_frozen_lot_filter_includes_other_users_bags(client, alice_headers, bob_headers):
+    # The freezer is shared: Bob sees the bean Alice froze a bag of.
+    bean_id = _make_bean(client, alice_headers, name="Alice's frozen").json()["id"]
+    client.post(f"/beans/{bean_id}/lots", headers=alice_headers, json={"freeze_date": "2026-11-01"})
+    assert [b["name"] for b in client.get("/beans?frozen_lot=true", headers=bob_headers).json()] == ["Alice's frozen"]
 
 
 def test_frozen_lot_filter_and_open_lot_or(client, alice_headers):

@@ -44,13 +44,13 @@ EMPTY_VALUES = (None, "unknown")
 
 def list_beans(db: Session, user: User, mine: bool = False, open_lot: bool = False, frozen_lot: bool = False) -> list[Bean]:
     """List beans. By default all (shared); ``mine`` restricts to the user's own. ``open_lot`` keeps
-    those where the user has an unfinished lot outside the freezer, ``frozen_lot`` those with one in
-    it; both together keep either."""
+    those with an unfinished lot outside the freezer, ``frozen_lot`` those with one in it, whoever
+    bought it (a shared shelf and freezer; see issue #99 for households); both together keep either."""
     return beans_repo.list_beans(
         db,
         owner_id=user.id if mine else None,
-        open_lot_for=user.id if open_lot else None,
-        frozen_lot_for=user.id if frozen_lot else None,
+        open_lot=open_lot,
+        frozen_lot=frozen_lot,
     )
 
 

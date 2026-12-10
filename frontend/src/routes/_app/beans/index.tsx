@@ -201,7 +201,7 @@ function BeansPage() {
           {openOnly || showFrozen ? (
             <>
               No beans with {openOnly && showFrozen ? "an open or frozen" : openOnly ? "an open" : "a frozen"}{" "}
-              lot of yours.{" "}
+              lot.{" "}
               <Button
                 variant="link"
                 className="h-auto p-0"
