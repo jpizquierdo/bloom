@@ -27,8 +27,8 @@ import { FREEZING_STORAGE_TYPES } from "@/lib/domain"
 import { humanize, patchBody, stripEmpty, toDateInput } from "@/lib/format"
 import { submitAndClose, useCrudFeedback } from "@/lib/mutations"
 import { useMutation } from "@tanstack/react-query"
-import { X } from "lucide-react"
-import { useEffect, type ReactNode } from "react"
+import { Snowflake, X } from "lucide-react"
+import { useEffect, useRef, type ReactNode } from "react"
 import { useForm } from "react-hook-form"
 
 const MAX_FROZEN_NOTES_LENGTH = 1000
@@ -80,11 +80,16 @@ interface LotDialogProps {
   onOpenChange: (open: boolean) => void
   beanId: number
   lot: BeanLotRead | null
+  /** Called with the new lot after "Save and freeze…", to open the freeze form for it. */
+  onFreezeNew?: (lot: BeanLotRead) => void
 }
 
-export function LotDialog({ open, onOpenChange, beanId, lot }: LotDialogProps) {
+export function LotDialog({ open, onOpenChange, beanId, lot, onFreezeNew }: LotDialogProps) {
   const feedback = useCrudFeedback()
   const form = useForm<FormValues>({ defaultValues: EMPTY })
+  // Set by "Save and freeze…" just before it submits the same form as Save.
+  const freezeAfterSave = useRef(false)
+  const hasWeight = form.watch("weight_grams") !== ""
 
   useEffect(() => {
     if (!open) return
@@ -119,6 +124,8 @@ export function LotDialog({ open, onOpenChange, beanId, lot }: LotDialogProps) {
   })
 
   function onSubmit(values: FormValues) {
+    const freeze = freezeAfterSave.current
+    freezeAfterSave.current = false
     const normalized = {
       roast_date: values.roast_date === "" ? undefined : values.roast_date,
       purchase_date: values.purchase_date === "" ? undefined : values.purchase_date,
@@ -135,7 +142,11 @@ export function LotDialog({ open, onOpenChange, beanId, lot }: LotDialogProps) {
     }
     const request = lot
       ? update.mutateAsync({ path: { lot_id: lot.id }, body: patchBody(normalized, CLEARABLE) })
-      : create.mutateAsync({ path: { bean_id: beanId }, body: stripEmpty(normalized) })
+      : create
+          .mutateAsync({ path: { bean_id: beanId }, body: stripEmpty(normalized) })
+          .then((created) => {
+            if (freeze) onFreezeNew?.(created)
+          })
     return submitAndClose(request, () => onOpenChange(false))
   }
 
@@ -164,6 +175,22 @@ export function LotDialog({ open, onOpenChange, beanId, lot }: LotDialogProps) {
       form={form}
       onSubmit={onSubmit}
       isPending={create.isPending || update.isPending}
+      footerExtra={
+        !lot && onFreezeNew ? (
+          <Button
+            type="button"
+            variant="outline"
+            disabled={!hasWeight || create.isPending}
+            onClick={() => {
+              freezeAfterSave.current = true
+              void form.handleSubmit(onSubmit)()
+            }}
+          >
+            <Snowflake />
+            Save and freeze…
+          </Button>
+        ) : null
+      }
     >
       {dateField("roast_date", "Roast date")}
       {dateField("purchase_date", "Purchase date")}
@@ -176,6 +203,9 @@ export function LotDialog({ open, onOpenChange, beanId, lot }: LotDialogProps) {
             <FormControl>
               <Input type="number" min={0} placeholder="250" {...field} />
             </FormControl>
+            {!lot && onFreezeNew && !hasWeight ? (
+              <FormDescription>Needed to save and freeze it in portions.</FormDescription>
+            ) : null}
             <FormMessage />
           </FormItem>
         )}

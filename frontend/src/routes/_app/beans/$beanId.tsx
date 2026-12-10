@@ -524,7 +524,13 @@ function BeanDetailPage() {
 
       <BeanDialog open={editDialogOpen} onOpenChange={setEditDialogOpen} bean={bean} />
       <MergeBeanDialog open={mergeDialogOpen} onOpenChange={setMergeDialogOpen} bean={bean} />
-      <LotDialog open={lotDialogOpen} onOpenChange={setLotDialogOpen} beanId={bean.id} lot={editingLot} />
+      <LotDialog
+        open={lotDialogOpen}
+        onOpenChange={setLotDialogOpen}
+        beanId={bean.id}
+        lot={editingLot}
+        onFreezeNew={setFreezingLot}
+      />
       <FreezeLotDialog
         open={freezingLot !== null}
         onOpenChange={(next) => !next && setFreezingLot(null)}
