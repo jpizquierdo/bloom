@@ -174,7 +174,7 @@ from it, and several may score that brew.
 |---------------|---------------------------------------------------------------------|
 | `user`        | Accounts with a role (`admin` / `user`) and a unique `username` handle. Owns beans, authors brews, makes tastings. |
 | `bean`        | A coffee (farm/lot from a roaster): its stable identity. Shared; `user_id` is the owner (see 1). |
-| `bean_lot`    | One physical bag bought of a bean: roast/purchase date, weight, price, `is_finished`. Shared; `user_id` is the buyer. |
+| `bean_lot`    | One physical bag bought of a bean: roast/purchase date, weight, price, `is_finished`; optional best-before and bag-opened dates, and freezing data (freeze/unfreeze dates: an unfreeze date needs a freeze date and cannot precede it; storage container; notes). Shared; `user_id` is the buyer. |
 | `roaster`     | Who roasted the bean. User-creatable, unique on `lower(name)` (see 13). |
 | `brew_method` | Lookup: V60, Espresso, AeroPress… with a category.                  |
 | `equipment`   | Grinders, machines, kettles — one table, `type` discriminator.      |
@@ -510,7 +510,7 @@ but the warning.
 **Merge is the cleanup path** (`POST /beans/{id}/merge`), for the duplicates that got through
 before anyone noticed: the source's brews, lots and recipes are reassigned to the target, the target
 adopts the source's values for every descriptive field it left empty (`NULL`, or `unknown` for
-the two NOT NULL ones), and the source is deleted. Tastings need no handling — they hang off
+`roast_type` and `blend`; a decaffeinated source makes the target decaffeinated), and the source is deleted. Tastings need no handling — they hang off
 their brew. If the source's roaster is left with no beans and no metadata, it is reaped like
 after a typo fix (decision 13).
 

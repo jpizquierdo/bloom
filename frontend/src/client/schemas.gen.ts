@@ -200,6 +200,15 @@ export const BeanCreateSchema = {
                 2100
             ]
         },
+        decaffeinated: {
+            type: 'boolean',
+            title: 'Decaffeinated',
+            description: 'Whether the coffee is decaffeinated.',
+            default: false,
+            examples: [
+                false
+            ]
+        },
         tasting_notes_label: {
             anyOf: [
                 {
@@ -357,6 +366,109 @@ export const BeanLotCreateSchema = {
                 '18.50'
             ]
         },
+        best_bean_date: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Best Bean Date',
+            description: 'Best-before date printed on the bag.',
+            examples: [
+                '2026-10-01'
+            ]
+        },
+        bag_open_date: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Bag Open Date',
+            description: 'Date the bag was opened.',
+            examples: [
+                '2026-07-08'
+            ]
+        },
+        freeze_date: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Freeze Date',
+            description: 'Date the bag was frozen.',
+            examples: [
+                '2026-07-10'
+            ]
+        },
+        unfreeze_date: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Unfreeze Date',
+            description: 'Date the bag was taken out of the freezer; not before `freeze_date`.',
+            examples: [
+                '2026-08-01'
+            ]
+        },
+        freezing_storage_type: {
+            anyOf: [
+                {
+                    type: 'string',
+                    enum: [
+                        'unknown',
+                        'coffee_bag',
+                        'coffee_jar',
+                        'zip_lock',
+                        'vacuum_sealed',
+                        'tube'
+                    ]
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Freezing Storage Type',
+            description: 'Container the coffee was frozen in.',
+            examples: [
+                'vacuum_sealed'
+            ]
+        },
+        frozen_notes: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 1000
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Frozen Notes',
+            description: 'Notes about the freezing.',
+            examples: [
+                'Split into 20 g doses'
+            ]
+        },
         is_finished: {
             type: 'boolean',
             title: 'Is Finished',
@@ -435,6 +547,109 @@ export const BeanLotReadSchema = {
             description: 'Price paid for the bag.',
             examples: [
                 '18.50'
+            ]
+        },
+        best_bean_date: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Best Bean Date',
+            description: 'Best-before date printed on the bag.',
+            examples: [
+                '2026-10-01'
+            ]
+        },
+        bag_open_date: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Bag Open Date',
+            description: 'Date the bag was opened.',
+            examples: [
+                '2026-07-08'
+            ]
+        },
+        freeze_date: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Freeze Date',
+            description: 'Date the bag was frozen.',
+            examples: [
+                '2026-07-10'
+            ]
+        },
+        unfreeze_date: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Unfreeze Date',
+            description: 'Date the bag was taken out of the freezer; not before `freeze_date`.',
+            examples: [
+                '2026-08-01'
+            ]
+        },
+        freezing_storage_type: {
+            anyOf: [
+                {
+                    type: 'string',
+                    enum: [
+                        'unknown',
+                        'coffee_bag',
+                        'coffee_jar',
+                        'zip_lock',
+                        'vacuum_sealed',
+                        'tube'
+                    ]
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Freezing Storage Type',
+            description: 'Container the coffee was frozen in.',
+            examples: [
+                'vacuum_sealed'
+            ]
+        },
+        frozen_notes: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 1000
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Frozen Notes',
+            description: 'Notes about the freezing.',
+            examples: [
+                'Split into 20 g doses'
             ]
         },
         id: {
@@ -559,6 +774,109 @@ export const BeanLotUpdateSchema = {
             description: 'Price paid for the bag.',
             examples: [
                 '18.50'
+            ]
+        },
+        best_bean_date: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Best Bean Date',
+            description: 'Best-before date printed on the bag.',
+            examples: [
+                '2026-10-01'
+            ]
+        },
+        bag_open_date: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Bag Open Date',
+            description: 'Date the bag was opened.',
+            examples: [
+                '2026-07-08'
+            ]
+        },
+        freeze_date: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Freeze Date',
+            description: 'Date the bag was frozen.',
+            examples: [
+                '2026-07-10'
+            ]
+        },
+        unfreeze_date: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Unfreeze Date',
+            description: 'Date the bag was taken out of the freezer; not before `freeze_date`.',
+            examples: [
+                '2026-08-01'
+            ]
+        },
+        freezing_storage_type: {
+            anyOf: [
+                {
+                    type: 'string',
+                    enum: [
+                        'unknown',
+                        'coffee_bag',
+                        'coffee_jar',
+                        'zip_lock',
+                        'vacuum_sealed',
+                        'tube'
+                    ]
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Freezing Storage Type',
+            description: 'Container the coffee was frozen in.',
+            examples: [
+                'vacuum_sealed'
+            ]
+        },
+        frozen_notes: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 1000
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Frozen Notes',
+            description: 'Notes about the freezing.',
+            examples: [
+                'Split into 20 g doses'
             ]
         },
         is_finished: {
@@ -749,6 +1067,15 @@ export const BeanReadSchema = {
             description: 'Growing altitude (metres above sea level).',
             examples: [
                 2100
+            ]
+        },
+        decaffeinated: {
+            type: 'boolean',
+            title: 'Decaffeinated',
+            description: 'Whether the coffee is decaffeinated.',
+            default: false,
+            examples: [
+                false
             ]
         },
         tasting_notes_label: {
@@ -1025,6 +1352,21 @@ export const BeanUpdateSchema = {
             description: 'Growing altitude (metres above sea level).',
             examples: [
                 2100
+            ]
+        },
+        decaffeinated: {
+            anyOf: [
+                {
+                    type: 'boolean'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Decaffeinated',
+            description: 'Whether the coffee is decaffeinated.',
+            examples: [
+                false
             ]
         },
         tasting_notes_label: {

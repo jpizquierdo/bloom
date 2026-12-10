@@ -18,6 +18,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
 import {
   FormControl,
   FormDescription,
@@ -66,6 +67,7 @@ const schema = z.object({
   roast_level: z.enum(ROAST_LEVELS).or(z.literal("")),
   roast_type: z.enum(ROAST_TYPES),
   blend: z.enum(BLENDS),
+  decaffeinated: z.boolean(),
   altitude_masl: z.string(),
   tasting_notes_label: z.string(),
   rating: z.number().int().min(0).max(5),
@@ -86,6 +88,7 @@ const EMPTY: FormValues = {
   roast_level: "",
   roast_type: "unknown",
   blend: "single_origin",
+  decaffeinated: false,
   altitude_masl: "",
   tasting_notes_label: "",
   rating: 0,
@@ -121,6 +124,7 @@ function normalize(values: FormValues) {
     roast_level: values.roast_level === "" ? undefined : values.roast_level,
     roast_type: values.roast_type,
     blend: values.blend,
+    decaffeinated: values.decaffeinated,
     altitude_masl: values.altitude_masl === "" ? undefined : Number(values.altitude_masl),
     tasting_notes_label: values.tasting_notes_label,
     rating: values.rating === 0 ? undefined : values.rating, // 0 stars = unrated
@@ -166,6 +170,7 @@ export function BeanDialog({ open, onOpenChange, bean }: BeanDialogProps) {
             roast_level: bean.roast_level ?? "",
             roast_type: bean.roast_type ?? "unknown",
             blend: bean.blend ?? "single_origin",
+            decaffeinated: bean.decaffeinated,
             altitude_masl: bean.altitude_masl?.toString() ?? "",
             tasting_notes_label: bean.tasting_notes_label ?? "",
             rating: bean.rating ?? 0,
@@ -417,6 +422,21 @@ export function BeanDialog({ open, onOpenChange, bean }: BeanDialogProps) {
                 </SelectContent>
               </Select>
               <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="decaffeinated"
+          render={({ field }) => (
+            <FormItem className="flex items-center gap-2 sm:col-span-2">
+              <FormControl>
+                <Checkbox
+                  checked={field.value}
+                  onCheckedChange={(checked) => field.onChange(checked === true)}
+                />
+              </FormControl>
+              <FormLabel>Decaffeinated</FormLabel>
             </FormItem>
           )}
         />

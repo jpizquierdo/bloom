@@ -101,6 +101,12 @@ export type BeanCreate = {
      */
     altitude_masl?: number | null;
     /**
+     * Decaffeinated
+     *
+     * Whether the coffee is decaffeinated.
+     */
+    decaffeinated?: boolean;
+    /**
      * Tasting Notes Label
      *
      * Tasting notes printed on the bag.
@@ -167,6 +173,42 @@ export type BeanLotCreate = {
      */
     price?: number | string | null;
     /**
+     * Best Bean Date
+     *
+     * Best-before date printed on the bag.
+     */
+    best_bean_date?: string | null;
+    /**
+     * Bag Open Date
+     *
+     * Date the bag was opened.
+     */
+    bag_open_date?: string | null;
+    /**
+     * Freeze Date
+     *
+     * Date the bag was frozen.
+     */
+    freeze_date?: string | null;
+    /**
+     * Unfreeze Date
+     *
+     * Date the bag was taken out of the freezer; not before `freeze_date`.
+     */
+    unfreeze_date?: string | null;
+    /**
+     * Freezing Storage Type
+     *
+     * Container the coffee was frozen in.
+     */
+    freezing_storage_type?: 'unknown' | 'coffee_bag' | 'coffee_jar' | 'zip_lock' | 'vacuum_sealed' | 'tube' | null;
+    /**
+     * Frozen Notes
+     *
+     * Notes about the freezing.
+     */
+    frozen_notes?: string | null;
+    /**
      * Is Finished
      *
      * Whether the bag is used up.
@@ -202,6 +244,42 @@ export type BeanLotRead = {
      * Price paid for the bag.
      */
     price?: string | null;
+    /**
+     * Best Bean Date
+     *
+     * Best-before date printed on the bag.
+     */
+    best_bean_date?: string | null;
+    /**
+     * Bag Open Date
+     *
+     * Date the bag was opened.
+     */
+    bag_open_date?: string | null;
+    /**
+     * Freeze Date
+     *
+     * Date the bag was frozen.
+     */
+    freeze_date?: string | null;
+    /**
+     * Unfreeze Date
+     *
+     * Date the bag was taken out of the freezer; not before `freeze_date`.
+     */
+    unfreeze_date?: string | null;
+    /**
+     * Freezing Storage Type
+     *
+     * Container the coffee was frozen in.
+     */
+    freezing_storage_type?: 'unknown' | 'coffee_bag' | 'coffee_jar' | 'zip_lock' | 'vacuum_sealed' | 'tube' | null;
+    /**
+     * Frozen Notes
+     *
+     * Notes about the freezing.
+     */
+    frozen_notes?: string | null;
     /**
      * Id
      */
@@ -260,6 +338,42 @@ export type BeanLotUpdate = {
      * Price paid for the bag.
      */
     price?: number | string | null;
+    /**
+     * Best Bean Date
+     *
+     * Best-before date printed on the bag.
+     */
+    best_bean_date?: string | null;
+    /**
+     * Bag Open Date
+     *
+     * Date the bag was opened.
+     */
+    bag_open_date?: string | null;
+    /**
+     * Freeze Date
+     *
+     * Date the bag was frozen.
+     */
+    freeze_date?: string | null;
+    /**
+     * Unfreeze Date
+     *
+     * Date the bag was taken out of the freezer; not before `freeze_date`.
+     */
+    unfreeze_date?: string | null;
+    /**
+     * Freezing Storage Type
+     *
+     * Container the coffee was frozen in.
+     */
+    freezing_storage_type?: 'unknown' | 'coffee_bag' | 'coffee_jar' | 'zip_lock' | 'vacuum_sealed' | 'tube' | null;
+    /**
+     * Frozen Notes
+     *
+     * Notes about the freezing.
+     */
+    frozen_notes?: string | null;
     /**
      * Is Finished
      *
@@ -338,6 +452,12 @@ export type BeanRead = {
      * Growing altitude (metres above sea level).
      */
     altitude_masl?: number | null;
+    /**
+     * Decaffeinated
+     *
+     * Whether the coffee is decaffeinated.
+     */
+    decaffeinated?: boolean;
     /**
      * Tasting Notes Label
      *
@@ -450,6 +570,12 @@ export type BeanUpdate = {
      * Growing altitude (metres above sea level).
      */
     altitude_masl?: number | null;
+    /**
+     * Decaffeinated
+     *
+     * Whether the coffee is decaffeinated.
+     */
+    decaffeinated?: boolean | null;
     /**
      * Tasting Notes Label
      *

@@ -132,6 +132,9 @@ def merge_beans(db: Session, *, target_id: int, source_id: int, user: User) -> B
     for field in MERGEABLE_FIELDS:
         if getattr(target, field) in EMPTY_VALUES and getattr(source, field) not in EMPTY_VALUES:
             adopted[field] = getattr(source, field)
+    # False is the no-information value of decaffeinated, but cannot join EMPTY_VALUES (0 == False).
+    if source.decaffeinated and not target.decaffeinated:
+        adopted["decaffeinated"] = True
     for field, value in adopted.items():
         setattr(target, field, value)
 

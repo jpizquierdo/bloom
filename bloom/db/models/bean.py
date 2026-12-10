@@ -6,6 +6,7 @@ from datetime import datetime
 from typing import TYPE_CHECKING
 
 from sqlalchemy import (
+    Boolean,
     CheckConstraint,
     DateTime,
     ForeignKey,
@@ -75,6 +76,7 @@ class Bean(Base):
     roast_type: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("'unknown'"))
     blend: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("'single_origin'"))
     altitude_masl: Mapped[int | None] = mapped_column(Integer)
+    decaffeinated: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
     tasting_notes_label: Mapped[str | None] = mapped_column(Text)
     # Overall rating of the coffee itself (null = unrated), independent of any brew's tasting.
     rating: Mapped[int | None] = mapped_column(SmallInteger)
