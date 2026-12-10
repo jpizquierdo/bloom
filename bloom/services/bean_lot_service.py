@@ -61,6 +61,13 @@ def get_lot(db: Session, lot_id: int) -> BeanLot:
     return lot
 
 
+def find_by_frozen_code(db: Session, code: str) -> list[BeanLot]:
+    """The lot carrying this bag code, if any (any user may read any lot). Codes are stored
+    lower-case, and people type them back from a handwritten label, so case is ignored."""
+    lot = lots_repo.get_by_frozen_code(db, code.strip().lower())
+    return [lot] if lot else []
+
+
 def get_owned_lot(db: Session, lot_id: int, user: User) -> BeanLot:
     """Fetch a lot the user may modify (its buyer or an admin), else 404/403."""
     lot = get_lot(db, lot_id)

@@ -1,9 +1,11 @@
 """Bean-lot routes — owner-scoped, nested under beans for create/list."""
 
-from fastapi import APIRouter, Response, status
+from typing import Annotated
+
+from fastapi import APIRouter, Query, Response, status
 
 from bloom.core.dependencies import CurrentUser, DbSession
-from bloom.schemas.bean_lot import BeanLotCreate, BeanLotFreeze, BeanLotRead, BeanLotUpdate
+from bloom.schemas.bean_lot import BeanLotCreate, BeanLotFreeze, BeanLotRead, BeanLotUpdate, BeanLotWithBeanRead
 from bloom.services import bean_lot_service
 
 router = APIRouter(tags=["lots"])
@@ -23,6 +25,16 @@ def create_lot(bean_id: int, data: BeanLotCreate, db: DbSession, user: CurrentUs
 def list_lots(bean_id: int, db: DbSession, _user: CurrentUser) -> list[BeanLotRead]:
     """List a bean's lots (shared). Any authenticated user."""
     return bean_lot_service.list_for_bean(db, bean_id)
+
+
+@router.get("/lots", response_model=list[BeanLotWithBeanRead])
+def find_lot_by_code(
+    db: DbSession,
+    _user: CurrentUser,
+    frozen_id: Annotated[str, Query(min_length=1, max_length=32, description="Bag code written on a frozen bag (case-insensitive).")],
+) -> list[BeanLotWithBeanRead]:
+    """Find the lot carrying a bag code, with its coffee: one item, or none. Any authenticated user."""
+    return bean_lot_service.find_by_frozen_code(db, frozen_id)
 
 
 @router.get("/lots/{lot_id}", response_model=BeanLotRead)

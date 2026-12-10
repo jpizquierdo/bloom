@@ -616,6 +616,8 @@ becomes its own lot** (`POST /lots/{id}/freeze`), copying the bag's roast/purcha
 - **Codes and groups**: every lot with a freeze date gets a short `frozen_id` to write on the
   bag, unique across lots; it is set by the service, never by the client, and dropped if the
   freeze date is cleared. The bag and its portions share a `frozen_group_id`.
+  Typing a code in the beans search looks the bag up (`GET /lots?frozen_id=`, case-insensitive)
+  and offers to unfreeze it, since that is what you do with a bag just taken out of the freezer.
 - **No partial unfreeze**: a portion is unfrozen whole by setting its unfreeze date. Portions are
   already small, so splitting them again was not worth another flow.
 

@@ -76,6 +76,11 @@ export function toDateTimeLocal(value: string | null | undefined): string {
   return new Date(date.getTime() - offset).toISOString().slice(0, 16)
 }
 
+/** Today's date in the user's time zone, as a date input wants it. */
+export function todayInput(): string {
+  return toDateTimeLocal(new Date().toISOString()).slice(0, 10)
+}
+
 export function toDateInput(value: string | null | undefined): string {
   return value ? value.slice(0, 10) : ""
 }

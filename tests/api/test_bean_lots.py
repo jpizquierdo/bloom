@@ -271,3 +271,30 @@ def test_only_the_buyer_can_freeze_a_lot(client, alice_headers, bob_headers, bea
     lot = _lot(client, alice_headers, bean_id, weight_grams=250)
     resp = client.post(f"/lots/{lot['id']}/freeze", headers=bob_headers, json={"freeze_date": "2026-12-01", "portions": [100]})
     assert resp.status_code == 403
+
+
+def test_find_lot_by_bag_code(client, alice_headers, bob_headers, bean_id):
+    lot = _lot(client, alice_headers, bean_id, weight_grams=150, freeze_date="2026-12-01")
+    code = lot["frozen_id"]
+
+    # Any user can look a code up, and gets the lot with its coffee (for the search card).
+    resp = client.get("/lots", headers=bob_headers, params={"frozen_id": code})
+    assert resp.status_code == 200
+    [found] = resp.json()
+    assert found["id"] == lot["id"]
+    assert found["bean"]["name"] == "Guji"
+    assert found["bean"]["roaster"]["name"] == "Nomad"
+
+    # Typed back from a handwritten label: case and surrounding spaces do not matter.
+    assert [hit["id"] for hit in client.get("/lots", headers=alice_headers, params={"frozen_id": f" {code.upper()} "}).json()] == [
+        lot["id"]
+    ]
+
+
+def test_unknown_bag_code_returns_an_empty_list(client, alice_headers):
+    assert client.get("/lots", headers=alice_headers, params={"frozen_id": "zzzzzz"}).json() == []
+
+
+def test_lot_lookup_needs_a_code(client, alice_headers):
+    # /lots is a lookup, not a listing of every lot.
+    assert client.get("/lots", headers=alice_headers).status_code == 422
