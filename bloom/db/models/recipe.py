@@ -29,6 +29,8 @@ class Recipe(Base):
         CheckConstraint("yield_grams > 0", name="ck_recipe_yield_positive"),
         CheckConstraint("water_grams > 0", name="ck_recipe_water_positive"),
         CheckConstraint("brew_time_seconds > 0", name="ck_recipe_time_positive"),
+        CheckConstraint("bloom_seconds > 0", name="ck_recipe_bloom_positive"),
+        CheckConstraint("bloom_seconds <= brew_time_seconds", name="ck_recipe_bloom_within_time"),
         Index("idx_recipe_bean_id", "bean_id"),
         Index("idx_recipe_method_id", "method_id"),
         Index("idx_recipe_user_id", "user_id"),
@@ -50,6 +52,8 @@ class Recipe(Base):
     grind_setting: Mapped[str | None] = mapped_column(Text)
     water_temp_celsius: Mapped[Decimal | None] = mapped_column(Numeric(4, 1))
     brew_time_seconds: Mapped[int | None] = mapped_column(Integer)
+    # Bloom (filter) or pre-infusion (espresso): the first part of brew_time_seconds.
+    bloom_seconds: Mapped[int | None] = mapped_column(Integer)
     notes: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
 

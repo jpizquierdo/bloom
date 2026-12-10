@@ -417,6 +417,8 @@ function BeanDetailPage() {
               <Field label="Roast type" value={humanize(bean.roast_type)} />
               <Field label="Blend" value={humanize(bean.blend)} />
               <Field label="Decaffeinated" value={bean.decaffeinated ? "Yes" : "No"} />
+              <Field label="SCA score" value={bean.sca_score ? formatNumber(bean.sca_score, 2) : null} />
+              <Field label="EAN" value={bean.ean ? <span className="font-mono">{bean.ean}</span> : null} />
               <Field
                 label="Rating"
                 value={<QuickBeanRating bean={bean} />}

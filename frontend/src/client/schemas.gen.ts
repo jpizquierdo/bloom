@@ -256,6 +256,42 @@ export const BeanCreateSchema = {
                 'https://nomadcoffee.es'
             ]
         },
+        sca_score: {
+            anyOf: [
+                {
+                    type: 'number',
+                    maximum: 100,
+                    minimum: 0
+                },
+                {
+                    type: 'string',
+                    pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Sca Score',
+            description: 'Cupping score printed by the roaster (SCA, out of 100).',
+            examples: [
+                '86.25'
+            ]
+        },
+        ean: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Ean',
+            description: 'Barcode number on the bag (8 to 14 digits; spaces are dropped).',
+            examples: [
+                '8412345678905'
+            ]
+        },
         notes: {
             anyOf: [
                 {
@@ -1489,6 +1525,38 @@ export const BeanReadSchema = {
                 'https://nomadcoffee.es'
             ]
         },
+        sca_score: {
+            anyOf: [
+                {
+                    type: 'string',
+                    pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Sca Score',
+            description: 'Cupping score printed by the roaster (SCA, out of 100).',
+            examples: [
+                '86.25'
+            ]
+        },
+        ean: {
+            anyOf: [
+                {
+                    type: 'string',
+                    pattern: '^[0-9]{8,14}$'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Ean',
+            description: 'Barcode number on the bag (8 to 14 digits; spaces are dropped).',
+            examples: [
+                '8412345678905'
+            ]
+        },
         notes: {
             anyOf: [
                 {
@@ -1780,6 +1848,42 @@ export const BeanUpdateSchema = {
                 'https://nomadcoffee.es'
             ]
         },
+        sca_score: {
+            anyOf: [
+                {
+                    type: 'number',
+                    maximum: 100,
+                    minimum: 0
+                },
+                {
+                    type: 'string',
+                    pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Sca Score',
+            description: 'Cupping score printed by the roaster (SCA, out of 100).',
+            examples: [
+                '86.25'
+            ]
+        },
+        ean: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Ean',
+            description: 'Barcode number on the bag (8 to 14 digits; spaces are dropped).',
+            examples: [
+                '8412345678905'
+            ]
+        },
         notes: {
             anyOf: [
                 {
@@ -2035,6 +2139,23 @@ export const BrewCreateSchema = {
                 150
             ]
         },
+        bloom_seconds: {
+            anyOf: [
+                {
+                    type: 'integer',
+                    maximum: 2147483647,
+                    exclusiveMinimum: 0
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Bloom Seconds',
+            description: 'Bloom or pre-infusion time (s), part of the total brew time.',
+            examples: [
+                45
+            ]
+        },
         tds_percent: {
             anyOf: [
                 {
@@ -2227,6 +2348,23 @@ export const BrewFromRecipeCreateSchema = {
             description: 'Target total brew time (s).',
             examples: [
                 30
+            ]
+        },
+        bloom_seconds: {
+            anyOf: [
+                {
+                    type: 'integer',
+                    maximum: 2147483647,
+                    exclusiveMinimum: 0
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Bloom Seconds',
+            description: 'Target bloom or pre-infusion time (s), part of the total brew time.',
+            examples: [
+                45
             ]
         },
         lot_id: {
@@ -2640,6 +2778,23 @@ export const BrewReadSchema = {
                 150
             ]
         },
+        bloom_seconds: {
+            anyOf: [
+                {
+                    type: 'integer',
+                    maximum: 2147483647,
+                    exclusiveMinimum: 0
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Bloom Seconds',
+            description: 'Bloom or pre-infusion time (s), part of the total brew time.',
+            examples: [
+                45
+            ]
+        },
         tds_percent: {
             anyOf: [
                 {
@@ -2936,6 +3091,23 @@ export const BrewUpdateSchema = {
             description: 'Total brew time (s).',
             examples: [
                 150
+            ]
+        },
+        bloom_seconds: {
+            anyOf: [
+                {
+                    type: 'integer',
+                    maximum: 2147483647,
+                    exclusiveMinimum: 0
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Bloom Seconds',
+            description: 'Bloom or pre-infusion time (s), part of the total brew time.',
+            examples: [
+                45
             ]
         },
         tds_percent: {
@@ -3400,6 +3572,23 @@ export const RecipeCreateSchema = {
                 30
             ]
         },
+        bloom_seconds: {
+            anyOf: [
+                {
+                    type: 'integer',
+                    maximum: 2147483647,
+                    exclusiveMinimum: 0
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Bloom Seconds',
+            description: 'Target bloom or pre-infusion time (s), part of the total brew time.',
+            examples: [
+                45
+            ]
+        },
         name: {
             type: 'string',
             maxLength: 200,
@@ -3557,6 +3746,23 @@ export const RecipeReadSchema = {
             description: 'Target total brew time (s).',
             examples: [
                 30
+            ]
+        },
+        bloom_seconds: {
+            anyOf: [
+                {
+                    type: 'integer',
+                    maximum: 2147483647,
+                    exclusiveMinimum: 0
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Bloom Seconds',
+            description: 'Target bloom or pre-infusion time (s), part of the total brew time.',
+            examples: [
+                45
             ]
         },
         name: {
@@ -3768,6 +3974,23 @@ export const RecipeUpdateSchema = {
             description: 'Target total brew time (s).',
             examples: [
                 30
+            ]
+        },
+        bloom_seconds: {
+            anyOf: [
+                {
+                    type: 'integer',
+                    maximum: 2147483647,
+                    exclusiveMinimum: 0
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Bloom Seconds',
+            description: 'Target bloom or pre-infusion time (s), part of the total brew time.',
+            examples: [
+                45
             ]
         },
         name: {

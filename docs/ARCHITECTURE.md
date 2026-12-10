@@ -173,14 +173,14 @@ from it, and several may score that brew.
 | Table         | Purpose                                                             |
 |---------------|---------------------------------------------------------------------|
 | `user`        | Accounts with a role (`admin` / `user`) and a unique `username` handle. Owns beans, authors brews, makes tastings. |
-| `bean`        | A coffee (farm/lot from a roaster): its stable identity. Shared; `user_id` is the owner (see 1). |
+| `bean`        | A coffee (farm/lot from a roaster): its stable identity, including the roaster's SCA score and the bag's EAN barcode (8–14 digits), both optional. Shared; `user_id` is the owner (see 1). |
 | `bean_lot`    | One physical bag bought of a bean: roast/purchase date, weight, price, `is_finished`; optional best-before and bag-opened dates, and freezing data (freeze/unfreeze dates: an unfreeze date needs a freeze date and cannot precede it; storage container; notes). A lot can be frozen in portions, each one a new lot with a bag code (see 26). An unfinished lot with a freeze date and no unfreeze date is *frozen*: `GET /beans?open_lot=true` (also used to suggest beans when logging a brew) leaves it out, and `?frozen_lot=true` keeps it. Both filters look at everyone's lots, since the shelf and the freezer are shared (households, #99, would scope them). Shared; `user_id` is the buyer. |
 | `roaster`     | Who roasted the bean. User-creatable, unique on `lower(name)` (see 13). |
 | `brew_method` | Lookup: V60, Espresso, AeroPress… with a category.                  |
 | `equipment`   | Grinders, machines, kettles — one table, `type` discriminator.      |
 | `recipe`      | Optional reusable preparation parameters for one bean. Shared; `user_id` is the creator. |
 | `recipe_favorite` | Per-user bookmark of a shared recipe; composite key `(user_id, recipe_id)`. |
-| `brew`        | A single extraction: the objective parameters. Central entity; `user_id` is the author, `lot_id` the optional lot brewed, and `recipe_id` optional provenance. |
+| `brew`        | A single extraction: the objective parameters, including an optional bloom/pre-infusion time that cannot exceed the total brew time (also on `recipe`, and copied from it). Central entity; `user_id` is the author, `lot_id` the optional lot brewed, and `recipe_id` optional provenance. |
 | `tasting`     | A subjective evaluation of a brew (1:N — one per user, several per brew across different users); `user_id` is the taster. |
 
 The live schema is owned by **Alembic migrations** (`alembic/versions/`); the ORM models in

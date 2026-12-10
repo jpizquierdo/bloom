@@ -168,6 +168,7 @@ function BrewDetailPage() {
               value={brew.ratio ? `1:${formatNumber(brew.ratio, 2)}` : "—"}
             />
             <Metric label="Time" value={formatSeconds(brew.brew_time_seconds)} />
+            <Metric label="Bloom" value={formatSeconds(brew.bloom_seconds)} />
             <Metric
               label="Temp"
               value={

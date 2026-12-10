@@ -497,3 +497,43 @@ def test_merge_keeps_decaffeinated_from_either_side(client, alice_headers):
 
     merged = client.post(f"/beans/{target['id']}/merge", headers=alice_headers, json={"source_id": source["id"]}).json()
     assert merged["decaffeinated"] is True
+
+
+def test_sca_score_and_ean_are_optional_and_stored(client, alice_headers):
+    plain = _make_bean(client, alice_headers, name="Plain").json()
+    assert plain["sca_score"] is None and plain["ean"] is None
+
+    # A barcode is often copied in groups: the spaces are dropped.
+    bean = _make_bean(client, alice_headers, name="Scored", sca_score="86.25", ean="8 412345 678905").json()
+    assert bean["sca_score"] == "86.25"
+    assert bean["ean"] == "8412345678905"
+
+    # Both are nullable, so an explicit null clears them.
+    cleared = client.patch(f"/beans/{bean['id']}", headers=alice_headers, json={"sca_score": None, "ean": None}).json()
+    assert cleared["sca_score"] is None and cleared["ean"] is None
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("sca_score", "100.5"),  # above the 100-point scale
+        ("sca_score", "-1"),
+        ("sca_score", "86.125"),  # more than two decimals
+        ("ean", "1234567"),  # 7 digits: too short
+        ("ean", "123456789012345"),  # 15 digits: too long
+        ("ean", "84123456789AB"),  # letters
+    ],
+)
+def test_sca_score_and_ean_validation(client, alice_headers, field, value):
+    assert _make_bean(client, alice_headers, **{field: value}).status_code == 422
+
+
+def test_merge_adopts_sca_score_and_ean(client, alice_headers):
+    target = _make_bean(client, alice_headers, name="Kenya AA").json()
+    source = client.post(
+        "/beans?allow_duplicate=true",
+        headers=alice_headers,
+        json={"name": "Kenya AA", "roaster": "Nomad", "sca_score": "87", "ean": "12345678"},
+    ).json()
+    merged = client.post(f"/beans/{target['id']}/merge", headers=alice_headers, json={"source_id": source["id"]}).json()
+    assert merged["sca_score"] == "87.00" and merged["ean"] == "12345678"

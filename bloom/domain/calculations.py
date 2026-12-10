@@ -136,3 +136,8 @@ def _band(
     if value > high:
         return "above"
     return "within"
+
+
+def bloom_exceeds_brew_time(bloom_seconds: int | None, brew_time_seconds: int | None) -> bool:
+    """The bloom is the first part of the brew, so it cannot last longer than the whole brew."""
+    return bloom_seconds is not None and brew_time_seconds is not None and bloom_seconds > brew_time_seconds

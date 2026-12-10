@@ -49,6 +49,8 @@ class Brew(Base):
         CheckConstraint("yield_grams > 0", name="ck_brew_yield_positive"),
         CheckConstraint("water_grams > 0", name="ck_brew_water_positive"),
         CheckConstraint("brew_time_seconds > 0", name="ck_brew_time_positive"),
+        CheckConstraint("bloom_seconds > 0", name="ck_brew_bloom_positive"),
+        CheckConstraint("bloom_seconds <= brew_time_seconds", name="ck_brew_bloom_within_time"),
         CheckConstraint("tds_percent >= 0", name="ck_brew_tds_nonneg"),
         Index("idx_brew_bean_id", "bean_id"),
         Index("idx_brew_lot_id", "lot_id"),
@@ -80,6 +82,8 @@ class Brew(Base):
     grind_setting: Mapped[str | None] = mapped_column(Text)
     water_temp_celsius: Mapped[Decimal | None] = mapped_column(Numeric(4, 1))
     brew_time_seconds: Mapped[int | None] = mapped_column(Integer)
+    # Bloom (filter) or pre-infusion (espresso): the first part of brew_time_seconds.
+    bloom_seconds: Mapped[int | None] = mapped_column(Integer)
 
     # Measured strength (nullable; requires a refractometer). Extraction yield is
     # derived from this plus yield/dose in the domain layer, never stored.

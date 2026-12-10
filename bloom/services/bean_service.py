@@ -37,6 +37,8 @@ MERGEABLE_FIELDS = (
     "tasting_notes_label",
     "rating",
     "website",
+    "sca_score",
+    "ean",
     "notes",
 )
 EMPTY_VALUES = (None, "unknown")

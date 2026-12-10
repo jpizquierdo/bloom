@@ -268,3 +268,35 @@ def test_unknown_method_404(client, alice_headers, bean_id):
         json={"bean_id": bean_id, "method_id": 9999, "dose_grams": "15"},
     )
     assert resp.status_code == 404
+
+
+def _brew(client, headers, lookups, bean_id, **fields):
+    return client.post(
+        "/brews",
+        headers=headers,
+        json={"bean_id": bean_id, "method_id": lookups["filter"]["id"], "dose_grams": "15", **fields},
+    )
+
+
+def test_bloom_time_is_optional_and_stored(client, alice_headers, lookups, bean_id):
+    assert _brew(client, alice_headers, lookups, bean_id).json()["bloom_seconds"] is None
+    brew = _brew(client, alice_headers, lookups, bean_id, bloom_seconds=45, brew_time_seconds=180).json()
+    assert brew["bloom_seconds"] == 45
+
+
+def test_bloom_cannot_outlast_the_brew(client, alice_headers, lookups, bean_id):
+    # The bloom is the first part of the brew time.
+    assert _brew(client, alice_headers, lookups, bean_id, bloom_seconds=200, brew_time_seconds=180).status_code == 422
+    # Same length is fine (a brew that is all bloom is odd, but not contradictory).
+    assert _brew(client, alice_headers, lookups, bean_id, bloom_seconds=180, brew_time_seconds=180).status_code == 201
+    # Without a total time there is nothing to compare against.
+    assert _brew(client, alice_headers, lookups, bean_id, bloom_seconds=45).status_code == 201
+    assert _brew(client, alice_headers, lookups, bean_id, bloom_seconds=0).status_code == 422
+
+
+def test_bloom_patch_is_checked_against_the_stored_brew_time(client, alice_headers, lookups, bean_id):
+    brew_id = _brew(client, alice_headers, lookups, bean_id, brew_time_seconds=180).json()["id"]
+    assert client.patch(f"/brews/{brew_id}", headers=alice_headers, json={"bloom_seconds": 200}).status_code == 422
+    assert client.patch(f"/brews/{brew_id}", headers=alice_headers, json={"bloom_seconds": 40}).status_code == 200
+    # Shortening the total below the stored bloom is caught too.
+    assert client.patch(f"/brews/{brew_id}", headers=alice_headers, json={"brew_time_seconds": 30}).status_code == 422

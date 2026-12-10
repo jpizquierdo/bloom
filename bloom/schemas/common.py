@@ -3,7 +3,7 @@
 from decimal import Decimal
 from typing import Annotated, Any
 
-from pydantic import AfterValidator, BaseModel, Field, field_validator
+from pydantic import AfterValidator, BaseModel, BeforeValidator, Field, field_validator
 
 from bloom.domain.naming import normalize_name
 
@@ -24,6 +24,13 @@ TdsPercent = Annotated[Decimal, Field(ge=0, le=MAX_TDS_PERCENT)]
 Seconds = Annotated[int, Field(gt=0, le=MAX_BREW_TIME_SECONDS)]
 GrindSetting = Annotated[str, Field(max_length=MAX_GRIND_SETTING_LENGTH)]
 Notes = Annotated[str, Field(max_length=MAX_BREWING_NOTES_LENGTH)]
+ScaScore = Annotated[Decimal, Field(ge=0, le=100, decimal_places=2)]
+# Barcodes are often printed in groups ("8 412345 678905"): drop the spaces, then require digits.
+Ean = Annotated[
+    str,
+    BeforeValidator(lambda value: "".join(value.split()) if isinstance(value, str) else value),
+    Field(pattern=r"^[0-9]{8,14}$"),
+]
 
 
 MAX_PAGE_SIZE = 200

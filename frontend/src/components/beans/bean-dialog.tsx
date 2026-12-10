@@ -71,6 +71,16 @@ const schema = z.object({
   altitude_masl: z.string(),
   tasting_notes_label: z.string(),
   rating: z.number().int().min(0).max(5),
+  sca_score: z
+    .string()
+    .refine(
+      (value) => value === "" || (/^\d+(\.\d{1,2})?$/.test(value) && Number(value) <= 100),
+      "Between 0 and 100, with at most two decimals",
+    ),
+  // Same rule as the API: digits only once spaces are dropped.
+  ean: z
+    .string()
+    .refine((value) => value === "" || /^[0-9]{8,14}$/.test(value.replace(/\s/g, "")), "8 to 14 digits"),
   website: z.string(),
   notes: z.string(),
 })
@@ -92,6 +102,8 @@ const EMPTY: FormValues = {
   altitude_masl: "",
   tasting_notes_label: "",
   rating: 0,
+  sca_score: "",
+  ean: "",
   website: "",
   notes: "",
 }
@@ -107,6 +119,8 @@ const CLEARABLE = [
   "altitude_masl",
   "tasting_notes_label",
   "rating",
+  "sca_score",
+  "ean",
   "website",
   "notes",
 ] as const
@@ -128,6 +142,8 @@ function normalize(values: FormValues) {
     altitude_masl: values.altitude_masl === "" ? undefined : Number(values.altitude_masl),
     tasting_notes_label: values.tasting_notes_label,
     rating: values.rating === 0 ? undefined : values.rating, // 0 stars = unrated
+    sca_score: values.sca_score === "" ? undefined : values.sca_score,
+    ean: values.ean.replace(/\s/g, "") || undefined,
     website: values.website,
     notes: values.notes,
   }
@@ -174,6 +190,8 @@ export function BeanDialog({ open, onOpenChange, bean }: BeanDialogProps) {
             altitude_masl: bean.altitude_masl?.toString() ?? "",
             tasting_notes_label: bean.tasting_notes_label ?? "",
             rating: bean.rating ?? 0,
+            sca_score: bean.sca_score ?? "",
+            ean: bean.ean ?? "",
             website: bean.website ?? "",
             notes: bean.notes ?? "",
           }
@@ -462,6 +480,34 @@ export function BeanDialog({ open, onOpenChange, bean }: BeanDialogProps) {
               <FormControl>
                 <Input placeholder="Blackcurrant, grapefruit" {...field} />
               </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="sca_score"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>SCA score</FormLabel>
+              <FormControl>
+                <Input type="number" min={0} max={100} step="0.01" placeholder="86.5" {...field} />
+              </FormControl>
+              <FormDescription>From the roaster, out of 100.</FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="ean"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>EAN</FormLabel>
+              <FormControl>
+                <Input inputMode="numeric" placeholder="8412345678905" {...field} />
+              </FormControl>
+              <FormDescription>Barcode number on the bag.</FormDescription>
               <FormMessage />
             </FormItem>
           )}

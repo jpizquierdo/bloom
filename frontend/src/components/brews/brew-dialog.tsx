@@ -33,6 +33,7 @@ import {
   MAX_BREWING_NOTES_LENGTH,
   MAX_TDS_PERCENT,
   brewingNotesSchema,
+  bloomWithinBrewTime,
   preparationFieldSchema,
   tdsSchema,
 } from "@/lib/brewing-validation"
@@ -51,7 +52,7 @@ const schema = z.object({
   tds_percent: tdsSchema,
   brewed_at: z.string(),
   notes: brewingNotesSchema,
-})
+}).refine(...bloomWithinBrewTime)
 
 type FormValues = z.infer<typeof schema>
 
@@ -65,6 +66,7 @@ const CLEARABLE = [
   "grind_setting",
   "water_temp_celsius",
   "brew_time_seconds",
+  "bloom_seconds",
   "tds_percent",
   "notes",
 ] as const
@@ -80,6 +82,7 @@ const EMPTY: FormValues = {
   grind_setting: "",
   water_temp_celsius: "",
   brew_time_seconds: "",
+  bloom_seconds: "",
   tds_percent: "",
   brewed_at: "",
   notes: "",
@@ -146,6 +149,7 @@ export function BrewDialog({
             grind_setting: source.grind_setting ?? "",
             water_temp_celsius: source.water_temp_celsius ?? "",
             brew_time_seconds: source.brew_time_seconds?.toString() ?? "",
+            bloom_seconds: source.bloom_seconds?.toString() ?? "",
             tds_percent: brew && "tds_percent" in source ? (source.tds_percent ?? "") : "",
             brewed_at: brew && "brewed_at" in source ? toDateTimeLocal(source.brewed_at) : "",
             notes: recipe ? "" : (source.notes ?? ""),
@@ -203,6 +207,7 @@ export function BrewDialog({
         values.water_temp_celsius === "" ? undefined : Number(values.water_temp_celsius),
       brew_time_seconds:
         values.brew_time_seconds === "" ? undefined : Number(values.brew_time_seconds),
+      bloom_seconds: values.bloom_seconds === "" ? undefined : Number(values.bloom_seconds),
       tds_percent: values.tds_percent === "" ? undefined : Number(values.tds_percent),
       brewed_at: values.brewed_at === "" ? undefined : new Date(values.brewed_at).toISOString(),
       grind_setting: values.grind_setting,

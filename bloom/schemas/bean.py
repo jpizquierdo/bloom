@@ -5,7 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from bloom.schemas.common import CleanName, reject_null
+from bloom.schemas.common import CleanName, Ean, ScaScore, reject_null
 from bloom.schemas.roaster import RoasterRead
 from bloom.schemas.user import AuthorRead
 
@@ -38,6 +38,14 @@ class BeanBase(BaseModel):
         default=None,
         description="URL with more info about the coffee or roaster.",
         examples=["https://nomadcoffee.es"],
+    )
+    sca_score: ScaScore | None = Field(
+        default=None, description="Cupping score printed by the roaster (SCA, out of 100).", examples=["86.25"]
+    )
+    ean: Ean | None = Field(
+        default=None,
+        description="Barcode number on the bag (8 to 14 digits; spaces are dropped).",
+        examples=["8412345678905"],
     )
     notes: str | None = Field(default=None, description="Your own notes.", examples=["Great as filter"])
 

@@ -18,6 +18,7 @@ import {
   MAX_BREWING_NOTES_LENGTH,
   MAX_RECIPE_NAME_LENGTH,
   brewingNotesSchema,
+  bloomWithinBrewTime,
   preparationFieldSchema,
   recipeNameSchema,
 } from "@/lib/brewing-validation"
@@ -33,7 +34,7 @@ const schema = z.object({
   name: recipeNameSchema,
   ...preparationFieldSchema,
   notes: brewingNotesSchema,
-})
+}).refine(...bloomWithinBrewTime)
 
 type FormValues = z.infer<typeof schema>
 
@@ -44,6 +45,7 @@ const CLEARABLE = [
   "grind_setting",
   "water_temp_celsius",
   "brew_time_seconds",
+  "bloom_seconds",
   "notes",
 ] as const
 
@@ -57,6 +59,7 @@ const EMPTY: FormValues = {
   grind_setting: "",
   water_temp_celsius: "",
   brew_time_seconds: "",
+  bloom_seconds: "",
   notes: "",
 }
 
@@ -96,6 +99,7 @@ export function RecipeDialog({
             grind_setting: source.grind_setting ?? "",
             water_temp_celsius: source.water_temp_celsius ?? "",
             brew_time_seconds: source.brew_time_seconds?.toString() ?? "",
+            bloom_seconds: source.bloom_seconds?.toString() ?? "",
             notes: recipe?.notes ?? "",
           }
         : { ...EMPTY, name: suggestedName },
@@ -123,6 +127,7 @@ export function RecipeDialog({
         values.water_temp_celsius === "" ? undefined : Number(values.water_temp_celsius),
       brew_time_seconds:
         values.brew_time_seconds === "" ? undefined : Number(values.brew_time_seconds),
+      bloom_seconds: values.bloom_seconds === "" ? undefined : Number(values.bloom_seconds),
       notes: values.notes,
     }
     const required = {
