@@ -24,6 +24,8 @@ interface ResourceDialogProps<T extends FieldValues> {
   submitLabel?: string
   /** Two columns for the wider forms (brews, beans). */
   wide?: boolean
+  /** Extra footer content, between Cancel and the submit button. */
+  footerExtra?: ReactNode
   children: ReactNode
 }
 
@@ -37,6 +39,7 @@ export function ResourceDialog<T extends FieldValues>({
   isPending,
   submitLabel = "Save",
   wide,
+  footerExtra,
   children,
 }: ResourceDialogProps<T>) {
   return (
@@ -54,6 +57,7 @@ export function ResourceDialog<T extends FieldValues>({
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
                 Cancel
               </Button>
+              {footerExtra}
               <Button type="submit" disabled={isPending}>
                 {isPending ? <Loader2 className="animate-spin" /> : null}
                 {submitLabel}
