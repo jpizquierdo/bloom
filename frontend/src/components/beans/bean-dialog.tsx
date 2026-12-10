@@ -491,7 +491,7 @@ export function BeanDialog({ open, onOpenChange, bean }: BeanDialogProps) {
             <FormItem>
               <FormLabel>SCA score</FormLabel>
               <FormControl>
-                <Input type="number" min={0} max={100} step="0.25" placeholder="86.5" {...field} />
+                <Input type="number" min={0} max={100} step="0.01" placeholder="86.5" {...field} />
               </FormControl>
               <FormDescription>From the roaster, out of 100.</FormDescription>
               <FormMessage />

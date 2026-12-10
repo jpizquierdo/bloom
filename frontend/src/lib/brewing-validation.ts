@@ -42,9 +42,21 @@ export const preparationFieldSchema = {
   ),
   bloom_seconds: optionalNumber(
     (n) => Number.isInteger(n) && n > 0 && n <= MAX_BREW_TIME_SECONDS,
-    "Bloom time must be a whole number of seconds",
+    `Bloom time must be a whole number between 1 and ${MAX_BREW_TIME_SECONDS}`,
   ),
 }
+
+/** Cross-field rule for forms using preparationFieldSchema: `.refine(...bloomWithinBrewTime)`. */
+export const bloomWithinBrewTime: [
+  (values: { bloom_seconds: string; brew_time_seconds: string }) => boolean,
+  { message: string; path: string[] },
+] = [
+  (values) =>
+    values.bloom_seconds === "" ||
+    values.brew_time_seconds === "" ||
+    Number(values.bloom_seconds) <= Number(values.brew_time_seconds),
+  { message: "The bloom can't be longer than the brew time", path: ["bloom_seconds"] },
+]
 
 export const tdsSchema = between("TDS", 0, MAX_TDS_PERCENT)
 export const brewingNotesSchema = z

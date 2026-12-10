@@ -18,6 +18,7 @@ import {
   MAX_BREWING_NOTES_LENGTH,
   MAX_RECIPE_NAME_LENGTH,
   brewingNotesSchema,
+  bloomWithinBrewTime,
   preparationFieldSchema,
   recipeNameSchema,
 } from "@/lib/brewing-validation"
@@ -33,7 +34,7 @@ const schema = z.object({
   name: recipeNameSchema,
   ...preparationFieldSchema,
   notes: brewingNotesSchema,
-})
+}).refine(...bloomWithinBrewTime)
 
 type FormValues = z.infer<typeof schema>
 
