@@ -19,7 +19,8 @@ from bloom.core.config import get_settings
 from bloom.db import models
 from bloom.db.base import Base
 from bloom.db.session import SessionLocal
-from bloom.services import auth_service, users_service
+from bloom.schemas.bean_lot import BeanLotFreeze, BeanLotUpdate
+from bloom.services import auth_service, bean_lot_service, users_service
 
 DEMO_EMAIL = os.getenv("BLOOM_DEMO_EMAIL", "barista@barista.com")
 DEMO_USERNAME = os.getenv("BLOOM_DEMO_USERNAME", "barista")
@@ -243,9 +244,34 @@ def seed(db: Session) -> None:
     )
     db.commit()
 
+    # A 1 kg bag frozen in portions through the real service, so the codes, the group and the
+    # price split follow the app's rules. One portion is already back out of the freezer.
+    bag = models.BeanLot(
+        bean_id=beans[4].id,
+        user_id=demo.id,
+        roast_date=today - timedelta(days=12),
+        purchase_date=today - timedelta(days=9),
+        weight_grams=1000,
+        price=Decimal("52.00"),
+    )
+    db.add(bag)
+    db.commit()
+    frozen = bean_lot_service.freeze_lot(
+        db,
+        bag,
+        BeanLotFreeze(
+            freeze_date=today - timedelta(days=8),
+            freezing_storage_type="vacuum_sealed",
+            frozen_notes="One bag per weekend",
+            portions=[200, 200, 200, 200],
+        ),
+    )
+    bean_lot_service.update_lot(db, frozen[1], BeanLotUpdate(unfreeze_date=today - timedelta(days=1)))
+
     print(
-        f"Seeded {len(beans)} beans, {len(lots)} lots, {len(recipes)} recipes, {len(brews)} brews "
-        f"and {len(TASTINGS)} tastings for {DEMO_USERNAME}."
+        f"Seeded {len(beans)} beans, {len(lots) + len(frozen)} lots ({len(frozen) - 1} portions frozen, one since unfrozen, "
+        f"codes {', '.join(lot.frozen_id for lot in frozen[1:])}), {len(recipes)} recipes, "
+        f"{len(brews)} brews and {len(TASTINGS)} tastings for {DEMO_USERNAME}."
     )
 
 
