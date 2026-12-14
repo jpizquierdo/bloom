@@ -61,6 +61,27 @@ A brew with its preparation details, extraction-yield diagnostics and a tasting:
   <img alt="Brew detail" src="docs/screenshots/brew-detail.png">
 </picture>
 
+Freezing a bag in portions: each portion becomes its own lot with a code to write on the bag,
+and the form shows how much stays unfrozen. Back from the freezer, typing that code in the beans
+search finds the bag and unfreezes it in one click:
+
+<table>
+  <tr>
+    <td>
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/freeze-portions-dark.png">
+        <img alt="Freezing a bag in portions" src="docs/screenshots/freeze-portions.png">
+      </picture>
+    </td>
+    <td>
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/bag-code-lookup-dark.png">
+        <img alt="Finding a frozen bag by its code" src="docs/screenshots/bag-code-lookup.png">
+      </picture>
+    </td>
+  </tr>
+</table>
+
 ## Quick start
 
 Bloom ships as a **single container** (API + web UI) that runs alongside Postgres via Docker
