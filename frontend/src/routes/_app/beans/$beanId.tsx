@@ -306,7 +306,7 @@ function BeanDetailPage() {
       cell: ({ row }) => (
         <div className="flex items-center gap-1">
           {favoriteButton(row.original)}
-          <span className="min-w-32 font-medium whitespace-normal">{row.original.name}</span>
+          <span className="min-w-32 font-medium whitespace-normal wrap-anywhere">{row.original.name}</span>
         </div>
       ),
     },
@@ -328,7 +328,8 @@ function BeanDetailPage() {
     {
       id: "details",
       header: "Grind · time",
-      cell: ({ row }) => recipeDetails(row.original) || "—",
+      cell: ({ row }) =>
+        joinParts([row.original.grind_setting, formatSeconds(row.original.brew_time_seconds)]) || "—",
     },
     {
       id: "owner",
@@ -472,7 +473,7 @@ function BeanDetailPage() {
           <div className="grid grid-cols-1 gap-1 text-sm">
             <div className="flex items-center gap-1">
               {favoriteButton(recipe)}
-              <span className="min-w-0 flex-1 truncate font-medium">{recipe.name}</span>
+              <span className="min-w-0 flex-1 font-medium wrap-anywhere">{recipe.name}</span>
               {recipeMenu(recipe)}
             </div>
             <div className="text-muted-foreground">
@@ -520,7 +521,6 @@ function BeanDetailPage() {
             lot.purchase_date && `Bought ${formatDate(lot.purchase_date)}`,
             lot.roast_date && `Roasted ${formatDate(lot.roast_date)}`,
           ].filter(Boolean)
-          const code = frozenCode(lot)
           return (
             <div className="grid grid-cols-1 gap-1 text-sm">
               <div className="flex items-center justify-between gap-2">
@@ -534,7 +534,7 @@ function BeanDetailPage() {
               <div className="text-muted-foreground">
                 {joinParts([lotWeight(lot), lotPrice(lot), lot.owner.username])}
               </div>
-              {code}
+              {frozenCode(lot)}
             </div>
           )
         }}
@@ -677,10 +677,6 @@ function recipeTarget(recipe: RecipeRead): string | null {
   if (recipe.yield_grams) return `${formatNumber(recipe.yield_grams)} g yield`
   if (recipe.water_grams) return `${formatNumber(recipe.water_grams)} g water`
   return null
-}
-
-function recipeDetails(recipe: RecipeRead): string {
-  return joinParts([recipe.grind_setting, formatSeconds(recipe.brew_time_seconds)])
 }
 
 function Field({ label, value }: { label: string; value: ReactNode }) {
