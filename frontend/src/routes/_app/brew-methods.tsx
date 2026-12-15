@@ -10,6 +10,7 @@ import { DeleteAlert } from "@/components/data/delete-alert"
 import { PageHeader } from "@/components/data/page-header"
 import { ResourceDialog } from "@/components/data/resource-dialog"
 import { RowActions } from "@/components/data/row-actions"
+import { Wrap } from "@/components/data/wrap"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -117,32 +118,37 @@ function BrewMethodsPage() {
     return submitAndClose(request, () => setDialogOpen(false))
   }
 
+  function actions(method: BrewMethodRead) {
+    return (
+      <RowActions
+        canEdit={isAdmin(user)}
+        onEdit={() => openEdit(method)}
+        onDelete={() => setDeleting(method)}
+      />
+    )
+  }
+
   const columns: ColumnDef<BrewMethodRead, unknown>[] = [
-    { accessorKey: "name", header: "Name" },
+    {
+      accessorKey: "name",
+      header: "Name",
+      cell: ({ row }) => <Wrap className="min-w-32">{row.original.name}</Wrap>,
+    },
     {
       accessorKey: "category",
       header: "Category",
-      cell: ({ row }) => <Badge variant="secondary">{humanize(row.original.category)}</Badge>,
+      cell: ({ row }) => categoryBadge(row.original),
     },
     {
       accessorKey: "default_ratio",
       header: "Default ratio",
-      cell: ({ row }) =>
-        row.original.default_ratio ? `1:${formatNumber(row.original.default_ratio, 1)}` : "—",
+      cell: ({ row }) => ratio(row.original) ?? "—",
     },
     {
       id: "actions",
       header: "",
       enableSorting: false,
-      cell: ({ row }) => (
-        <div className="text-right">
-          <RowActions
-            canEdit={isAdmin(user)}
-            onEdit={() => openEdit(row.original)}
-            onDelete={() => setDeleting(row.original)}
-          />
-        </div>
-      ),
+      cell: ({ row }) => <div className="text-right">{actions(row.original)}</div>,
     },
   ]
 
@@ -167,6 +173,18 @@ function BrewMethodsPage() {
         isLoading={isLoading}
         searchPlaceholder="Search methods…"
         emptyMessage="No methods yet. An admin can add V60, Espresso, AeroPress…"
+        mobileCard={(method) => (
+          <div className="grid grid-cols-1 gap-1 text-sm">
+            <div className="flex items-center gap-2">
+              <span className="min-w-0 flex-1 truncate font-medium">{method.name}</span>
+              {actions(method)}
+            </div>
+            <div className="flex items-center gap-2 text-muted-foreground">
+              {categoryBadge(method)}
+              {ratio(method)}
+            </div>
+          </div>
+        )}
       />
 
       <ResourceDialog
@@ -242,4 +260,12 @@ function BrewMethodsPage() {
       />
     </>
   )
+}
+
+function categoryBadge(method: BrewMethodRead) {
+  return <Badge variant="secondary">{humanize(method.category)}</Badge>
+}
+
+function ratio(method: BrewMethodRead): string | null {
+  return method.default_ratio ? `1:${formatNumber(method.default_ratio, 1)}` : null
 }
