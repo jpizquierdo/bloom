@@ -106,27 +106,42 @@ function UsersPage() {
     )
   }
 
+  function actions(account: UserRead) {
+    return (
+      <RowActions
+        canEdit
+        deleteLabel="Disable"
+        onEdit={() => {
+          setEditing(account)
+          editForm.reset({
+            username: account.username,
+            role: account.role === "admin" ? "admin" : "user",
+            is_active: account.is_active,
+          })
+        }}
+        onDelete={() => setDisabling(account)}
+      />
+    )
+  }
+
   const columns: ColumnDef<UserRead, unknown>[] = [
     { accessorKey: "username", header: "Username" },
-    { accessorKey: "email", header: "Email" },
+    {
+      accessorKey: "email",
+      header: "Email",
+      cell: ({ row }) => (
+        <span className="whitespace-normal wrap-anywhere">{row.original.email}</span>
+      ),
+    },
     {
       accessorKey: "role",
       header: "Role",
-      cell: ({ row }) => (
-        <Badge variant={row.original.role === "admin" ? "default" : "secondary"}>
-          {row.original.role}
-        </Badge>
-      ),
+      cell: ({ row }) => roleBadge(row.original),
     },
     {
       accessorKey: "is_active",
       header: "Status",
-      cell: ({ row }) =>
-        row.original.is_active ? (
-          <Badge variant="outline">Active</Badge>
-        ) : (
-          <Badge variant="destructive">Disabled</Badge>
-        ),
+      cell: ({ row }) => statusBadge(row.original),
     },
     {
       accessorKey: "created_at",
@@ -137,23 +152,7 @@ function UsersPage() {
       id: "actions",
       header: "",
       enableSorting: false,
-      cell: ({ row }) => (
-        <div className="text-right">
-          <RowActions
-            canEdit
-            deleteLabel="Disable"
-            onEdit={() => {
-              setEditing(row.original)
-              editForm.reset({
-                username: row.original.username,
-                role: row.original.role === "admin" ? "admin" : "user",
-                is_active: row.original.is_active,
-              })
-            }}
-            onDelete={() => setDisabling(row.original)}
-          />
-        </div>
-      ),
+      cell: ({ row }) => <div className="text-right">{actions(row.original)}</div>,
     },
   ]
 
@@ -180,6 +179,22 @@ function UsersPage() {
         data={data}
         isLoading={isLoading}
         searchPlaceholder="Search users…"
+        mobileCard={(account) => (
+          <div className="grid grid-cols-1 gap-1 text-sm">
+            <div className="flex items-center gap-2">
+              <span className="min-w-0 flex-1 truncate font-medium">{account.username}</span>
+              <div className="flex shrink-0 items-center gap-1">
+                {roleBadge(account)}
+                {statusBadge(account)}
+                {actions(account)}
+              </div>
+            </div>
+            <span className="min-w-0 truncate text-muted-foreground">{account.email}</span>
+            <span className="text-xs text-muted-foreground">
+              Created {formatDate(account.created_at)}
+            </span>
+          </div>
+        )}
       />
 
       <ResourceDialog
@@ -328,5 +343,17 @@ function UsersPage() {
         }}
       />
     </>
+  )
+}
+
+function roleBadge(account: UserRead) {
+  return <Badge variant={account.role === "admin" ? "default" : "secondary"}>{account.role}</Badge>
+}
+
+function statusBadge(account: UserRead) {
+  return account.is_active ? (
+    <Badge variant="outline">Active</Badge>
+  ) : (
+    <Badge variant="destructive">Disabled</Badge>
   )
 }
