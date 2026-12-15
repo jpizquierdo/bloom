@@ -7,7 +7,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar"
+import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar"
 import { useCurrentUser, useLogout } from "@/lib/auth"
 import { Link } from "@tanstack/react-router"
 import { ChevronsUpDown, KeyRound, LogOut } from "lucide-react"
@@ -15,6 +15,7 @@ import { ChevronsUpDown, KeyRound, LogOut } from "lucide-react"
 export function UserMenu() {
   const { user } = useCurrentUser()
   const logout = useLogout()
+  const { setOpenMobile } = useSidebar()
 
   if (!user) return null
 
@@ -46,7 +47,8 @@ export function UserMenu() {
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
-              <Link to="/api-keys">
+              {/* Close the mobile sheet even when already on this page (no route change). */}
+              <Link to="/api-keys" onClick={() => setOpenMobile(false)}>
                 <KeyRound className="size-4" />
                 API keys
               </Link>
