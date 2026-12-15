@@ -118,12 +118,12 @@ function BrewMethodsPage() {
     return submitAndClose(request, () => setDialogOpen(false))
   }
 
-  function actions(row: BrewMethodRead) {
+  function actions(method: BrewMethodRead) {
     return (
       <RowActions
         canEdit={isAdmin(user)}
-        onEdit={() => openEdit(row)}
-        onDelete={() => setDeleting(row)}
+        onEdit={() => openEdit(method)}
+        onDelete={() => setDeleting(method)}
       />
     )
   }

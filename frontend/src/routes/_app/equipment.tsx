@@ -112,12 +112,12 @@ function EquipmentPage() {
     return submitAndClose(request, () => setDialogOpen(false))
   }
 
-  function actions(row: EquipmentRead) {
+  function actions(item: EquipmentRead) {
     return (
       <RowActions
         canEdit={isAdmin(user)}
-        onEdit={() => openEdit(row)}
-        onDelete={() => setDeleting(row)}
+        onEdit={() => openEdit(item)}
+        onDelete={() => setDeleting(item)}
       />
     )
   }
@@ -184,7 +184,7 @@ function EquipmentPage() {
               {item.brand ? <span className="min-w-0 truncate">{item.brand}</span> : null}
             </div>
             {item.notes ? (
-              <p className="line-clamp-2 text-xs text-muted-foreground">{item.notes}</p>
+              <p className="line-clamp-2 text-xs text-muted-foreground wrap-anywhere">{item.notes}</p>
             ) : null}
           </div>
         )}
