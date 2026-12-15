@@ -77,6 +77,9 @@ react-hook-form + zod. See `frontend/README.md` for the stack and how to add a p
   NULL columns (`bloom/schemas/common.py:reject_null`). Build payloads with `stripEmpty()`
   (`src/lib/format.ts`), which omits empty keys.
 - Numeric columns arrive as **strings** (`"18.50"`) — format via `src/lib/format.ts`.
+- **Wide tables become cards on phones**: give `DataTable` a `mobileCard` renderer instead of
+  letting a table scroll sideways (see `routes/_app/api-keys.tsx`, decision 17). A card's grid
+  needs `grid-cols-1` and a truncated flex child needs `min-w-0`, or long text pushes it off-screen.
 - The UI is **served by the API from `bloom/static`**, built into the same image; there is no
   separate frontend container. It therefore calls the API with **relative** URLs — do not
   reintroduce an absolute base URL, or the image stops working behind a reverse proxy.

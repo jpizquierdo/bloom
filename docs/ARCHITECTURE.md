@@ -386,6 +386,11 @@ swapped.
 shared, and a page supplies only three things: column definitions, a zod form schema, and the
 generated query/mutation hooks. `routes/_app/roasters/index.tsx` is the smallest complete example.
 
+On phones (below the 768 px `useIsMobile` breakpoint) a wide table means sideways scrolling, so
+`DataTable` takes an optional `mobileCard` renderer: each row becomes a card, while search,
+sorting and the row count stay shared with the table. The API keys page uses it; other tables
+adopt it one by one (#111–#114). Desktop keeps the sortable table.
+
 Resources that benefit from a drill-down add a `$id.tsx` detail route beside `index.tsx`
 (`roasters/`, `beans/`, `brews/`), each mirroring the next — a roaster lists its beans, a bean
 lists its brews, a brew lists its tastings. Long pick-lists (beans) use the searchable
