@@ -9,7 +9,8 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar"
 import { useCurrentUser, useLogout } from "@/lib/auth"
-import { ChevronsUpDown, LogOut } from "lucide-react"
+import { Link } from "@tanstack/react-router"
+import { ChevronsUpDown, KeyRound, LogOut } from "lucide-react"
 
 export function UserMenu() {
   const { user } = useCurrentUser()
@@ -44,6 +45,12 @@ export function UserMenu() {
               </Badge>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
+            <DropdownMenuItem asChild>
+              <Link to="/api-keys">
+                <KeyRound className="size-4" />
+                API keys
+              </Link>
+            </DropdownMenuItem>
             <DropdownMenuItem onSelect={logout}>
               <LogOut className="size-4" />
               Log out
