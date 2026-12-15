@@ -28,7 +28,7 @@ import { useMutation, useQuery } from "@tanstack/react-query"
 import { createFileRoute, useNavigate } from "@tanstack/react-router"
 import type { ColumnDef } from "@tanstack/react-table"
 import { Plus } from "lucide-react"
-import { useState } from "react"
+import { type ReactNode, useState } from "react"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 
@@ -103,45 +103,43 @@ function RoastersPage() {
     return submitAndClose(request, () => setDialogOpen(false))
   }
 
+  function actions(roaster: RoasterRead) {
+    return (
+      <RowActions
+        canEdit={isAdmin(user)}
+        onEdit={() => openEdit(roaster)}
+        onDelete={() => setDeleting(roaster)}
+      />
+    )
+  }
+
   const columns: ColumnDef<RoasterRead, unknown>[] = [
-    { accessorKey: "name", header: "Name" },
+    {
+      accessorKey: "name",
+      header: "Name",
+      cell: ({ row }) => <Wrap>{row.original.name}</Wrap>,
+    },
     {
       accessorKey: "country",
       header: "Country",
       cell: ({ row }) => row.original.country ?? "—",
     },
-    { accessorKey: "city", header: "City", cell: ({ row }) => row.original.city ?? "—" },
+    {
+      accessorKey: "city",
+      header: "City",
+      cell: ({ row }) => <span className="whitespace-normal">{row.original.city ?? "—"}</span>,
+    },
     {
       accessorKey: "website",
       header: "Website",
       enableSorting: false,
-      cell: ({ row }) =>
-        row.original.website ? (
-          <a
-            href={row.original.website}
-            target="_blank"
-            rel="noreferrer"
-            className="text-primary underline-offset-4 hover:underline"
-          >
-            {row.original.website.replace(/^https?:\/\//, "")}
-          </a>
-        ) : (
-          "—"
-        ),
+      cell: ({ row }) => <Wrap>{websiteLink(row.original) ?? "—"}</Wrap>,
     },
     {
       id: "actions",
       header: "",
       enableSorting: false,
-      cell: ({ row }) => (
-        <div className="text-right">
-          <RowActions
-            canEdit={isAdmin(user)}
-            onEdit={() => openEdit(row.original)}
-            onDelete={() => setDeleting(row.original)}
-          />
-        </div>
-      ),
+      cell: ({ row }) => <div className="text-right">{actions(row.original)}</div>,
     },
   ]
 
@@ -167,6 +165,21 @@ function RoastersPage() {
         onRowClick={(roaster) =>
           navigate({ to: "/roasters/$roasterId", params: { roasterId: String(roaster.id) } })
         }
+        mobileCard={(roaster) => {
+          const place = [roaster.city, roaster.country].filter(Boolean).join(", ")
+          return (
+            <div className="grid grid-cols-1 gap-1 text-sm">
+              <div className="flex items-center gap-2">
+                <span className="min-w-0 flex-1 truncate font-medium">{roaster.name}</span>
+                {actions(roaster)}
+              </div>
+              {place ? <span className="min-w-0 truncate text-muted-foreground">{place}</span> : null}
+              {roaster.website ? (
+                <span className="min-w-0 truncate">{websiteLink(roaster)}</span>
+              ) : null}
+            </div>
+          )
+        }}
       />
 
       <ResourceDialog
@@ -263,4 +276,25 @@ function RoastersPage() {
       />
     </>
   )
+}
+
+function websiteLink(roaster: RoasterRead) {
+  if (!roaster.website) return null
+  return (
+    <a
+      href={roaster.website}
+      target="_blank"
+      rel="noreferrer"
+      className="text-primary underline-offset-4 hover:underline"
+      // The row opens the roaster; following the link must not also navigate away.
+      onClick={(event) => event.stopPropagation()}
+    >
+      {roaster.website.replace(/^https?:\/\//, "")}
+    </a>
+  )
+}
+
+/** Table cells are nowrap; long free text wraps here so it can't push the actions out of view. */
+function Wrap({ children }: { children: ReactNode }) {
+  return <span className="block min-w-48 whitespace-normal wrap-anywhere">{children}</span>
 }

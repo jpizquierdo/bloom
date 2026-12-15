@@ -32,7 +32,13 @@ function RoasterDetailPage() {
   const beans = allBeans?.filter((bean) => bean.roaster.id === id) ?? []
 
   const columns: ColumnDef<BeanRead, unknown>[] = [
-    { accessorKey: "name", header: "Bean" },
+    {
+      accessorKey: "name",
+      header: "Bean",
+      cell: ({ row }) => (
+        <span className="block min-w-48 whitespace-normal wrap-anywhere">{row.original.name}</span>
+      ),
+    },
     {
       id: "origin",
       accessorFn: (bean) => bean.origin_country ?? "",
@@ -40,9 +46,10 @@ function RoasterDetailPage() {
       cell: ({ row }) => row.original.origin_country ?? "—",
     },
     {
-      accessorKey: "roast_level",
-      header: "Roast",
-      cell: ({ row }) => humanize(row.original.roast_level) || "—",
+      id: "type",
+      accessorFn: roastType,
+      header: "Type",
+      cell: ({ row }) => roastType(row.original) || "—",
     },
     {
       id: "owner",
@@ -93,7 +100,22 @@ function RoasterDetailPage() {
         onRowClick={(bean) =>
           navigate({ to: "/beans/$beanId", params: { beanId: String(bean.id) } })
         }
+        mobileCard={(bean) => (
+          <div className="grid grid-cols-1 gap-1 text-sm">
+            <span className="min-w-0 truncate font-medium">{bean.name}</span>
+            <span className="min-w-0 truncate text-muted-foreground">
+              {[bean.origin_country, roastType(bean), bean.owner.username]
+                .filter(Boolean)
+                .join(" · ")}
+            </span>
+          </div>
+        )}
       />
     </>
   )
+}
+
+/** "Unknown" is the default, so it reads as blank rather than filling the column. */
+function roastType(bean: BeanRead): string {
+  return bean.roast_type === "unknown" ? "" : humanize(bean.roast_type)
 }
