@@ -102,3 +102,4 @@ class AuthConfig(BaseModel):
 
     local_auth_enabled: bool = Field(description="Email/username + password login is available.")
     oidc_enabled: bool = Field(description="Single sign-on through the configured OIDC provider is available.")
+    api_keys_enabled: bool = Field(description="Personal API keys can be created and used (`API_KEY_PEPPER` is set).")

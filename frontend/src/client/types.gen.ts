@@ -5,6 +5,130 @@ export type ClientOptions = {
 };
 
 /**
+ * ApiKeyCreate
+ *
+ * Payload for creating an API key.
+ */
+export type ApiKeyCreate = {
+    /**
+     * Name
+     *
+     * Label to recognise the key, e.g. the integration using it.
+     */
+    name: string;
+    /**
+     * Scopes
+     *
+     * `read` allows GET requests, `write` every other method. The key never gets admin rights.
+     */
+    scopes: Array<'read' | 'write'>;
+    /**
+     * Expires At
+     *
+     * When the key stops working; omit for a key that never expires.
+     */
+    expires_at?: string | null;
+};
+
+/**
+ * ApiKeyCreated
+ *
+ * A freshly created API key, including its secret.
+ */
+export type ApiKeyCreated = {
+    /**
+     * Id
+     */
+    id: number;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Prefix
+     *
+     * The key's first characters, to tell keys apart.
+     */
+    prefix: string;
+    /**
+     * Scopes
+     */
+    scopes: Array<'read' | 'write'>;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Expires At
+     *
+     * Null when the key never expires.
+     */
+    expires_at: string | null;
+    /**
+     * Last Used At
+     */
+    last_used_at: string | null;
+    /**
+     * Revoked At
+     *
+     * Set once revoked; revoked keys are kept for the record.
+     */
+    revoked_at: string | null;
+    /**
+     * Key
+     *
+     * The secret, shown only in this response. Send it as `Authorization: Bearer <key>`.
+     */
+    key: string;
+};
+
+/**
+ * ApiKeyRead
+ *
+ * An API key's metadata; the secret itself is never shown again after creation.
+ */
+export type ApiKeyRead = {
+    /**
+     * Id
+     */
+    id: number;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Prefix
+     *
+     * The key's first characters, to tell keys apart.
+     */
+    prefix: string;
+    /**
+     * Scopes
+     */
+    scopes: Array<'read' | 'write'>;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Expires At
+     *
+     * Null when the key never expires.
+     */
+    expires_at: string | null;
+    /**
+     * Last Used At
+     */
+    last_used_at: string | null;
+    /**
+     * Revoked At
+     *
+     * Set once revoked; revoked keys are kept for the record.
+     */
+    revoked_at: string | null;
+};
+
+/**
  * AuthConfig
  *
  * The login methods this server offers.
@@ -22,6 +146,12 @@ export type AuthConfig = {
      * Single sign-on through the configured OIDC provider is available.
      */
     oidc_enabled: boolean;
+    /**
+     * Api Keys Enabled
+     *
+     * Personal API keys can be created and used (`API_KEY_PEPPER` is set).
+     */
+    api_keys_enabled: boolean;
 };
 
 /**
@@ -2428,6 +2558,79 @@ export type UsersUpdateUserResponses = {
 };
 
 export type UsersUpdateUserResponse = UsersUpdateUserResponses[keyof UsersUpdateUserResponses];
+
+export type ApiKeysListApiKeysData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/api-keys';
+};
+
+export type ApiKeysListApiKeysResponses = {
+    /**
+     * Response Api-Keys-List Api Keys
+     *
+     * Successful Response
+     */
+    200: Array<ApiKeyRead>;
+};
+
+export type ApiKeysListApiKeysResponse = ApiKeysListApiKeysResponses[keyof ApiKeysListApiKeysResponses];
+
+export type ApiKeysCreateApiKeyData = {
+    body: ApiKeyCreate;
+    path?: never;
+    query?: never;
+    url: '/api/v1/api-keys';
+};
+
+export type ApiKeysCreateApiKeyErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ApiKeysCreateApiKeyError = ApiKeysCreateApiKeyErrors[keyof ApiKeysCreateApiKeyErrors];
+
+export type ApiKeysCreateApiKeyResponses = {
+    /**
+     * Successful Response
+     */
+    201: ApiKeyCreated;
+};
+
+export type ApiKeysCreateApiKeyResponse = ApiKeysCreateApiKeyResponses[keyof ApiKeysCreateApiKeyResponses];
+
+export type ApiKeysRevokeApiKeyData = {
+    body?: never;
+    path: {
+        /**
+         * Key Id
+         */
+        key_id: number;
+    };
+    query?: never;
+    url: '/api/v1/api-keys/{key_id}';
+};
+
+export type ApiKeysRevokeApiKeyErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ApiKeysRevokeApiKeyError = ApiKeysRevokeApiKeyErrors[keyof ApiKeysRevokeApiKeyErrors];
+
+export type ApiKeysRevokeApiKeyResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type ApiKeysRevokeApiKeyResponse = ApiKeysRevokeApiKeyResponses[keyof ApiKeysRevokeApiKeyResponses];
 
 export type RoastersListRoastersData = {
     body?: never;

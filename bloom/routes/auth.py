@@ -38,7 +38,11 @@ _RECOVERY_SENT = "If that email is registered, a reset link is on its way."
 def read_auth_config() -> AuthConfig:
     """Which login methods are available, so the UI can show the right ones. Public."""
     settings = get_settings()
-    return AuthConfig(local_auth_enabled=not settings.DISABLE_LOCAL_AUTH, oidc_enabled=settings.oidc_enabled)
+    return AuthConfig(
+        local_auth_enabled=not settings.DISABLE_LOCAL_AUTH,
+        oidc_enabled=settings.oidc_enabled,
+        api_keys_enabled=settings.api_keys_enabled,
+    )
 
 
 @router.get("/oidc/login", response_class=RedirectResponse, status_code=status.HTTP_302_FOUND)

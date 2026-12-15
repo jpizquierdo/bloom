@@ -75,6 +75,9 @@ Group changes take effect at the next login. A session lasts `ACCESS_TOKEN_EXPIR
   next login demotes you.
 - With passwords off, users that an admin creates in Bloom get no invite email. They are linked
   by email on their first SSO login.
+- Integrations that log in with a password (`POST /auth/token`) stop working. Move them to
+  personal API keys first (see *API keys for integrations* in the README); keys keep working with
+  passwords off.
 
 If the provider fails afterwards, set `DISABLE_LOCAL_AUTH=false` and restart to get password
 login back.

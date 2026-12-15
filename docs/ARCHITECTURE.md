@@ -136,12 +136,14 @@ Design points:
   instead, with roles mapped from its groups (decision 25).
 - The app refuses to start unless `JWT_SECRET` is at least 32 characters: the token signing key
   has no usable default, so a forgotten setting cannot leave an instance with a publicly known key.
+- Integrations use personal, scoped **API keys** that act as their owner, never as admin
+  (decision 27).
 
 ---
 
 ## Data model
 
-Ten tables. `brew` is the central, highest-volume entity.
+Eleven tables. `brew` is the central, highest-volume entity.
 
 ```
 Entities:
@@ -163,6 +165,7 @@ Ownership (who created each row):
 
 Personal state:
     user 1 ──< recipe_favorite >── 1 recipe
+    user 1 ──< api_key
 ```
 
 Every user-created row carries who created it: `bean.user_id` (owner), `bean_lot.user_id`
@@ -180,6 +183,7 @@ from it, and several may score that brew.
 | `equipment`   | Grinders, machines, kettles — one table, `type` discriminator.      |
 | `recipe`      | Optional reusable preparation parameters for one bean. Shared; `user_id` is the creator. |
 | `recipe_favorite` | Per-user bookmark of a shared recipe; composite key `(user_id, recipe_id)`. |
+| `api_key`     | A user's named, scoped API key for integrations: an HMAC of the secret (unique), its first characters in clear, `scopes` (`read`/`write`), optional expiry, last use and revocation time (see 27). |
 | `brew`        | A single extraction: the objective parameters, including an optional bloom/pre-infusion time that cannot exceed the total brew time (also on `recipe`, and copied from it). Central entity; `user_id` is the author, `lot_id` the optional lot brewed, and `recipe_id` optional provenance. |
 | `tasting`     | A subjective evaluation of a brew (1:N — one per user, several per brew across different users); `user_id` is the taster. |
 
@@ -621,6 +625,35 @@ becomes its own lot** (`POST /lots/{id}/freeze`), copying the bag's roast/purcha
 - **No partial unfreeze**: a portion is unfrozen whole by setting its unfreeze date. Portions are
   already small, so splitting them again was not worth another flow.
 
+### 27 — Integrations use personal API keys, hashed with a pepper
+
+Integrations (Home Assistant, assistants) need credentials that survive `DISABLE_LOCAL_AUTH`
+and can be rotated without touching the owner's password or browser session (#92). A key
+**acts as an existing user**, so `brew.user_id`, favorites and lots stay theirs; separate
+machine accounts would change what those mean.
+
+- **The key only narrows**: the user decides identity and ownership, the key's scopes decide
+  which operations it may run. `read` allows `GET`/`HEAD`/`OPTIONS`, `write` every other method,
+  checked in `get_current_user`. A key **never carries admin rights**: `user.is_admin` is false
+  for a request made with one (a per-request flag, `via_api_key`, never stored), so
+  `owns_or_admin` and `require_admin` treat an admin's key as a standard user. Writes are
+  therefore owner-only. An explicit admin scope could be added later without changing old keys.
+- **Keys cannot manage keys**: `/api-keys` takes a session token only (`SessionUser`), so a
+  leaked key cannot mint more or widen itself. With SSO this means managing keys from the UI.
+- **Format**: `bloom_` + 256 random bits (`secrets.token_urlsafe(32)`). The marker routes the
+  bearer to the key check instead of JWT decoding, and lets secret scanners spot a leaked key.
+  `prefix` stores `bloom_` plus six characters in clear, to recognise a key in the list.
+- **Hashing**: `HMAC-SHA256(API_KEY_PEPPER, key)`, not argon2. argon2 is slow on purpose to
+  protect guessable passwords; a 256-bit random key cannot be brute-forced, and a slow hash would
+  cost every request. A deterministic hash is also looked up in one indexed query
+  (`token_hash UNIQUE`). The pepper lives only in the environment, so a database dump alone
+  cannot verify keys. Unset, API keys are disabled; **changing it invalidates every key**.
+- **Lifecycle**: optional `expires_at` (NULL never expires), `revoked_at` instead of deleting
+  (the row stays as a record), and `last_used_at`, written at most once a minute so reads do not
+  each become a write. Several keys can be live at once, so rotation has no gap. A password
+  change ends sessions (18) but **not** keys, which have their own lifecycle; deactivating the
+  user stops them. `user` → `api_key` is `ON DELETE CASCADE`.
+
 ### Users & auth
 - **Two roles only** (`admin` / `user`) as a column on `user`; no RBAC tables yet.
 - **First admin via env vars on startup**; further accounts are admin-created and default
@@ -633,6 +666,8 @@ becomes its own lot** (`POST /lots/{id}/freeze`), copying the bag's roast/purcha
   admin), tracked by `bean.user_id` / `bean_lot.user_id` / `recipe.user_id` / `brew.user_id` /
   `tasting.user_id`.
 - **Soft-delete** of users (`is_active`) instead of hard deletion.
+- **Personal API keys** for integrations: scoped `read`/`write`, never admin, HMAC-hashed with a
+  pepper (decision 27).
 
 ### Cross-cutting choices
 - **`TIMESTAMPTZ` everywhere**, never naive `TIMESTAMP`.
@@ -645,6 +680,7 @@ becomes its own lot** (`POST /lots/{id}/freeze`), copying the bag's roast/purcha
     of their children regardless of child author. This inherited lifecycle is applied uniformly;
     it is not an alternate authorization path on an individual child row.
   - `user` / `recipe` → `recipe_favorite`: **CASCADE** (bookmarks have no independent history).
+  - `user` → `api_key`: **CASCADE** (a key is meaningless without its owner).
   - `brew.method_id` and `recipe.method_id`: **RESTRICT** (a method in use cannot be deleted).
   - `bean.roaster_id`: **RESTRICT** (a roaster with beans is merged away, never deleted — see 13).
   - `brew.grinder_id`, `recipe.grinder_id`, `brew.lot_id`, and `brew.recipe_id`: **SET NULL**

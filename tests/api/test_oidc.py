@@ -61,9 +61,10 @@ def _sso(client, idp, **claims) -> tuple[int | None, str | None]:
 
 
 def test_auth_config_reports_methods(client, oidc_settings, monkeypatch):
-    assert client.get("/auth/config").json() == {"local_auth_enabled": True, "oidc_enabled": True}
+    monkeypatch.setattr(oidc_settings, "API_KEY_PEPPER", None)
+    assert client.get("/auth/config").json() == {"local_auth_enabled": True, "oidc_enabled": True, "api_keys_enabled": False}
     monkeypatch.setattr(oidc_settings, "DISABLE_LOCAL_AUTH", True)
-    assert client.get("/auth/config").json() == {"local_auth_enabled": False, "oidc_enabled": True}
+    assert client.get("/auth/config").json() == {"local_auth_enabled": False, "oidc_enabled": True, "api_keys_enabled": False}
 
 
 def test_login_redirects_to_idp(client, idp):

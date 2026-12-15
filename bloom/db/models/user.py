@@ -50,3 +50,12 @@ class User(Base):
 
     beans: Mapped[list[Bean]] = relationship(back_populates="owner")
     recipes: Mapped[list[Recipe]] = relationship(back_populates="owner")
+
+    # Set per request by ``get_current_user``, never stored: an API key acts as its owner
+    # without admin rights (decision 27).
+    via_api_key = False
+
+    @property
+    def is_admin(self) -> bool:
+        """True for an admin signed in with a session token (not an API key)."""
+        return self.role == "admin" and not self.via_api_key

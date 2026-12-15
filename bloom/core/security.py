@@ -1,5 +1,8 @@
-"""Password hashing (argon2) and JWT token creation/verification."""
+"""Password hashing (argon2), JWT token creation/verification and API-key hashing."""
 
+import hashlib
+import hmac
+import secrets
 from datetime import UTC, datetime, timedelta
 from typing import Any, Literal
 
@@ -71,3 +74,22 @@ def decode_token(token: str, *, expected_type: TokenType) -> dict[str, Any] | No
     if payload.get("type") != expected_type:
         return None
     return payload
+
+
+API_KEY_PREFIX = "bloom_"
+# What a key list shows in clear: the marker plus a few random characters.
+API_KEY_DISPLAY_LENGTH = len(API_KEY_PREFIX) + 6
+
+
+def generate_api_key() -> str:
+    """Create a new random API key (256 bits of entropy behind the ``bloom_`` marker)."""
+    return API_KEY_PREFIX + secrets.token_urlsafe(32)
+
+
+def hash_api_key(key: str, pepper: str) -> str:
+    """HMAC-SHA256 of ``key`` under the server-side ``pepper``.
+
+    A key is random and long, so a fast keyed hash is enough (argon2 is for guessable
+    passwords) and lets authentication look the key up by its hash in one indexed query.
+    """
+    return hmac.new(pepper.encode(), key.encode(), hashlib.sha256).hexdigest()
