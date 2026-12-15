@@ -130,7 +130,7 @@ function UsersPage() {
       accessorKey: "email",
       header: "Email",
       cell: ({ row }) => (
-        <span className="whitespace-normal wrap-anywhere">{row.original.email}</span>
+        <span className="block min-w-48 whitespace-normal wrap-anywhere">{row.original.email}</span>
       ),
     },
     {
