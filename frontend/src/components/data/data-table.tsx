@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useIsMobile } from "@/hooks/use-mobile"
+import { cn } from "@/lib/utils"
 import {
   Table,
   TableBody,
@@ -86,7 +87,11 @@ export function DataTable<TData>({
             </div>
           ) : (
             table.getRowModel().rows.map((row) => (
-              <div key={row.id} className="rounded-lg border bg-card p-4">
+              <div
+                key={row.id}
+                onClick={onRowClick ? () => onRowClick(row.original) : undefined}
+                className={cn("rounded-lg border bg-card p-4", onRowClick && "cursor-pointer")}
+              >
                 {mobileCard(row.original)}
               </div>
             ))

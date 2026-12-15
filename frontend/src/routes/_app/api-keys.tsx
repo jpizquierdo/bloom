@@ -102,6 +102,11 @@ function ApiKeysPage() {
     },
     onError: feedback.onError,
   })
+  const closeSecret = () => {
+    setSecret(null)
+    create.reset()
+  }
+
   const revoke = useMutation({
     ...apiKeysRevokeApiKeyMutation(),
     onSuccess: feedback.onSuccess("API key revoked"),
@@ -156,7 +161,12 @@ function ApiKeysPage() {
       cell: ({ row }) =>
         row.original.revoked_at ? null : (
           <div className="text-right">
-            <Button variant="ghost" size="sm" onClick={() => setRevoking(row.original)}>
+            <Button
+              variant="ghost"
+              size="sm"
+              aria-label={`Revoke ${row.original.name}`}
+              onClick={() => setRevoking(row.original)}
+            >
               Revoke
             </Button>
           </div>
@@ -185,7 +195,7 @@ function ApiKeysPage() {
       <DataTable
         columns={columns}
         data={data}
-        isLoading={isLoading}
+        isLoading={isLoading || !authConfig}
         searchPlaceholder="Search keys…"
         emptyMessage="No API keys yet."
         mobileCard={(key) => (
@@ -206,6 +216,7 @@ function ApiKeysPage() {
                 variant="outline"
                 size="sm"
                 className="mt-2 justify-self-end"
+                aria-label={`Revoke ${key.name}`}
                 onClick={() => setRevoking(key)}
               >
                 Revoke
@@ -300,8 +311,12 @@ function ApiKeysPage() {
         />
       </ResourceDialog>
 
-      <Dialog open={secret !== null} onOpenChange={(open) => !open && setSecret(null)}>
-        <DialogContent>
+      <Dialog open={secret !== null} onOpenChange={(open) => !open && closeSecret()}>
+        {/* The secret is shown once: only an explicit close may dismiss it. */}
+        <DialogContent
+          onInteractOutside={(e) => e.preventDefault()}
+          onEscapeKeyDown={(e) => e.preventDefault()}
+        >
           <DialogHeader>
             <DialogTitle>Copy your API key</DialogTitle>
             <DialogDescription>
@@ -312,6 +327,7 @@ function ApiKeysPage() {
           <div className="flex gap-2">
             <Input
               readOnly
+              aria-label="API key"
               value={secret ?? ""}
               className="font-mono text-xs"
               onFocus={(e) => e.currentTarget.select()}
@@ -321,8 +337,9 @@ function ApiKeysPage() {
               size="icon"
               aria-label="Copy key"
               onClick={() =>
-                navigator.clipboard
-                  .writeText(secret ?? "")
+                // navigator.clipboard is undefined over plain HTTP on a LAN address; keep it in the chain.
+                Promise.resolve()
+                  .then(() => navigator.clipboard.writeText(secret ?? ""))
                   .then(() => toast.success("Copied"))
                   .catch(() => toast.error("Copy failed: select the key and copy it by hand"))
               }
@@ -331,7 +348,7 @@ function ApiKeysPage() {
             </Button>
           </div>
           <DialogFooter>
-            <Button onClick={() => setSecret(null)}>Done</Button>
+            <Button onClick={closeSecret}>Done</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
