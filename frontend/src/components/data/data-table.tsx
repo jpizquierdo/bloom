@@ -34,6 +34,8 @@ interface DataTableProps<TData> {
   onRowClick?: (row: TData) => void
   /** On phones, render each row as this card instead of a table row. */
   mobileCard?: (row: TData) => ReactNode
+  /** Hide the "N of M rows" line, e.g. when a server-paged list shows its own count. */
+  hideRowCount?: boolean
 }
 
 export function DataTable<TData>({
@@ -45,6 +47,7 @@ export function DataTable<TData>({
   toolbar,
   onRowClick,
   mobileCard,
+  hideRowCount,
 }: DataTableProps<TData>) {
   const isMobile = useIsMobile()
   const [sorting, setSorting] = useState<SortingState>([])
@@ -164,7 +167,7 @@ export function DataTable<TData>({
         </div>
       )}
 
-      {!isLoading && data && data.length > 0 ? (
+      {!hideRowCount && !isLoading && data && data.length > 0 ? (
         <p className="text-xs text-muted-foreground">
           {table.getFilteredRowModel().rows.length} of {data.length} row
           {data.length === 1 ? "" : "s"}

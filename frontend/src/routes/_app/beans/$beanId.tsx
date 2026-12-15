@@ -560,6 +560,7 @@ function BeanDetailPage() {
         columns={brewColumns}
         data={brews}
         emptyMessage="No brews from this bean yet."
+        hideRowCount
         onRowClick={(brew) =>
           navigate({ to: "/brews/$brewId", params: { brewId: String(brew.id) } })
         }
@@ -576,15 +577,13 @@ function BeanDetailPage() {
           </div>
         )}
       />
-      {brewsQuery.hasNextPage ? (
-        <LoadMore
-          shown={brews.length}
-          total={totalOf(brewsQuery.data)}
-          hasNextPage
-          isFetchingNextPage={brewsQuery.isFetchingNextPage}
-          onLoadMore={() => brewsQuery.fetchNextPage()}
-        />
-      ) : null}
+      <LoadMore
+        shown={brews.length}
+        total={totalOf(brewsQuery.data)}
+        hasNextPage={brewsQuery.hasNextPage}
+        isFetchingNextPage={brewsQuery.isFetchingNextPage}
+        onLoadMore={() => brewsQuery.fetchNextPage()}
+      />
 
       <BeanDialog open={editDialogOpen} onOpenChange={setEditDialogOpen} bean={bean} />
       <MergeBeanDialog open={mergeDialogOpen} onOpenChange={setMergeDialogOpen} bean={bean} />
