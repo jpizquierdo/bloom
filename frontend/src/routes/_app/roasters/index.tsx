@@ -10,6 +10,7 @@ import { DeleteAlert } from "@/components/data/delete-alert"
 import { PageHeader } from "@/components/data/page-header"
 import { ResourceDialog } from "@/components/data/resource-dialog"
 import { RowActions } from "@/components/data/row-actions"
+import { Wrap } from "@/components/data/wrap"
 import { Button } from "@/components/ui/button"
 import {
   FormControl,
@@ -28,7 +29,7 @@ import { useMutation, useQuery } from "@tanstack/react-query"
 import { createFileRoute, useNavigate } from "@tanstack/react-router"
 import type { ColumnDef } from "@tanstack/react-table"
 import { Plus } from "lucide-react"
-import { type ReactNode, useState } from "react"
+import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 
@@ -292,9 +293,4 @@ function websiteLink(roaster: RoasterRead) {
       {roaster.website.replace(/^https?:\/\//, "")}
     </a>
   )
-}
-
-/** Table cells are nowrap; long free text wraps here so it can't push the actions out of view. */
-function Wrap({ children }: { children: ReactNode }) {
-  return <span className="block min-w-48 whitespace-normal wrap-anywhere">{children}</span>
 }

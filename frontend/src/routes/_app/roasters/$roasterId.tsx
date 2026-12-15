@@ -5,6 +5,7 @@ import {
 import type { BeanRead } from "@/client/types.gen"
 import { DataTable } from "@/components/data/data-table"
 import { PageHeader } from "@/components/data/page-header"
+import { Wrap } from "@/components/data/wrap"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { humanize } from "@/lib/format"
@@ -35,9 +36,7 @@ function RoasterDetailPage() {
     {
       accessorKey: "name",
       header: "Bean",
-      cell: ({ row }) => (
-        <span className="block min-w-48 whitespace-normal wrap-anywhere">{row.original.name}</span>
-      ),
+      cell: ({ row }) => <Wrap>{row.original.name}</Wrap>,
     },
     {
       id: "origin",
