@@ -77,6 +77,8 @@ export function AppSidebar() {
 }
 
 function NavGroup({ label, items }: { label: string; items: NavItem[] }) {
+  const { setOpenMobile } = useSidebar()
+
   return (
     <SidebarGroup>
       <SidebarGroupLabel>{label}</SidebarGroupLabel>
@@ -87,6 +89,8 @@ function NavGroup({ label, items }: { label: string; items: NavItem[] }) {
               <SidebarMenuButton asChild>
                 <Link
                   to={item.to}
+                  // The route effect misses a tap on the current page, which changes nothing.
+                  onClick={() => setOpenMobile(false)}
                   activeOptions={{ exact: item.to === "/" }}
                   activeProps={{ "data-active": true }}
                 >
