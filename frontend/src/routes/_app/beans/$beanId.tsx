@@ -24,6 +24,7 @@ import { DeleteAlert } from "@/components/data/delete-alert"
 import { LoadMore } from "@/components/data/load-more"
 import { PageHeader } from "@/components/data/page-header"
 import { RowActions } from "@/components/data/row-actions"
+import { Wrap } from "@/components/data/wrap"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -306,7 +307,7 @@ function BeanDetailPage() {
       cell: ({ row }) => (
         <div className="flex items-center gap-1">
           {favoriteButton(row.original)}
-          <span className="min-w-32 font-medium whitespace-normal wrap-anywhere">{row.original.name}</span>
+          <Wrap className="font-medium">{row.original.name}</Wrap>
         </div>
       ),
     },

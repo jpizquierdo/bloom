@@ -9,6 +9,7 @@ import { DeleteAlert } from "@/components/data/delete-alert"
 import { PageHeader } from "@/components/data/page-header"
 import { ResourceDialog } from "@/components/data/resource-dialog"
 import { RowActions } from "@/components/data/row-actions"
+import { Wrap } from "@/components/data/wrap"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -130,7 +131,7 @@ function UsersPage() {
       accessorKey: "email",
       header: "Email",
       cell: ({ row }) => (
-        <span className="block min-w-48 whitespace-normal wrap-anywhere">{row.original.email}</span>
+        <Wrap>{row.original.email}</Wrap>
       ),
     },
     {
