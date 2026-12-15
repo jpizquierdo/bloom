@@ -18,7 +18,7 @@ export default defineConfig({
     host: true,
     // Mirrors production, where the API serves this app: relative /api calls just work.
     proxy: {
-      "/api": {
+      "/api/": {
         target: process.env.BLOOM_API_URL ?? "http://localhost:8000",
         changeOrigin: true,
       },
