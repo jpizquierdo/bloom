@@ -7,7 +7,7 @@ from bloom.core.logger import get_logger
 from bloom.core.security import create_password_reset_token, decode_token, hash_password, verify_password
 from bloom.db.models.user import User
 from bloom.repositories import users as users_repo
-from bloom.services import users_service
+from bloom.services import api_key_service, users_service
 from bloom.services.errors import UnprocessableError
 
 logger = get_logger(__name__)
@@ -75,6 +75,7 @@ def reset_password(db: Session, token: str, new_password: str) -> User:
         logger.warning("Rejected a spent password-reset token for user %s", user.id)
         raise UnprocessableError(_INVALID_TOKEN)
 
+    api_key_service.revoke_all_for_user(db, user.id)
     return users_service.set_password(db, user, new_password)
 
 

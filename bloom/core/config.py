@@ -54,6 +54,9 @@ class Settings(BaseSettings):
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_HOURS: int = 12
     RESET_TOKEN_EXPIRE_MINUTES: int = 30
+    # Server-side secret mixed into every API-key hash; unset disables API keys. Changing it
+    # invalidates every existing key.
+    API_KEY_PEPPER: str | None = None
 
     LOG_LEVEL: str = "INFO"
 
@@ -102,7 +105,7 @@ class Settings(BaseSettings):
     DISABLE_LOCAL_AUTH: bool = False
 
     def require_strong_jwt_secret(self) -> None:
-        """Refuse to run with a placeholder or short signing key.
+        """Refuse to run with a placeholder or short signing key, or a short API-key pepper.
 
         Checked at startup rather than on construction, so tooling that only builds the app
         (OpenAPI dump, tests) does not need a real secret.
@@ -112,6 +115,11 @@ class Settings(BaseSettings):
                 f"JWT_SECRET must be at least {MIN_JWT_SECRET_LENGTH} characters; "
                 "generate one with `openssl rand -hex 32` and set it in the environment or .env."
             )
+        if self.API_KEY_PEPPER and len(self.API_KEY_PEPPER) < MIN_JWT_SECRET_LENGTH:
+            raise RuntimeError(
+                f"API_KEY_PEPPER must be at least {MIN_JWT_SECRET_LENGTH} characters, or unset to disable API keys; "
+                "generate one with `openssl rand -hex 32`."
+            )
 
     def require_valid_auth_config(self) -> None:
         """Refuse a half-configured OIDC client, or disabling local login with no SSO to replace it."""
@@ -119,6 +127,11 @@ class Settings(BaseSettings):
             raise RuntimeError("OIDC_ISSUER, OIDC_CLIENT_ID, OIDC_CLIENT_SECRET and OIDC_REDIRECT_URI must all be set to enable OIDC.")
         if self.DISABLE_LOCAL_AUTH and not self.oidc_enabled:
             raise RuntimeError("DISABLE_LOCAL_AUTH=true needs OIDC configured, otherwise nobody can log in.")
+
+    @property
+    def api_keys_enabled(self) -> bool:
+        """True when ``API_KEY_PEPPER`` is set, so API keys can be created and used."""
+        return bool(self.API_KEY_PEPPER)
 
     @property
     def oidc_enabled(self) -> bool:

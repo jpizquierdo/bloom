@@ -9,6 +9,7 @@ from bloom.core.logger import get_logger
 from bloom.core.security import hash_password
 from bloom.db.models.user import User
 from bloom.repositories import users as users_repo
+from bloom.services import api_key_service
 from bloom.services.errors import BadRequestError, ConflictError, NotFoundError
 
 logger = get_logger(__name__)
@@ -93,6 +94,8 @@ def update_user(
     changes = {name: value for name, value in (("username", username), ("role", role), ("is_active", is_active)) if value is not None}
     if not users_repo.try_update(db, user, changes):
         raise ConflictError("Username already taken")
+    if is_active is False:
+        api_key_service.revoke_all_for_user(db, user.id)
     db.commit()
     db.refresh(user)
     logger.info("User %s updated: %s", user.id, ", ".join(f"{k}={v}" for k, v in changes.items()) or "no changes")

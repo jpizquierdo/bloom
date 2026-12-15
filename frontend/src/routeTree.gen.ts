@@ -19,6 +19,7 @@ import { Route as AppUsersRouteImport } from './routes/_app/users'
 import { Route as AppTastingsRouteImport } from './routes/_app/tastings'
 import { Route as AppEquipmentRouteImport } from './routes/_app/equipment'
 import { Route as AppBrewMethodsRouteImport } from './routes/_app/brew-methods'
+import { Route as AppApiKeysRouteImport } from './routes/_app/api-keys'
 import { Route as AppRoastersIndexRouteImport } from './routes/_app/roasters/index'
 import { Route as AppBrewsIndexRouteImport } from './routes/_app/brews/index'
 import { Route as AppBeansIndexRouteImport } from './routes/_app/beans/index'
@@ -75,6 +76,11 @@ const AppBrewMethodsRoute = AppBrewMethodsRouteImport.update({
   path: '/brew-methods',
   getParentRoute: () => AppRoute,
 } as any)
+const AppApiKeysRoute = AppApiKeysRouteImport.update({
+  id: '/api-keys',
+  path: '/api-keys',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppRoastersIndexRoute = AppRoastersIndexRouteImport.update({
   id: '/roasters/',
   path: '/roasters/',
@@ -112,6 +118,7 @@ export interface FileRoutesByFullPath {
   '/recover-password': typeof RecoverPasswordRoute
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
+  '/api-keys': typeof AppApiKeysRoute
   '/brew-methods': typeof AppBrewMethodsRoute
   '/equipment': typeof AppEquipmentRoute
   '/tastings': typeof AppTastingsRoute
@@ -128,6 +135,7 @@ export interface FileRoutesByTo {
   '/recover-password': typeof RecoverPasswordRoute
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
+  '/api-keys': typeof AppApiKeysRoute
   '/brew-methods': typeof AppBrewMethodsRoute
   '/equipment': typeof AppEquipmentRoute
   '/tastings': typeof AppTastingsRoute
@@ -147,6 +155,7 @@ export interface FileRoutesById {
   '/recover-password': typeof RecoverPasswordRoute
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
+  '/_app/api-keys': typeof AppApiKeysRoute
   '/_app/brew-methods': typeof AppBrewMethodsRoute
   '/_app/equipment': typeof AppEquipmentRoute
   '/_app/tastings': typeof AppTastingsRoute
@@ -167,6 +176,7 @@ export interface FileRouteTypes {
     | '/recover-password'
     | '/reset-password'
     | '/signup'
+    | '/api-keys'
     | '/brew-methods'
     | '/equipment'
     | '/tastings'
@@ -183,6 +193,7 @@ export interface FileRouteTypes {
     | '/recover-password'
     | '/reset-password'
     | '/signup'
+    | '/api-keys'
     | '/brew-methods'
     | '/equipment'
     | '/tastings'
@@ -201,6 +212,7 @@ export interface FileRouteTypes {
     | '/recover-password'
     | '/reset-password'
     | '/signup'
+    | '/_app/api-keys'
     | '/_app/brew-methods'
     | '/_app/equipment'
     | '/_app/tastings'
@@ -294,6 +306,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppBrewMethodsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/api-keys': {
+      id: '/_app/api-keys'
+      path: '/api-keys'
+      fullPath: '/api-keys'
+      preLoaderRoute: typeof AppApiKeysRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/roasters/': {
       id: '/_app/roasters/'
       path: '/roasters'
@@ -340,6 +359,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppRouteChildren {
+  AppApiKeysRoute: typeof AppApiKeysRoute
   AppBrewMethodsRoute: typeof AppBrewMethodsRoute
   AppEquipmentRoute: typeof AppEquipmentRoute
   AppTastingsRoute: typeof AppTastingsRoute
@@ -354,6 +374,7 @@ interface AppRouteChildren {
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppApiKeysRoute: AppApiKeysRoute,
   AppBrewMethodsRoute: AppBrewMethodsRoute,
   AppEquipmentRoute: AppEquipmentRoute,
   AppTastingsRoute: AppTastingsRoute,

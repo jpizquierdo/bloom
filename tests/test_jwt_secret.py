@@ -22,6 +22,17 @@ def test_long_enough_secret_is_accepted():
     Settings(JWT_SECRET="x" * MIN_JWT_SECRET_LENGTH).require_strong_jwt_secret()
 
 
+def test_short_api_key_pepper_is_rejected():
+    strong = "x" * MIN_JWT_SECRET_LENGTH
+    with pytest.raises(RuntimeError, match="API_KEY_PEPPER"):
+        Settings(JWT_SECRET=strong, API_KEY_PEPPER="short").require_strong_jwt_secret()
+    # Unset, or blank as in a copied .env.example ("API_KEY_PEPPER="), simply disables API keys.
+    Settings(JWT_SECRET=strong, API_KEY_PEPPER=None).require_strong_jwt_secret()
+    blank = Settings(JWT_SECRET=strong, API_KEY_PEPPER="")
+    blank.require_strong_jwt_secret()
+    assert blank.api_keys_enabled is False
+
+
 def test_app_will_not_start_with_a_weak_secret(monkeypatch):
     # The DB step must never be reached: the check runs first.
     monkeypatch.setattr(main, "get_settings", lambda: Settings(JWT_SECRET="weak"))
