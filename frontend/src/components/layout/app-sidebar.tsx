@@ -11,9 +11,10 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  useSidebar,
 } from "@/components/ui/sidebar"
 import { isAdmin, useCurrentUser } from "@/lib/auth"
-import { Link } from "@tanstack/react-router"
+import { Link, useRouterState } from "@tanstack/react-router"
 import {
   Bean,
   Factory,
@@ -25,6 +26,7 @@ import {
   Wrench,
 } from "lucide-react"
 import { Coffee } from "lucide-react"
+import { useEffect } from "react"
 
 interface NavItem {
   title: string
@@ -49,6 +51,11 @@ const ADMIN_ITEMS: NavItem[] = [{ title: "Users", to: "/users", icon: Users }]
 
 export function AppSidebar() {
   const { user } = useCurrentUser()
+  const { setOpenMobile } = useSidebar()
+  const pathname = useRouterState({ select: (state) => state.location.pathname })
+
+  // On phones the sidebar is a sheet over the page; close it once a page is chosen.
+  useEffect(() => setOpenMobile(false), [pathname, setOpenMobile])
 
   return (
     <Sidebar>
@@ -70,6 +77,8 @@ export function AppSidebar() {
 }
 
 function NavGroup({ label, items }: { label: string; items: NavItem[] }) {
+  const { setOpenMobile } = useSidebar()
+
   return (
     <SidebarGroup>
       <SidebarGroupLabel>{label}</SidebarGroupLabel>
@@ -80,6 +89,8 @@ function NavGroup({ label, items }: { label: string; items: NavItem[] }) {
               <SidebarMenuButton asChild>
                 <Link
                   to={item.to}
+                  // The route effect misses a tap on the current page, which changes nothing.
+                  onClick={() => setOpenMobile(false)}
                   activeOptions={{ exact: item.to === "/" }}
                   activeProps={{ "data-active": true }}
                 >
