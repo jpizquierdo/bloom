@@ -8,6 +8,7 @@ import pytest
 
 from bloom.core.config import get_settings
 from bloom.db.models.api_key import ApiKey
+from bloom.db.models.user import User
 
 PEPPER = "p" * 32
 
@@ -163,9 +164,15 @@ def test_invalid_payloads_are_422(client, alice_headers):
     assert _create(client, alice_headers, name="   ").status_code == 422
 
 
-def test_inactive_owner_key_is_refused(client, admin_headers, users, alice_headers):
+def test_inactive_owner_key_is_refused(client, db, users, alice_headers):
+    # Flip the flag directly: deactivating through the API also revokes the keys, which would
+    # hide whether the owner's is_active check on the key path still works.
     key = _key_headers(client, alice_headers)
-    client.patch(f"/users/{users['alice'].id}", headers=admin_headers, json={"is_active": False})
+    user = db.get(User, users["alice"].id)
+    user.is_active = False
+    db.commit()
+    # The key itself is still live, so the 401 below can only come from the owner check.
+    assert db.query(ApiKey).filter_by(user_id=user.id).one().revoked_at is None
     assert client.get("/beans", headers=key).status_code == 401
 
 

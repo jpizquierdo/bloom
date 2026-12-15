@@ -163,6 +163,7 @@ password login on or off, including SSO-only setups, and needs `API_KEY_PEPPER` 
 - Optional expiry (`expires_at`, omit for none). Revoke a key with `DELETE /api/v1/api-keys/{id}`;
   it stays listed as revoked. Several keys can overlap, so you can rotate one without downtime.
 - Resetting your password by email, or an admin deactivating your account, revokes all your keys.
+  With SSO, removing someone at the provider does **not** stop their keys: deactivate them in Bloom.
 
 ```bash
 curl http://localhost:8000/api/v1/beans?open_lot=true -H "Authorization: Bearer bloom_..."

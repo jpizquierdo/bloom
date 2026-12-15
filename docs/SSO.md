@@ -67,6 +67,9 @@ of the ID token by default, so you may need to add a mapper (see the provider no
 Group changes take effect at the next login. A session lasts `ACCESS_TOKEN_EXPIRE_HOURS`
 (12 by default).
 
+API keys do not go through the provider, so removing someone there does not stop their keys. To
+cut someone off, deactivate their account in Bloom: that also revokes all their keys.
+
 ## Before you disable passwords
 
 - Sign in with SSO at least once with `DISABLE_LOCAL_AUTH=false` and check you get the role you
