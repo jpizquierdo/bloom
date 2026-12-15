@@ -115,6 +115,59 @@ function BeanDetailPage() {
     mutation.mutate({ path: { recipe_id: recipe.id } })
   }
 
+  function frozenCode(lot: BeanLotRead) {
+    const groupSize = lot.frozen_group_id
+      ? (lots ?? []).filter((other) => other.frozen_group_id === lot.frozen_group_id).length
+      : 0
+    if (!lot.frozen_id && groupSize < 2) return null
+    return (
+      <span className="flex flex-col">
+        {lot.frozen_id ? <span className="font-mono">{lot.frozen_id}</span> : null}
+        {groupSize > 1 ? (
+          <span className="text-xs text-muted-foreground">Split into {groupSize}</span>
+        ) : null}
+      </span>
+    )
+  }
+
+  function lotActions(lot: BeanLotRead) {
+    return (
+      <RowActions
+        canEdit={canEdit(lot, user)}
+        onEdit={() => {
+          setEditingLot(lot)
+          setLotDialogOpen(true)
+        }}
+        onDelete={() => setDeletingLot(lot)}
+        additionalActions={
+          canEdit(lot, user)
+            ? [
+                {
+                  label: lot.is_finished ? "Reopen" : "Mark as finished",
+                  icon: lot.is_finished ? (
+                    <RotateCcw className="size-4" />
+                  ) : (
+                    <CheckCheck className="size-4" />
+                  ),
+                  onSelect: () =>
+                    toggleLotFinished.mutate({
+                      path: { lot_id: lot.id },
+                      body: { is_finished: !lot.is_finished },
+                    }),
+                },
+                {
+                  label: "Freeze in portions",
+                  icon: <Snowflake className="size-4" />,
+                  onSelect: () => setFreezingLot(lot),
+                  disabledReason: freezeBlocker(lot),
+                },
+              ]
+            : []
+        }
+      />
+    )
+  }
+
   const lotColumns: ColumnDef<BeanLotRead, unknown>[] = [
     {
       accessorKey: "purchase_date",
@@ -129,45 +182,23 @@ function BeanDetailPage() {
     {
       accessorKey: "weight_grams",
       header: "Weight",
-      cell: ({ row }) =>
-        row.original.weight_grams ? `${formatNumber(row.original.weight_grams, 0)} g` : "—",
+      cell: ({ row }) => lotWeight(row.original) ?? "—",
     },
     {
       accessorKey: "frozen_id",
       header: "Code",
-      cell: ({ row }) => {
-        const { frozen_id, frozen_group_id } = row.original
-        const groupSize = frozen_group_id
-          ? (lots ?? []).filter((lot) => lot.frozen_group_id === frozen_group_id).length
-          : 0
-        if (!frozen_id && groupSize < 2) return "—"
-        return (
-          <span className="flex flex-col">
-            {frozen_id ? <span className="font-mono">{frozen_id}</span> : null}
-            {groupSize > 1 ? (
-              <span className="text-xs text-muted-foreground">Split into {groupSize}</span>
-            ) : null}
-          </span>
-        )
-      },
+      cell: ({ row }) => frozenCode(row.original) ?? "—",
     },
     {
       accessorKey: "price",
       header: "Price",
-      cell: ({ row }) => (row.original.price ? formatNumber(row.original.price, 2) : "—"),
+      cell: ({ row }) => lotPrice(row.original) ?? "—",
     },
     {
       id: "status",
       accessorFn: (lot) => (lot.is_finished ? "finished" : isFrozen(lot) ? "frozen" : "open"),
       header: "Status",
-      cell: ({ row }) =>
-        row.original.is_finished ? (
-          <Badge variant="outline">Finished</Badge>
-        ) : isFrozen(row.original) ? (
-          <Badge variant="outline">Frozen</Badge>
-        ) : (
-          <Badge variant="secondary">Open</Badge>
-        ),
+      cell: ({ row }) => lotStatus(row.original),
     },
     {
       id: "owner",
@@ -181,43 +212,7 @@ function BeanDetailPage() {
       id: "actions",
       header: "",
       enableSorting: false,
-      cell: ({ row }) => (
-        <div className="text-right">
-          <RowActions
-            canEdit={canEdit(row.original, user)}
-            onEdit={() => {
-              setEditingLot(row.original)
-              setLotDialogOpen(true)
-            }}
-            onDelete={() => setDeletingLot(row.original)}
-            additionalActions={
-              canEdit(row.original, user)
-                ? [
-                    {
-                      label: row.original.is_finished ? "Reopen" : "Mark as finished",
-                      icon: row.original.is_finished ? (
-                        <RotateCcw className="size-4" />
-                      ) : (
-                        <CheckCheck className="size-4" />
-                      ),
-                      onSelect: () =>
-                        toggleLotFinished.mutate({
-                          path: { lot_id: row.original.id },
-                          body: { is_finished: !row.original.is_finished },
-                        }),
-                    },
-                    {
-                      label: "Freeze in portions",
-                      icon: <Snowflake className="size-4" />,
-                      onSelect: () => setFreezingLot(row.original),
-                      disabledReason: freezeBlocker(row.original),
-                    },
-                  ]
-                : []
-            }
-          />
-        </div>
-      ),
+      cell: ({ row }) => <div className="text-right">{lotActions(row.original)}</div>,
     },
   ]
 
@@ -248,39 +243,72 @@ function BeanDetailPage() {
     },
   ]
 
+  function favoriteButton(recipe: RecipeRead) {
+    const label = recipe.is_favorite ? "Remove from favorites" : "Add to favorites"
+    return (
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        aria-label={label}
+        aria-pressed={recipe.is_favorite}
+        title={label}
+        disabled={favoriteRecipe.isPending || unfavoriteRecipe.isPending}
+        onClick={(event) => {
+          event.stopPropagation()
+          toggleFavorite(recipe)
+        }}
+      >
+        <Star
+          className={
+            recipe.is_favorite
+              ? "size-4 fill-amber-400 text-amber-500"
+              : "size-4 text-muted-foreground"
+          }
+        />
+      </Button>
+    )
+  }
+
+  function brewButton(recipe: RecipeRead) {
+    return (
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={(event) => {
+          event.stopPropagation()
+          setBrewingRecipe(recipe)
+          setBrewDialogOpen(true)
+        }}
+      >
+        <Coffee className="size-4" />
+        Brew
+      </Button>
+    )
+  }
+
+  function recipeMenu(recipe: RecipeRead) {
+    return (
+      <RowActions
+        canEdit={canEdit(recipe, user)}
+        onEdit={() => {
+          setEditingRecipe(recipe)
+          setRecipeDialogOpen(true)
+        }}
+        onDelete={() => setDeletingRecipe(recipe)}
+      />
+    )
+  }
+
   const recipeColumns: ColumnDef<RecipeRead, unknown>[] = [
     {
       accessorKey: "name",
       header: "Name",
-      cell: ({ row }) => {
-        const recipe = row.original
-        const label = recipe.is_favorite ? "Remove from favorites" : "Add to favorites"
-        return (
-          <div className="flex items-center gap-1">
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={label}
-              aria-pressed={recipe.is_favorite}
-              title={label}
-              disabled={favoriteRecipe.isPending || unfavoriteRecipe.isPending}
-              onClick={(event) => {
-                event.stopPropagation()
-                toggleFavorite(recipe)
-              }}
-            >
-              <Star
-                className={
-                  recipe.is_favorite
-                    ? "size-4 fill-amber-400 text-amber-500"
-                    : "size-4 text-muted-foreground"
-                }
-              />
-            </Button>
-            <span className="font-medium">{recipe.name}</span>
-          </div>
-        )
-      },
+      cell: ({ row }) => (
+        <div className="flex items-center gap-1">
+          {favoriteButton(row.original)}
+          <span className="font-medium">{row.original.name}</span>
+        </div>
+      ),
     },
     {
       id: "method",
@@ -295,20 +323,12 @@ function BeanDetailPage() {
     {
       id: "target",
       header: "Target",
-      cell: ({ row }) => {
-        const recipe = row.original
-        if (recipe.yield_grams) return `${formatNumber(recipe.yield_grams)} g yield`
-        if (recipe.water_grams) return `${formatNumber(recipe.water_grams)} g water`
-        return "—"
-      },
+      cell: ({ row }) => recipeTarget(row.original) ?? "—",
     },
     {
       id: "details",
       header: "Grind · time",
-      cell: ({ row }) =>
-        [row.original.grind_setting, formatSeconds(row.original.brew_time_seconds)]
-          .filter((value) => value !== "—" && Boolean(value))
-          .join(" · ") || "—",
+      cell: ({ row }) => recipeDetails(row.original) || "—",
     },
     {
       id: "owner",
@@ -324,26 +344,8 @@ function BeanDetailPage() {
       enableSorting: false,
       cell: ({ row }) => (
         <div className="flex items-center justify-end gap-1">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={(event) => {
-              event.stopPropagation()
-              setBrewingRecipe(row.original)
-              setBrewDialogOpen(true)
-            }}
-          >
-            <Coffee className="size-4" />
-            Brew
-          </Button>
-          <RowActions
-            canEdit={canEdit(row.original, user)}
-            onEdit={() => {
-              setEditingRecipe(row.original)
-              setRecipeDialogOpen(true)
-            }}
-            onDelete={() => setDeletingRecipe(row.original)}
-          />
+          {brewButton(row.original)}
+          {recipeMenu(row.original)}
         </div>
       ),
     },
@@ -466,6 +468,31 @@ function BeanDetailPage() {
         data={sortedRecipes}
         emptyMessage="No recipes yet. Add a reusable starting point for this bean."
         onRowClick={(recipe) => setViewingRecipeId(recipe.id)}
+        mobileCard={(recipe) => (
+          <div className="grid grid-cols-1 gap-1 text-sm">
+            <div className="flex items-center gap-1">
+              {favoriteButton(recipe)}
+              <span className="min-w-0 flex-1 truncate font-medium">{recipe.name}</span>
+              {recipeMenu(recipe)}
+            </div>
+            <div className="text-muted-foreground">
+              {joinParts([
+                methodName(recipe.method_id),
+                [`${formatNumber(recipe.dose_grams)} g`, recipeTarget(recipe)]
+                  .filter(Boolean)
+                  .join(" → "),
+              ])}
+            </div>
+            <div className="text-xs text-muted-foreground">
+              {joinParts([
+                recipe.grind_setting && `Grind ${recipe.grind_setting}`,
+                formatSeconds(recipe.brew_time_seconds),
+                recipe.owner.username,
+              ])}
+            </div>
+            <div className="mt-1 justify-self-end">{brewButton(recipe)}</div>
+          </div>
+        )}
       />
 
       <div className="mt-8 mb-4 flex items-center justify-between">
@@ -488,6 +515,29 @@ function BeanDetailPage() {
         columns={lotColumns}
         data={lots}
         emptyMessage="No lots yet. Add the bag you bought."
+        mobileCard={(lot) => {
+          const [title = "Lot", subtitle] = [
+            lot.purchase_date && `Bought ${formatDate(lot.purchase_date)}`,
+            lot.roast_date && `Roasted ${formatDate(lot.roast_date)}`,
+          ].filter(Boolean)
+          const code = frozenCode(lot)
+          return (
+            <div className="grid grid-cols-1 gap-1 text-sm">
+              <div className="flex items-center justify-between gap-2">
+                <span className="min-w-0 truncate font-medium">{title}</span>
+                <div className="flex shrink-0 items-center gap-1">
+                  {lotStatus(lot)}
+                  {lotActions(lot)}
+                </div>
+              </div>
+              {subtitle ? <div className="text-muted-foreground">{subtitle}</div> : null}
+              <div className="text-muted-foreground">
+                {joinParts([lotWeight(lot), lotPrice(lot), lot.owner.username])}
+              </div>
+              {code}
+            </div>
+          )
+        }}
       />
 
       <div className="mt-8 mb-4 flex items-center justify-between">
@@ -513,6 +563,18 @@ function BeanDetailPage() {
         onRowClick={(brew) =>
           navigate({ to: "/brews/$brewId", params: { brewId: String(brew.id) } })
         }
+        mobileCard={(brew) => (
+          <div className="grid grid-cols-1 gap-1 text-sm">
+            <span className="font-medium">{formatDateTime(brew.brewed_at)}</span>
+            <span className="min-w-0 truncate text-muted-foreground">
+              {joinParts([
+                methodName(brew.method_id),
+                brew.ratio && `1:${formatNumber(brew.ratio, 2)}`,
+                brew.author.username,
+              ])}
+            </span>
+          </div>
+        )}
       />
       {brewsQuery.hasNextPage ? (
         <LoadMore
@@ -591,6 +653,35 @@ function freezeBlocker(lot: BeanLotRead): string | undefined {
   if (isFrozen(lot)) return "Already in the freezer"
   if (!lot.weight_grams) return "Set the lot's weight first"
   return undefined
+}
+
+/** Joins the parts that hold a value with " · ", dropping blanks and the "—" placeholder. */
+function joinParts(parts: (string | null | undefined | false)[]): string {
+  return parts.filter((part) => part && part !== "—").join(" · ")
+}
+
+function lotWeight(lot: BeanLotRead): string | null {
+  return lot.weight_grams ? `${formatNumber(lot.weight_grams, 0)} g` : null
+}
+
+function lotPrice(lot: BeanLotRead): string | null {
+  return lot.price ? formatNumber(lot.price, 2) : null
+}
+
+function lotStatus(lot: BeanLotRead) {
+  if (lot.is_finished) return <Badge variant="outline">Finished</Badge>
+  if (isFrozen(lot)) return <Badge variant="outline">Frozen</Badge>
+  return <Badge variant="secondary">Open</Badge>
+}
+
+function recipeTarget(recipe: RecipeRead): string | null {
+  if (recipe.yield_grams) return `${formatNumber(recipe.yield_grams)} g yield`
+  if (recipe.water_grams) return `${formatNumber(recipe.water_grams)} g water`
+  return null
+}
+
+function recipeDetails(recipe: RecipeRead): string {
+  return joinParts([recipe.grind_setting, formatSeconds(recipe.brew_time_seconds)])
 }
 
 function Field({ label, value }: { label: string; value: ReactNode }) {
