@@ -117,7 +117,7 @@ Settings come from environment variables or a local `.env` (copy `.env.example`)
 | `JWT_SECRET` | Access-token signing key, at least 32 characters — **required**: the app refuses to start without it. Generate one with `openssl rand -hex 32`. |
 | `ACCESS_TOKEN_EXPIRE_HOURS` | Access-token lifetime in hours (default 12): how often people sign in again, since there is no refresh flow. |
 | `RESET_TOKEN_EXPIRE_MINUTES` | Lifetime of a password-reset link (default 30). |
-| `API_KEY_PEPPER` | Secret mixed into every API-key hash, at least 32 characters (`openssl rand -hex 32`). Unset disables API keys. Changing it invalidates every existing key. |
+| `API_KEY_PEPPER` | Secret mixed into every API-key hash, at least 32 characters (`openssl rand -hex 32`). Unset or blank disables API keys. Changing it invalidates every existing key. |
 | `SMTP_HOST` / `SMTP_PORT` | Outgoing mail server (default port `587`). Leave the host blank to disable sending — links are written to the log instead. |
 | `SMTP_USER` / `SMTP_PASSWORD` | SMTP credentials, if the server needs them. |
 | `SMTP_TLS` / `SMTP_SSL` | STARTTLS (default `true`, port 587) or implicit TLS (`SMTP_SSL=true`, port 465). |
@@ -162,6 +162,7 @@ password login on or off, including SSO-only setups, and needs `API_KEY_PEPPER` 
   first characters, so you can tell keys apart in the list.
 - Optional expiry (`expires_at`, omit for none). Revoke a key with `DELETE /api/v1/api-keys/{id}`;
   it stays listed as revoked. Several keys can overlap, so you can rotate one without downtime.
+- Resetting your password by email, or an admin deactivating your account, revokes all your keys.
 
 ```bash
 curl http://localhost:8000/api/v1/beans?open_lot=true -H "Authorization: Bearer bloom_..."

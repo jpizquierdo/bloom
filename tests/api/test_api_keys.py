@@ -69,6 +69,17 @@ def test_read_key_reads_as_its_owner_but_cannot_write(client, db, users, alice_h
     assert "write" in resp.json()["detail"]
 
 
+@pytest.mark.parametrize("method", ["patch", "delete"])
+def test_read_key_cannot_patch_or_delete_its_own_rows(client, alice_headers, method):
+    # Owning the row is not enough: the key's scope is checked first.
+    bean = client.post("/beans", headers=alice_headers, json={"name": "Kenya AA", "roaster": "Nomad"}).json()
+    key = _key_headers(client, alice_headers)
+    kwargs = {"json": {"name": "Renamed"}} if method == "patch" else {}
+    resp = getattr(client, method)(f"/beans/{bean['id']}", headers=key, **kwargs)
+    assert resp.status_code == 403
+    assert client.get(f"/beans/{bean['id']}", headers=alice_headers).json()["name"] == "Kenya AA"
+
+
 def test_write_only_key_cannot_read(client, alice_headers):
     key = _key_headers(client, alice_headers, scopes=["write"])
     assert client.get("/beans", headers=key).status_code == 403
@@ -90,6 +101,12 @@ def test_admin_key_has_no_admin_rights(client, admin_headers, bob_headers):
     # Admin-only routes refuse it too.
     assert client.get("/users", headers=key).status_code == 403
     assert client.post("/brew-methods", headers=key, json={"name": "V60", "category": "filter"}).status_code == 403
+    assert client.patch(f"/users/{bean['owner']['id']}", headers=key, json={"is_active": False}).status_code == 403
+    roaster_id = bean["roaster"]["id"]
+    other = client.post("/roasters", headers=admin_headers, json={"name": "Other"}).json()
+    assert client.patch(f"/roasters/{roaster_id}", headers=key, json={"name": "Renamed"}).status_code == 403
+    assert client.post(f"/roasters/{roaster_id}/merge", headers=key, json={"source_id": other["id"]}).status_code == 403
+    assert client.delete(f"/roasters/{other['id']}", headers=key).status_code == 403
 
 
 def test_key_cannot_manage_keys(client, alice_headers):
@@ -152,14 +169,36 @@ def test_inactive_owner_key_is_refused(client, admin_headers, users, alice_heade
     assert client.get("/beans", headers=key).status_code == 401
 
 
-def test_password_change_does_not_end_keys(client, db, users, alice_headers):
-    # Keys have their own lifecycle; only session JWTs are cut by a password change.
-    from bloom.services import users_service
+def test_password_reset_revokes_keys(client, db, users, alice_headers):
+    # The emailed reset is the "my account was compromised" path: keys planted with a stolen
+    # session must not outlive it, and the old session token stops working too.
+    from bloom.core.security import create_password_reset_token
 
     key = _key_headers(client, alice_headers)
-    users_service.set_password(db, db.merge(users["alice"]), "newpassword1")
-    assert client.get("/beans", headers=key).status_code == 200
+    token = create_password_reset_token(str(users["alice"].id))
+    resp = client.post("/auth/reset-password", json={"token": token, "new_password": "brand-new-pass1"})
+    assert resp.status_code == 200
+    assert client.get("/beans", headers=key).status_code == 401
     assert client.get("/beans", headers=alice_headers).status_code == 401
+
+    login = client.post("/auth/token", data={"username": "alice", "password": "brand-new-pass1"})
+    fresh = {"Authorization": f"Bearer {login.json()['access_token']}"}
+    assert client.get("/api-keys", headers=fresh).json()[0]["revoked_at"] is not None
+
+
+def test_deactivation_revokes_keys_and_reactivation_does_not_revive_them(client, admin_headers, users, alice_headers):
+    key = _key_headers(client, alice_headers)
+    alice_id = users["alice"].id
+    client.patch(f"/users/{alice_id}", headers=admin_headers, json={"is_active": False})
+    client.patch(f"/users/{alice_id}", headers=admin_headers, json={"is_active": True})
+    assert client.get("/beans", headers=key).status_code == 401
+
+
+def test_other_users_keys_survive_a_deactivation(client, admin_headers, users, alice_headers, bob_headers):
+    bob_key = _key_headers(client, bob_headers)
+    _create(client, alice_headers)
+    client.patch(f"/users/{users['alice'].id}", headers=admin_headers, json={"is_active": False})
+    assert client.get("/beans", headers=bob_key).status_code == 200
 
 
 def test_keys_work_with_local_login_disabled(client, pepper, monkeypatch, alice_headers):
@@ -168,10 +207,30 @@ def test_keys_work_with_local_login_disabled(client, pepper, monkeypatch, alice_
     assert client.get("/auth/me", headers=key).status_code == 200
 
 
-def test_last_used_is_recorded(client, alice_headers):
+def test_last_used_is_recorded_at_most_once_a_minute(client, db, alice_headers):
     key = _key_headers(client, alice_headers)
     client.get("/beans", headers=key)
-    assert client.get("/api-keys", headers=alice_headers).json()[0]["last_used_at"] is not None
+    first = client.get("/api-keys", headers=alice_headers).json()[0]
+    assert first["last_used_at"] is not None
+
+    # Within the minute: no new write.
+    client.get("/beans", headers=key)
+    assert client.get("/api-keys", headers=alice_headers).json()[0]["last_used_at"] == first["last_used_at"]
+
+    # Older than a minute: stamped again.
+    row = db.get(ApiKey, first["id"])
+    row.last_used_at = datetime.now(UTC) - timedelta(minutes=2)
+    db.commit()
+    client.get("/beans", headers=key)
+    db.refresh(row)
+    assert datetime.now(UTC) - row.last_used_at < timedelta(minutes=1)
+
+
+def test_refused_requests_do_not_count_as_use(client, alice_headers):
+    # A read key trying to write is refused, so it must not look active.
+    key = _key_headers(client, alice_headers)
+    assert client.post("/beans", headers=key, json={"name": "Kenya AA", "roaster": "Nomad"}).status_code == 403
+    assert client.get("/api-keys", headers=alice_headers).json()[0]["last_used_at"] is None
 
 
 def test_unknown_key_is_401(client, users):

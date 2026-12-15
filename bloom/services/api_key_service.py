@@ -65,10 +65,21 @@ def revoke_key(db: Session, user: User, key_id: int) -> None:
         logger.info("API key %s (%s) revoked by user %s", key.id, key.prefix, user.id)
 
 
-def authenticate(db: Session, secret: str) -> ApiKey | None:
-    """Return the live key matching ``secret`` and record its use, or ``None``.
+def revoke_all_for_user(db: Session, user_id: int) -> None:
+    """Revoke every live key of ``user_id`` without committing: the caller owns the transaction.
 
-    The owner's state (active or not) is for the caller to check.
+    Used when an account may be compromised (password reset by email, deactivation), so a key
+    planted by an attacker does not outlive it; reactivating the account does not revive them.
+    """
+    count = api_keys_repo.revoke_all_for_user(db, user_id, datetime.now(UTC))
+    if count:
+        logger.info("Revoked %s API key(s) of user %s", count, user_id)
+
+
+def authenticate(db: Session, secret: str) -> ApiKey | None:
+    """Return the live key matching ``secret``, or ``None``.
+
+    The owner's state and the scope are for the caller to check, before ``record_use``.
     """
     pepper = get_settings().API_KEY_PEPPER
     if not pepper:
@@ -77,7 +88,12 @@ def authenticate(db: Session, secret: str) -> ApiKey | None:
     now = datetime.now(UTC)
     if key is None or key.revoked_at is not None or (key.expires_at is not None and key.expires_at <= now):
         return None
+    return key
+
+
+def record_use(db: Session, key: ApiKey) -> None:
+    """Stamp ``last_used_at`` on a key whose request was accepted, at most once a minute."""
+    now = datetime.now(UTC)
     if key.last_used_at is None or now - key.last_used_at >= LAST_USED_RESOLUTION:
         key.last_used_at = now
         db.commit()
-    return key

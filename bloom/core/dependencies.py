@@ -54,6 +54,7 @@ def get_current_user(
         scope = "read" if request.method in _READ_METHODS else "write"
         if scope not in key.scopes:
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=f"This API key lacks the '{scope}' scope")
+        api_key_service.record_use(db, key)
         user.via_api_key = True
         return user
 

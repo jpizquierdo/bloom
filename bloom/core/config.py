@@ -115,7 +115,7 @@ class Settings(BaseSettings):
                 f"JWT_SECRET must be at least {MIN_JWT_SECRET_LENGTH} characters; "
                 "generate one with `openssl rand -hex 32` and set it in the environment or .env."
             )
-        if self.API_KEY_PEPPER is not None and len(self.API_KEY_PEPPER) < MIN_JWT_SECRET_LENGTH:
+        if self.API_KEY_PEPPER and len(self.API_KEY_PEPPER) < MIN_JWT_SECRET_LENGTH:
             raise RuntimeError(
                 f"API_KEY_PEPPER must be at least {MIN_JWT_SECRET_LENGTH} characters, or unset to disable API keys; "
                 "generate one with `openssl rand -hex 32`."

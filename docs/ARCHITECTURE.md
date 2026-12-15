@@ -652,12 +652,15 @@ machine accounts would change what those mean.
   protect guessable passwords; a 256-bit random key cannot be brute-forced, and a slow hash would
   cost every request. A deterministic hash is also looked up in one indexed query
   (`token_hash UNIQUE`). The pepper lives only in the environment, so a database dump alone
-  cannot verify keys. Unset, API keys are disabled; **changing it invalidates every key**.
+  cannot verify keys. Unset or blank, API keys are disabled; **changing it invalidates every key**.
 - **Lifecycle**: optional `expires_at` (NULL never expires), `revoked_at` instead of deleting
-  (the row stays as a record), and `last_used_at`, written at most once a minute so reads do not
-  each become a write. Several keys can be live at once, so rotation has no gap. A password
-  change ends sessions (18) but **not** keys, which have their own lifecycle; deactivating the
-  user stops them. `user` → `api_key` is `ON DELETE CASCADE`.
+  (the row stays as a record), and `last_used_at`, written only for accepted requests and at most
+  once a minute, so reads do not each become a write. Several keys can be live at once, so
+  rotation has no gap. `user` → `api_key` is `ON DELETE CASCADE`.
+- **A compromise ends the keys too**: resetting a password by email and deactivating a user
+  revoke all of that user's keys, so a key planted with a stolen session does not outlive the
+  clean-up, and reactivating the account does not revive them. The emailed reset is the only way
+  to change a password, so a password change ends both sessions (18) and keys.
 
 ### Users & auth
 - **Two roles only** (`admin` / `user`) as a column on `user`; no RBAC tables yet.
