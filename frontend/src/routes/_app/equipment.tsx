@@ -10,6 +10,7 @@ import { DeleteAlert } from "@/components/data/delete-alert"
 import { PageHeader } from "@/components/data/page-header"
 import { ResourceDialog } from "@/components/data/resource-dialog"
 import { RowActions } from "@/components/data/row-actions"
+import { Wrap } from "@/components/data/wrap"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -111,33 +112,43 @@ function EquipmentPage() {
     return submitAndClose(request, () => setDialogOpen(false))
   }
 
+  function actions(row: EquipmentRead) {
+    return (
+      <RowActions
+        canEdit={isAdmin(user)}
+        onEdit={() => openEdit(row)}
+        onDelete={() => setDeleting(row)}
+      />
+    )
+  }
+
   const columns: ColumnDef<EquipmentRead, unknown>[] = [
-    { accessorKey: "name", header: "Name" },
+    {
+      accessorKey: "name",
+      header: "Name",
+      cell: ({ row }) => <Wrap className="min-w-32">{row.original.name}</Wrap>,
+    },
     {
       accessorKey: "type",
       header: "Type",
-      cell: ({ row }) => <Badge variant="secondary">{humanize(row.original.type)}</Badge>,
+      cell: ({ row }) => typeBadge(row.original),
     },
-    { accessorKey: "brand", header: "Brand", cell: ({ row }) => row.original.brand ?? "—" },
+    {
+      accessorKey: "brand",
+      header: "Brand",
+      cell: ({ row }) => <span className="whitespace-normal">{row.original.brand ?? "—"}</span>,
+    },
     {
       accessorKey: "notes",
       header: "Notes",
       enableSorting: false,
-      cell: ({ row }) => row.original.notes ?? "—",
+      cell: ({ row }) => <Wrap className="min-w-32">{row.original.notes ?? "—"}</Wrap>,
     },
     {
       id: "actions",
       header: "",
       enableSorting: false,
-      cell: ({ row }) => (
-        <div className="text-right">
-          <RowActions
-            canEdit={isAdmin(user)}
-            onEdit={() => openEdit(row.original)}
-            onDelete={() => setDeleting(row.original)}
-          />
-        </div>
-      ),
+      cell: ({ row }) => <div className="text-right">{actions(row.original)}</div>,
     },
   ]
 
@@ -162,6 +173,21 @@ function EquipmentPage() {
         isLoading={isLoading}
         searchPlaceholder="Search equipment…"
         emptyMessage="No equipment yet. An admin can add your grinder."
+        mobileCard={(item) => (
+          <div className="grid grid-cols-1 gap-1 text-sm">
+            <div className="flex items-center gap-2">
+              <span className="min-w-0 flex-1 truncate font-medium">{item.name}</span>
+              {actions(item)}
+            </div>
+            <div className="flex min-w-0 items-center gap-2 text-muted-foreground">
+              {typeBadge(item)}
+              {item.brand ? <span className="min-w-0 truncate">{item.brand}</span> : null}
+            </div>
+            {item.notes ? (
+              <p className="line-clamp-2 text-xs text-muted-foreground">{item.notes}</p>
+            ) : null}
+          </div>
+        )}
       />
 
       <ResourceDialog
@@ -249,4 +275,8 @@ function EquipmentPage() {
       />
     </>
   )
+}
+
+function typeBadge(item: EquipmentRead) {
+  return <Badge variant="secondary">{humanize(item.type)}</Badge>
 }

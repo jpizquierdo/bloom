@@ -388,13 +388,16 @@ generated query/mutation hooks. `routes/_app/roasters/index.tsx` is the smallest
 
 On phones (below the 768 px `useIsMobile` breakpoint) a wide table means sideways scrolling, so
 `DataTable` takes an optional `mobileCard` renderer: each row becomes a card, while search,
-sorting and the row count stay shared with the table. The API keys page uses it; other tables
-adopt it one by one (#111–#114). Desktop keeps the sortable table.
+sorting and the row count stay shared with the table. Every `DataTable` passes one; desktop
+keeps the sortable table.
 
 On desktop, table cells don't wrap, so a long name, email or URL widens the table and pushes its
 last columns (often the actions) out of view. Free text in a cell goes in `Wrap`
 (`components/data/wrap.tsx`): it wraps anywhere, so a word without spaces breaks too, with a
-192 px minimum so a narrow window can't squeeze the column to a few letters per line.
+192 px minimum so a narrow window can't squeeze the column to a few letters per line. Measure
+before using it on a column whose values are short: the minimum then widens the table instead
+(the brew method and equipment names and notes take 128 px; a roaster's city and an equipment
+brand only break at spaces).
 
 Resources that benefit from a drill-down add a `$id.tsx` detail route beside `index.tsx`
 (`roasters/`, `beans/`, `brews/`), each mirroring the next — a roaster lists its beans, a bean
