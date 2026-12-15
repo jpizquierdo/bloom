@@ -306,7 +306,7 @@ function BeanDetailPage() {
       cell: ({ row }) => (
         <div className="flex items-center gap-1">
           {favoriteButton(row.original)}
-          <span className="font-medium">{row.original.name}</span>
+          <span className="min-w-32 font-medium whitespace-normal">{row.original.name}</span>
         </div>
       ),
     },
