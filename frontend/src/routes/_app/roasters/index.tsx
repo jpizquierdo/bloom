@@ -22,6 +22,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { isAdmin, useCurrentUser } from "@/lib/auth"
+import { websiteSchema } from "@/lib/domain"
 import { patchBody, stripEmpty } from "@/lib/format"
 import { submitAndClose, useCrudFeedback } from "@/lib/mutations"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -39,7 +40,7 @@ const schema = z.object({
   name: z.string().min(1, "Name is required"),
   country: z.string(),
   city: z.string(),
-  website: z.union([z.literal(""), z.url("Enter a valid URL")]),
+  website: websiteSchema,
   notes: z.string(),
 })
 
@@ -244,7 +245,7 @@ function RoastersPage() {
             <FormItem>
               <FormLabel>Website</FormLabel>
               <FormControl>
-                <Input placeholder="https://nomadcoffee.es" {...field} />
+                <Input type="url" placeholder="https://nomadcoffee.es" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
