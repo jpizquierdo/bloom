@@ -44,6 +44,7 @@ import {
   ROAST_TYPES,
   beanLabel,
   findDuplicateBean,
+  websiteSchema,
 } from "@/lib/domain"
 import { humanize, patchBody, stripEmpty } from "@/lib/format"
 import { submitAndClose, useCrudFeedback } from "@/lib/mutations"
@@ -81,7 +82,7 @@ const schema = z.object({
   ean: z
     .string()
     .refine((value) => value === "" || /^[0-9]{8,14}$/.test(value.replace(/\s/g, "")), "8 to 14 digits"),
-  website: z.string(),
+  website: websiteSchema,
   notes: z.string(),
 })
 

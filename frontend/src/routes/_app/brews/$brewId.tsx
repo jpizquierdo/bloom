@@ -47,7 +47,7 @@ function BrewDetailPage() {
   const { user } = useCurrentUser()
   const feedback = useCrudFeedback()
 
-  const { data: brew, isLoading } = useQuery(brewsGetBrewOptions({ path: { brew_id: id } }))
+  const { data: brew, isLoading, isError } = useQuery(brewsGetBrewOptions({ path: { brew_id: id } }))
   const { data: tastings } = useQuery(tastingsListTastingsOptions({ path: { brew_id: id } }))
   const { data: methods } = useQuery(brewMethodsListBrewMethodsOptions())
   const { data: equipment } = useQuery(equipmentListEquipmentOptions())
@@ -77,6 +77,16 @@ function BrewDetailPage() {
     onError: feedback.onError,
   })
 
+  if (isError) {
+    return (
+      <p className="text-muted-foreground">
+        This brew could not be loaded.{" "}
+        <Link to="/brews" className="text-primary underline-offset-4 hover:underline">
+          All brews
+        </Link>
+      </p>
+    )
+  }
   if (isLoading || !brew) {
     return <Skeleton className="h-64 w-full" />
   }

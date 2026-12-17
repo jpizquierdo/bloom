@@ -1,4 +1,5 @@
 import type { BeanLotRead, BeanRead } from "@/client/types.gen"
+import { z } from "zod"
 
 /** A bag still in the freezer. Same rule as `in_freezer` in bloom/repositories/beans.py. */
 export function isFrozen(lot: BeanLotRead): boolean {
@@ -7,6 +8,12 @@ export function isFrozen(lot: BeanLotRead): boolean {
 
 /** A bag code as Bloom generates it; same alphabet as bloom/domain/freezing.py. */
 export const BAG_CODE_PATTERN = /^[abcdefghjkmnpqrstuvwxyz23456789]{6}$/i
+
+/** Rendered as a link, so it must be absolute: "nomad.es" alone would resolve inside Bloom. */
+export const websiteSchema = z.union([
+  z.literal(""),
+  z.url({ protocol: /^https?$/, error: "Enter a web address starting with http:// or https://" }),
+])
 
 export const PROCESSES = [
   "washed",
