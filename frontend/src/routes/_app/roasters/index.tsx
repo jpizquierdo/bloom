@@ -5,7 +5,7 @@ import {
   roastersUpdateRoasterMutation,
 } from "@/client/@tanstack/react-query.gen"
 import type { RoasterRead } from "@/client/types.gen"
-import { DataTable } from "@/components/data/data-table"
+import { DataTable, type TableColumn } from "@/components/data/data-table"
 import { DeleteAlert } from "@/components/data/delete-alert"
 import { PageHeader } from "@/components/data/page-header"
 import { ResourceDialog } from "@/components/data/resource-dialog"
@@ -27,7 +27,6 @@ import { submitAndClose, useCrudFeedback } from "@/lib/mutations"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation, useQuery } from "@tanstack/react-query"
 import { createFileRoute, useNavigate } from "@tanstack/react-router"
-import type { ColumnDef } from "@tanstack/react-table"
 import { Plus } from "lucide-react"
 import { useState } from "react"
 import { useForm } from "react-hook-form"
@@ -114,7 +113,7 @@ function RoastersPage() {
     )
   }
 
-  const columns: ColumnDef<RoasterRead, unknown>[] = [
+  const columns: TableColumn<RoasterRead>[] = [
     {
       accessorKey: "name",
       header: "Name",
