@@ -357,7 +357,6 @@ function ApiKeysPage() {
         onOpenChange={(open) => !open && setRevoking(null)}
         title="Revoke this API key?"
         description={`"${revoking?.name}" stops working at once. It stays in the list as revoked.`}
-        isPending={revoke.isPending}
         onConfirm={() => {
           if (revoking) revoke.mutate({ path: { key_id: revoking.id } })
           setRevoking(null)
