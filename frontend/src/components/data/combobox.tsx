@@ -10,14 +10,16 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { cn } from "@/lib/utils"
 import { Check, ChevronsUpDown } from "lucide-react"
-import { useState } from "react"
+import { type ComponentProps, useState } from "react"
 
 export interface ComboboxOption {
   value: string
   label: string
 }
 
-interface ComboboxProps {
+// Extra props (id, aria-*) come from FormControl and must reach the trigger, or the field's
+// label and error message are not tied to it.
+interface ComboboxProps extends Omit<ComponentProps<"button">, "value" | "onChange"> {
   value: string
   onChange: (value: string) => void
   options: ComboboxOption[]
@@ -41,6 +43,7 @@ export function Combobox({
   emptyMessage = "No match.",
   disabled,
   className,
+  ...triggerProps
 }: ComboboxProps) {
   const [open, setOpen] = useState(false)
   const selected = options.find((option) => option.value === value)
@@ -54,6 +57,7 @@ export function Combobox({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
+          {...triggerProps}
           type="button"
           variant="outline"
           role="combobox"

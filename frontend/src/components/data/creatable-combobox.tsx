@@ -10,9 +10,10 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { cn } from "@/lib/utils"
 import { Check, ChevronsUpDown, Plus } from "lucide-react"
-import { useState } from "react"
+import { type ComponentProps, useState } from "react"
 
-interface CreatableComboboxProps {
+// Extra props (id, aria-*) come from FormControl; see Combobox.
+interface CreatableComboboxProps extends Omit<ComponentProps<"button">, "value" | "onChange"> {
   value: string
   onChange: (value: string) => void
   options: string[]
@@ -28,6 +29,7 @@ export function CreatableCombobox({
   onChange,
   options,
   placeholder = "Select or type…",
+  ...triggerProps
 }: CreatableComboboxProps) {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState("")
@@ -46,6 +48,7 @@ export function CreatableCombobox({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
+          {...triggerProps}
           type="button"
           variant="outline"
           role="combobox"
