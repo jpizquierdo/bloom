@@ -88,6 +88,84 @@ jobs:
       - name: Build
         run: npm run build
 
+  # A few end-to-end checks in a real browser: every page renders on desktop and phone, the
+  # core write path works, and ownership is respected. The API serves the built UI, as in the
+  # Docker image. Keep this small: see "E2E tests" in frontend/README.md.
+  e2e:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: bloom
+          POSTGRES_USER: bloom
+          POSTGRES_PASSWORD: bloom
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+
+    # Throwaway values for this job's database; not real secrets.
+    env:
+      JWT_SECRET: e2e-only-not-a-secret-e2e-only-not-a-secret
+      API_KEY_PEPPER: e2e-only-not-a-pepper-e2e-only-not-a-pepper
+      BLOOM_ADMIN_EMAIL: admin@example.com
+      BLOOM_ADMIN_PASSWORD: e2e-admin-password
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v9.0.0
+        with:
+          python-version: "3.14"
+
+      - name: Install API dependencies
+        run: uv sync
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build the UI into the API
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+          cp -r dist ../bloom/static
+
+      # The API migrates on startup and bootstraps the admin from the env above.
+      - name: Start the API
+        run: |
+          uv run fastapi run bloom/main.py --port 8000 > api.log 2>&1 &
+          for _ in $(seq 60); do curl -sf localhost:8000/health && exit 0; sleep 1; done
+          cat api.log
+          exit 1
+
+      - name: Install Chromium
+        working-directory: frontend
+        run: npx playwright install --with-deps --only-shell chromium
+
+      - name: E2E tests
+        working-directory: frontend
+        run: npm run e2e
+
+      - name: Upload the report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: |
+            frontend/playwright-report
+            api.log
+          retention-days: 7
+
   # The release image is built for arm64 under QEMU; build it here (no push) so a
   # missing wheel or a broken arm64 base layer fails the PR, not the release.
   docker-arm64:

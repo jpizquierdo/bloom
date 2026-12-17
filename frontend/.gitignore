@@ -10,6 +10,11 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+
+# Playwright (e2e/)
+e2e/.auth
+test-results
+playwright-report
 *.local
 
 .env
