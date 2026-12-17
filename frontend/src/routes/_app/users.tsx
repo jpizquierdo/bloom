@@ -334,7 +334,6 @@ function UsersPage() {
         onOpenChange={(open) => !open && setDisabling(null)}
         title="Disable this user?"
         description={`${disabling?.email} will no longer be able to log in. Their beans, brews and tastings stay in the log.`}
-        isPending={update.isPending}
         onConfirm={() => {
           if (disabling) {
             update.mutate({ path: { user_id: disabling.id }, body: { is_active: false } })

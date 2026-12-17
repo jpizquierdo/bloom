@@ -251,7 +251,6 @@ function BrewMethodsPage() {
         open={deleting !== null}
         onOpenChange={(open) => !open && setDeleting(null)}
         description={`Delete "${deleting?.name}"? This only works if no brew uses it.`}
-        isPending={remove.isPending}
         onConfirm={() => {
           if (deleting) remove.mutate({ path: { method_id: deleting.id } })
           setDeleting(null)
