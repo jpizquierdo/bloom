@@ -21,11 +21,21 @@ function RoasterDetailPage() {
   const id = Number(roasterId)
   const navigate = useNavigate()
 
-  const { data: roaster, isLoading } = useQuery(
+  const { data: roaster, isLoading, isError } = useQuery(
     roastersGetRoasterOptions({ path: { roaster_id: id } }),
   )
   const { data: allBeans } = useQuery(beansListBeansOptions())
 
+  if (isError) {
+    return (
+      <p className="text-muted-foreground">
+        This roaster could not be loaded.{" "}
+        <Link to="/roasters" className="text-primary underline-offset-4 hover:underline">
+          All roasters
+        </Link>
+      </p>
+    )
+  }
   if (isLoading || !roaster) {
     return <Skeleton className="h-64 w-full" />
   }
