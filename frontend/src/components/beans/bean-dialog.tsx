@@ -202,7 +202,12 @@ export function BeanDialog({ open, onOpenChange, bean }: BeanDialogProps) {
 
   const create = useMutation({
     ...beansCreateBeanMutation(),
-    onSuccess: feedback.onSuccess("Bean added"),
+    // Open the new bean: its page is where the first lot goes, and the default bean list
+    // (beans with an open lot) would not show it yet.
+    onSuccess: (created) => {
+      feedback.onSuccess("Bean added")()
+      navigate({ to: "/beans/$beanId", params: { beanId: String(created.id) } })
+    },
     onError: feedback.onError,
   })
   const update = useMutation({
