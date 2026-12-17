@@ -21,9 +21,8 @@ test("add a bean, a lot and a brew, then rate the brew", async ({ page }, testIn
   await beanDialog.getByRole("button", { name: "Save" }).click()
   await expect(page.getByText("Bean added")).toBeVisible()
 
-  // The list starts at beans with an open bag; a new bean has none yet.
-  await page.getByLabel("Open lots only").uncheck()
-  await page.getByRole("link", { name }).click()
+  // A new bean opens on its own page, where its first lot is added.
+  await expect(page).toHaveURL(/\/beans\/\d+$/)
   await expect(page.getByRole("heading", { level: 1, name })).toBeVisible()
 
   await page.getByRole("button", { name: "Add lot" }).click()
