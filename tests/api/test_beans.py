@@ -537,3 +537,11 @@ def test_merge_adopts_sca_score_and_ean(client, alice_headers):
     ).json()
     merged = client.post(f"/beans/{target['id']}/merge", headers=alice_headers, json={"source_id": source["id"]}).json()
     assert merged["sca_score"] == "87.00" and merged["ean"] == "12345678"
+
+
+def test_bean_website_must_be_http_or_https(client, alice_headers):
+    # Same rule as the roaster website; also enforced on PATCH.
+    assert _make_bean(client, alice_headers, website="nomadcoffee.es/guji").status_code == 422
+    bean = _make_bean(client, alice_headers, website="http://nomadcoffee.es/guji").json()
+    resp = client.patch(f"/beans/{bean['id']}", headers=alice_headers, json={"website": "javascript:alert(1)"})
+    assert resp.status_code == 422

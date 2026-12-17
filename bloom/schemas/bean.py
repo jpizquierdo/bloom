@@ -5,7 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from bloom.schemas.common import CleanName, Ean, ScaScore, reject_null
+from bloom.schemas.common import CleanName, Ean, ScaScore, Website, reject_null
 from bloom.schemas.roaster import RoasterRead
 from bloom.schemas.user import AuthorRead
 
@@ -34,9 +34,9 @@ class BeanBase(BaseModel):
     rating: int | None = Field(
         default=None, ge=1, le=5, description="Overall rating of the coffee itself, 1–5 (null = unrated).", examples=[4]
     )
-    website: str | None = Field(
+    website: Website | None = Field(
         default=None,
-        description="URL with more info about the coffee or roaster.",
+        description="URL (http or https) with more info about the coffee or roaster.",
         examples=["https://nomadcoffee.es"],
     )
     sca_score: ScaScore | None = Field(
@@ -79,6 +79,13 @@ class BeanUpdate(BeanBase):
 
 class BeanRead(BeanBase):
     model_config = ConfigDict(from_attributes=True)
+
+    # Not re-validated on the way out: rows stored before the http(s) rule must still load.
+    website: str | None = Field(
+        default=None,
+        description="URL with more info about the coffee or roaster.",
+        examples=["https://nomadcoffee.es"],
+    )
 
     id: int = Field(examples=[1])
     user_id: int = Field(description="Owner id (who added the bean).", examples=[1])

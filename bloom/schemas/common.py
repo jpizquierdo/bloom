@@ -1,5 +1,6 @@
 """Shared building blocks for the DTOs."""
 
+import re
 from decimal import Decimal
 from typing import Annotated, Any
 
@@ -31,6 +32,17 @@ Ean = Annotated[
     BeforeValidator(lambda value: "".join(value.split()) if isinstance(value, str) else value),
     Field(pattern=r"^[0-9]{8,14}$"),
 ]
+
+
+def _web_address(value: str) -> str:
+    # The UI renders it as a link: "nomad.es" alone would resolve inside Bloom, and other
+    # schemes (javascript:, data:) are not web pages.
+    if not re.fullmatch(r"https?://\S+", value, re.IGNORECASE):
+        raise ValueError("must start with http:// or https://")
+    return value
+
+
+Website = Annotated[str, AfterValidator(_web_address)]
 
 
 MAX_PAGE_SIZE = 200
