@@ -3,7 +3,7 @@ import {
   roastersGetRoasterOptions,
 } from "@/client/@tanstack/react-query.gen"
 import type { BeanRead } from "@/client/types.gen"
-import { DataTable } from "@/components/data/data-table"
+import { DataTable, type TableColumn } from "@/components/data/data-table"
 import { PageHeader } from "@/components/data/page-header"
 import { Wrap } from "@/components/data/wrap"
 import { Button } from "@/components/ui/button"
@@ -11,7 +11,6 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { humanize } from "@/lib/format"
 import { useQuery } from "@tanstack/react-query"
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router"
-import type { ColumnDef } from "@tanstack/react-table"
 import { ArrowLeft } from "lucide-react"
 
 export const Route = createFileRoute("/_app/roasters/$roasterId")({ component: RoasterDetailPage })
@@ -42,7 +41,7 @@ function RoasterDetailPage() {
 
   const beans = allBeans?.filter((bean) => bean.roaster.id === id) ?? []
 
-  const columns: ColumnDef<BeanRead, unknown>[] = [
+  const columns: TableColumn<BeanRead>[] = [
     {
       accessorKey: "name",
       header: "Bean",

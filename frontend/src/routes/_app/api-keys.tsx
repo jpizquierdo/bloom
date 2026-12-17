@@ -4,7 +4,7 @@ import {
   apiKeysRevokeApiKeyMutation,
 } from "@/client/@tanstack/react-query.gen"
 import type { ApiKeyRead } from "@/client/types.gen"
-import { DataTable } from "@/components/data/data-table"
+import { DataTable, type TableColumn } from "@/components/data/data-table"
 import { DeleteAlert } from "@/components/data/delete-alert"
 import { PageHeader } from "@/components/data/page-header"
 import { ResourceDialog } from "@/components/data/resource-dialog"
@@ -40,7 +40,6 @@ import { submitAndClose, useCrudFeedback } from "@/lib/mutations"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation, useQuery } from "@tanstack/react-query"
 import { createFileRoute } from "@tanstack/react-router"
-import type { ColumnDef } from "@tanstack/react-table"
 import { Copy, Plus } from "lucide-react"
 import { useState } from "react"
 import { useForm } from "react-hook-form"
@@ -122,7 +121,7 @@ function ApiKeysPage() {
     )
   }
 
-  const columns: ColumnDef<ApiKeyRead, unknown>[] = [
+  const columns: TableColumn<ApiKeyRead>[] = [
     {
       accessorKey: "name",
       header: "Name",
