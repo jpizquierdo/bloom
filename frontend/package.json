@@ -44,5 +44,14 @@
     "oxlint": "^1.98.0",
     "typescript": "~6.0.2",
     "vite": "^8.4.4"
+  },
+  "overrides": {
+    "@hey-api/shared": {
+      "cross-spawn": "^7.1.2",
+      "semver": "^7.8.6"
+    },
+    "@hey-api/json-schema-ref-parser": {
+      "js-yaml": "^4.3.3"
+    }
   }
 }
