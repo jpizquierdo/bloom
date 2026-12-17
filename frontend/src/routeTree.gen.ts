@@ -9,37 +9,26 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SignupRouteImport } from './routes/signup'
-import { Route as ResetPasswordRouteImport } from './routes/reset-password'
-import { Route as RecoverPasswordRouteImport } from './routes/recover-password'
-import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppRouteImport } from './routes/_app'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as RecoverPasswordRouteImport } from './routes/recover-password'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SignupRouteImport } from './routes/signup'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
-import { Route as AppUsersRouteImport } from './routes/_app/users'
-import { Route as AppTastingsRouteImport } from './routes/_app/tastings'
-import { Route as AppEquipmentRouteImport } from './routes/_app/equipment'
-import { Route as AppBrewMethodsRouteImport } from './routes/_app/brew-methods'
 import { Route as AppApiKeysRouteImport } from './routes/_app/api-keys'
-import { Route as AppRoastersIndexRouteImport } from './routes/_app/roasters/index'
-import { Route as AppBrewsIndexRouteImport } from './routes/_app/brews/index'
+import { Route as AppBrewMethodsRouteImport } from './routes/_app/brew-methods'
+import { Route as AppEquipmentRouteImport } from './routes/_app/equipment'
+import { Route as AppTastingsRouteImport } from './routes/_app/tastings'
+import { Route as AppUsersRouteImport } from './routes/_app/users'
 import { Route as AppBeansIndexRouteImport } from './routes/_app/beans/index'
-import { Route as AppRoastersRoasterIdRouteImport } from './routes/_app/roasters/$roasterId'
-import { Route as AppBrewsBrewIdRouteImport } from './routes/_app/brews/$brewId'
 import { Route as AppBeansBeanIdRouteImport } from './routes/_app/beans/$beanId'
+import { Route as AppBrewsIndexRouteImport } from './routes/_app/brews/index'
+import { Route as AppBrewsBrewIdRouteImport } from './routes/_app/brews/$brewId'
+import { Route as AppRoastersIndexRouteImport } from './routes/_app/roasters/index'
+import { Route as AppRoastersRoasterIdRouteImport } from './routes/_app/roasters/$roasterId'
 
-const SignupRoute = SignupRouteImport.update({
-  id: '/signup',
-  path: '/signup',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ResetPasswordRoute = ResetPasswordRouteImport.update({
-  id: '/reset-password',
-  path: '/reset-password',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RecoverPasswordRoute = RecoverPasswordRouteImport.update({
-  id: '/recover-password',
-  path: '/recover-password',
+const AppRoute = AppRouteImport.update({
+  id: '/_app',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -47,8 +36,19 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AppRoute = AppRouteImport.update({
-  id: '/_app',
+const RecoverPasswordRoute = RecoverPasswordRouteImport.update({
+  id: '/recover-password',
+  path: '/recover-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignupRoute = SignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppIndexRoute = AppIndexRouteImport.update({
@@ -56,19 +56,9 @@ const AppIndexRoute = AppIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppRoute,
 } as any)
-const AppUsersRoute = AppUsersRouteImport.update({
-  id: '/users',
-  path: '/users',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppTastingsRoute = AppTastingsRouteImport.update({
-  id: '/tastings',
-  path: '/tastings',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppEquipmentRoute = AppEquipmentRouteImport.update({
-  id: '/equipment',
-  path: '/equipment',
+const AppApiKeysRoute = AppApiKeysRouteImport.update({
+  id: '/api-keys',
+  path: '/api-keys',
   getParentRoute: () => AppRoute,
 } as any)
 const AppBrewMethodsRoute = AppBrewMethodsRouteImport.update({
@@ -76,19 +66,19 @@ const AppBrewMethodsRoute = AppBrewMethodsRouteImport.update({
   path: '/brew-methods',
   getParentRoute: () => AppRoute,
 } as any)
-const AppApiKeysRoute = AppApiKeysRouteImport.update({
-  id: '/api-keys',
-  path: '/api-keys',
+const AppEquipmentRoute = AppEquipmentRouteImport.update({
+  id: '/equipment',
+  path: '/equipment',
   getParentRoute: () => AppRoute,
 } as any)
-const AppRoastersIndexRoute = AppRoastersIndexRouteImport.update({
-  id: '/roasters/',
-  path: '/roasters/',
+const AppTastingsRoute = AppTastingsRouteImport.update({
+  id: '/tastings',
+  path: '/tastings',
   getParentRoute: () => AppRoute,
 } as any)
-const AppBrewsIndexRoute = AppBrewsIndexRouteImport.update({
-  id: '/brews/',
-  path: '/brews/',
+const AppUsersRoute = AppUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
   getParentRoute: () => AppRoute,
 } as any)
 const AppBeansIndexRoute = AppBeansIndexRouteImport.update({
@@ -96,9 +86,14 @@ const AppBeansIndexRoute = AppBeansIndexRouteImport.update({
   path: '/beans/',
   getParentRoute: () => AppRoute,
 } as any)
-const AppRoastersRoasterIdRoute = AppRoastersRoasterIdRouteImport.update({
-  id: '/roasters/$roasterId',
-  path: '/roasters/$roasterId',
+const AppBeansBeanIdRoute = AppBeansBeanIdRouteImport.update({
+  id: '/beans/$beanId',
+  path: '/beans/$beanId',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppBrewsIndexRoute = AppBrewsIndexRouteImport.update({
+  id: '/brews/',
+  path: '/brews/',
   getParentRoute: () => AppRoute,
 } as any)
 const AppBrewsBrewIdRoute = AppBrewsBrewIdRouteImport.update({
@@ -106,9 +101,14 @@ const AppBrewsBrewIdRoute = AppBrewsBrewIdRouteImport.update({
   path: '/brews/$brewId',
   getParentRoute: () => AppRoute,
 } as any)
-const AppBeansBeanIdRoute = AppBeansBeanIdRouteImport.update({
-  id: '/beans/$beanId',
-  path: '/beans/$beanId',
+const AppRoastersIndexRoute = AppRoastersIndexRouteImport.update({
+  id: '/roasters/',
+  path: '/roasters/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppRoastersRoasterIdRoute = AppRoastersRoasterIdRouteImport.update({
+  id: '/roasters/$roasterId',
+  path: '/roasters/$roasterId',
   getParentRoute: () => AppRoute,
 } as any)
 
@@ -236,25 +236,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/signup': {
-      id: '/signup'
-      path: '/signup'
-      fullPath: '/signup'
-      preLoaderRoute: typeof SignupRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/reset-password': {
-      id: '/reset-password'
-      path: '/reset-password'
-      fullPath: '/reset-password'
-      preLoaderRoute: typeof ResetPasswordRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/recover-password': {
-      id: '/recover-password'
-      path: '/recover-password'
-      fullPath: '/recover-password'
-      preLoaderRoute: typeof RecoverPasswordRouteImport
+    '/_app': {
+      id: '/_app'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -264,11 +250,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_app': {
-      id: '/_app'
-      path: ''
-      fullPath: '/'
-      preLoaderRoute: typeof AppRouteImport
+    '/recover-password': {
+      id: '/recover-password'
+      path: '/recover-password'
+      fullPath: '/recover-password'
+      preLoaderRoute: typeof RecoverPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/signup': {
+      id: '/signup'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof SignupRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/': {
@@ -278,25 +278,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/users': {
-      id: '/_app/users'
-      path: '/users'
-      fullPath: '/users'
-      preLoaderRoute: typeof AppUsersRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/tastings': {
-      id: '/_app/tastings'
-      path: '/tastings'
-      fullPath: '/tastings'
-      preLoaderRoute: typeof AppTastingsRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/equipment': {
-      id: '/_app/equipment'
-      path: '/equipment'
-      fullPath: '/equipment'
-      preLoaderRoute: typeof AppEquipmentRouteImport
+    '/_app/api-keys': {
+      id: '/_app/api-keys'
+      path: '/api-keys'
+      fullPath: '/api-keys'
+      preLoaderRoute: typeof AppApiKeysRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/brew-methods': {
@@ -306,25 +292,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppBrewMethodsRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/api-keys': {
-      id: '/_app/api-keys'
-      path: '/api-keys'
-      fullPath: '/api-keys'
-      preLoaderRoute: typeof AppApiKeysRouteImport
+    '/_app/equipment': {
+      id: '/_app/equipment'
+      path: '/equipment'
+      fullPath: '/equipment'
+      preLoaderRoute: typeof AppEquipmentRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/roasters/': {
-      id: '/_app/roasters/'
-      path: '/roasters'
-      fullPath: '/roasters/'
-      preLoaderRoute: typeof AppRoastersIndexRouteImport
+    '/_app/tastings': {
+      id: '/_app/tastings'
+      path: '/tastings'
+      fullPath: '/tastings'
+      preLoaderRoute: typeof AppTastingsRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/brews/': {
-      id: '/_app/brews/'
-      path: '/brews'
-      fullPath: '/brews/'
-      preLoaderRoute: typeof AppBrewsIndexRouteImport
+    '/_app/users': {
+      id: '/_app/users'
+      path: '/users'
+      fullPath: '/users'
+      preLoaderRoute: typeof AppUsersRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/beans/': {
@@ -334,11 +320,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppBeansIndexRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/roasters/$roasterId': {
-      id: '/_app/roasters/$roasterId'
-      path: '/roasters/$roasterId'
-      fullPath: '/roasters/$roasterId'
-      preLoaderRoute: typeof AppRoastersRoasterIdRouteImport
+    '/_app/beans/$beanId': {
+      id: '/_app/beans/$beanId'
+      path: '/beans/$beanId'
+      fullPath: '/beans/$beanId'
+      preLoaderRoute: typeof AppBeansBeanIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/brews/': {
+      id: '/_app/brews/'
+      path: '/brews'
+      fullPath: '/brews/'
+      preLoaderRoute: typeof AppBrewsIndexRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/brews/$brewId': {
@@ -348,11 +341,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppBrewsBrewIdRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/beans/$beanId': {
-      id: '/_app/beans/$beanId'
-      path: '/beans/$beanId'
-      fullPath: '/beans/$beanId'
-      preLoaderRoute: typeof AppBeansBeanIdRouteImport
+    '/_app/roasters/': {
+      id: '/_app/roasters/'
+      path: '/roasters'
+      fullPath: '/roasters/'
+      preLoaderRoute: typeof AppRoastersIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/roasters/$roasterId': {
+      id: '/_app/roasters/$roasterId'
+      path: '/roasters/$roasterId'
+      fullPath: '/roasters/$roasterId'
+      preLoaderRoute: typeof AppRoastersRoasterIdRouteImport
       parentRoute: typeof AppRoute
     }
   }
