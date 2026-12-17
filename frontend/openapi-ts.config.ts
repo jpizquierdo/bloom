@@ -8,7 +8,6 @@ export default defineConfig({
       name: "@hey-api/client-fetch",
       runtimeConfigPath: "./src/lib/api-config.ts",
     },
-    "@hey-api/schemas",
     "@tanstack/react-query",
   ],
 })
