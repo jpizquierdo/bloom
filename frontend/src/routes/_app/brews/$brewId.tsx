@@ -325,7 +325,6 @@ function BrewDetailPage() {
         open={deletingTasting !== null}
         onOpenChange={(open) => !open && setDeletingTasting(null)}
         description="Delete this tasting?"
-        isPending={removeTasting.isPending}
         onConfirm={() => {
           if (deletingTasting) {
             removeTasting.mutate({ path: { tasting_id: deletingTasting.id } })

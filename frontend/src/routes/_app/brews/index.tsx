@@ -372,7 +372,6 @@ function BrewsPage() {
         open={deleting !== null}
         onOpenChange={(open) => !open && setDeleting(null)}
         description="Delete this brew? Its tastings go with it."
-        isPending={remove.isPending}
         onConfirm={() => {
           if (deleting) remove.mutate({ path: { brew_id: deleting.id } })
           setDeleting(null)

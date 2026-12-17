@@ -636,7 +636,6 @@ function BeanDetailPage() {
         open={deletingRecipe !== null}
         onOpenChange={(open) => !open && setDeletingRecipe(null)}
         description={`Delete "${deletingRecipe?.name}"? Existing brews keep their copied values.`}
-        isPending={removeRecipe.isPending}
         onConfirm={() => {
           if (deletingRecipe) removeRecipe.mutate({ path: { recipe_id: deletingRecipe.id } })
           setDeletingRecipe(null)
@@ -646,7 +645,6 @@ function BeanDetailPage() {
         open={deletingLot !== null}
         onOpenChange={(open) => !open && setDeletingLot(null)}
         description="Delete this lot? Brews attributed to it keep their history."
-        isPending={removeLot.isPending}
         onConfirm={() => {
           if (deletingLot) removeLot.mutate({ path: { lot_id: deletingLot.id } })
           setDeletingLot(null)
