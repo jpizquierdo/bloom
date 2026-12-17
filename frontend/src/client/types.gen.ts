@@ -251,7 +251,7 @@ export type BeanCreate = {
     /**
      * Website
      *
-     * URL with more info about the coffee or roaster.
+     * URL (http or https) with more info about the coffee or roaster.
      */
     website?: string | null;
     /**
@@ -899,7 +899,7 @@ export type BeanUpdate = {
     /**
      * Website
      *
-     * URL with more info about the coffee or roaster.
+     * URL (http or https) with more info about the coffee or roaster.
      */
     website?: string | null;
     /**
@@ -1860,7 +1860,7 @@ export type RoasterCreate = {
     /**
      * Website
      *
-     * Website.
+     * Website (http or https).
      */
     website?: string | null;
     /**
@@ -1952,7 +1952,7 @@ export type RoasterUpdate = {
     /**
      * Website
      *
-     * Website.
+     * Website (http or https).
      */
     website?: string | null;
     /**

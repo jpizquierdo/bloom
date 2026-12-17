@@ -1,5 +1,7 @@
 """Roaster CRUD: open creation, admin-only edit/merge/delete."""
 
+from bloom.db.models import Roaster
+
 
 def _make_bean(client, headers, roaster, name="Kenya AA"):
     return client.post("/beans", headers=headers, json={"name": name, "roaster": roaster})
@@ -150,3 +152,23 @@ def test_deleting_the_last_bean_frees_its_roaster(client, admin_headers, alice_h
     client.delete(f"/beans/{bean['id']}", headers=alice_headers)
     # The roaster survives the bean (it is not cascaded away) but is now deletable.
     assert client.delete(f"/roasters/{bean['roaster']['id']}", headers=admin_headers).status_code == 204
+
+
+def test_roaster_website_must_be_http_or_https(client, alice_headers):
+    # The UI renders the website as a link: a bare domain would resolve inside Bloom and
+    # other schemes are not web pages, so both are a 422.
+    for website in ["nomadcoffee.es", "javascript:alert(1)", "data:text/html,x", "https://"]:
+        resp = client.post("/roasters", headers=alice_headers, json={"name": "Nomad", "website": website})
+        assert resp.status_code == 422, website
+    resp = client.post("/roasters", headers=alice_headers, json={"name": "Nomad", "website": "HTTPS://nomadcoffee.es"})
+    assert resp.status_code == 201
+
+
+def test_roaster_with_a_website_stored_before_the_rule_still_loads(client, db, alice_headers):
+    roaster_id = client.post("/roasters", headers=alice_headers, json={"name": "Nomad"}).json()["id"]
+    db.get(Roaster, roaster_id).website = "nomadcoffee.es"  # written by an older version
+    db.commit()
+
+    resp = client.get(f"/roasters/{roaster_id}", headers=alice_headers)
+    assert resp.status_code == 200
+    assert resp.json()["website"] == "nomadcoffee.es"

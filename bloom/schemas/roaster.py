@@ -4,13 +4,13 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from bloom.schemas.common import CleanName, reject_null
+from bloom.schemas.common import CleanName, Website, reject_null
 
 
 class RoasterBase(BaseModel):
     country: str | None = Field(default=None, description="Country the roaster is based in.", examples=["Spain"])
     city: str | None = Field(default=None, description="City the roaster is based in.", examples=["Barcelona"])
-    website: str | None = Field(default=None, description="Website.", examples=["https://nomadcoffee.es"])
+    website: Website | None = Field(default=None, description="Website (http or https).", examples=["https://nomadcoffee.es"])
     notes: str | None = Field(default=None, description="Your own notes.", examples=["Great subscriptions"])
 
 
@@ -33,6 +33,9 @@ class RoasterUpdate(RoasterBase):
 
 class RoasterRead(RoasterBase):
     model_config = ConfigDict(from_attributes=True)
+
+    # Not re-validated on the way out: rows stored before the http(s) rule must still load.
+    website: str | None = Field(default=None, description="Website.", examples=["https://nomadcoffee.es"])
 
     id: int = Field(examples=[1])
     name: str = Field(examples=["Nomad Coffee"])

@@ -3526,7 +3526,7 @@
               }
             ],
             "title": "Website",
-            "description": "URL with more info about the coffee or roaster.",
+            "description": "URL (http or https) with more info about the coffee or roaster.",
             "examples": [
               "https://nomadcoffee.es"
             ]
@@ -5110,7 +5110,7 @@
               }
             ],
             "title": "Website",
-            "description": "URL with more info about the coffee or roaster.",
+            "description": "URL (http or https) with more info about the coffee or roaster.",
             "examples": [
               "https://nomadcoffee.es"
             ]
@@ -7402,7 +7402,7 @@
               }
             ],
             "title": "Website",
-            "description": "Website.",
+            "description": "Website (http or https).",
             "examples": [
               "https://nomadcoffee.es"
             ]
@@ -7589,7 +7589,7 @@
               }
             ],
             "title": "Website",
-            "description": "Website.",
+            "description": "Website (http or https).",
             "examples": [
               "https://nomadcoffee.es"
             ]
