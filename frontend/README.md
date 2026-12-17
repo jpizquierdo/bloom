@@ -21,6 +21,7 @@ tells you what broke.
 npm install
 npm run dev     # http://localhost:5173, proxying /api to http://localhost:8000
 npm test        # unit tests (node --test, Node 24 runs the TypeScript directly)
+npm run e2e     # browser tests; see E2E tests below
 ```
 
 The API must be running, and must allow this origin — that is what `FRONTEND_HOST` does in the
@@ -28,6 +29,32 @@ backend's `.env`. Point the proxy at an API on another port with `BLOOM_API_URL=
 
 Log in with the bootstrapped admin (`BLOOM_ADMIN_EMAIL` / `BLOOM_ADMIN_PASSWORD`); there is no
 public sign-up.
+
+## E2E tests
+
+`e2e/` holds a few Playwright checks that CI runs in Chromium on every PR (the `e2e` job), at
+1280×900 and with an iPhone 14 profile:
+
+- **pages**: every page renders with no console errors and no sideways overflow, and phones get
+  cards instead of tables;
+- **brew flow**: a regular user adds a bean, a lot and a brew, then rates it;
+- **permissions**: nobody is offered Edit on someone else's rows, except an admin;
+- **auth**: the login form, and an expired session returning to `/login` without an error toast.
+
+They run against the API serving the built UI, as in the Docker image. Locally, with the API on
+port 8000 started with `BLOOM_ADMIN_EMAIL` / `BLOOM_ADMIN_PASSWORD` (and `API_KEY_PEPPER`, or the
+API-keys page is only a notice) on a throwaway database:
+
+```bash
+npx playwright install chromium   # once
+npm run build && rm -rf ../bloom/static && cp -r dist ../bloom/static
+npm run e2e                       # BLOOM_E2E_URL=… for another address
+```
+
+`e2e/global-setup.ts` logs in once per account and seeds through the API; logins are rate
+limited (5 per account and 20 per client every 15 minutes), so restart the API if many local
+runs trip it. Keep this suite to what would make the app unusable if it broke: form rules
+belong in the unit tests (`src/**/*.test.ts`), and new UI is still checked by hand.
 
 ## How it ships
 

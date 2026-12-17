@@ -9,6 +9,7 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "test": "node --test 'src/**/*.test.ts'",
+    "e2e": "playwright test",
     "preview": "vite preview",
     "generate-client": "openapi-ts",
     "typecheck": "tsc -b --noEmit"
@@ -36,6 +37,7 @@
   },
   "devDependencies": {
     "@hey-api/openapi-ts": "^0.99.0",
+    "@playwright/test": "^1.66.0",
     "@tanstack/router-plugin": "^1.170.1",
     "@types/node": "^24.19.5",
     "@types/react": "^19.3.4",

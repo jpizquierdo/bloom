@@ -87,6 +87,11 @@ react-hook-form + zod. See `frontend/README.md` for the stack and how to add a p
   reintroduce an absolute base URL, or the image stops working behind a reverse proxy.
 - Checks: `npm run lint`, `npm test`, `npm run build` (all run in CI, and the build gates the release
   image). Node comes from `nvm`.
+- **E2E (`frontend/e2e/`, CI job `e2e`)**: a small Playwright suite for what would make the app
+  unusable — every page renders on desktop and phone, the bean → lot → brew → rating flow,
+  ownership, login. Run it when a change could break those (see *E2E tests* in
+  `frontend/README.md`), and update its selectors when you rename what they target. Don't grow it
+  into per-form coverage: rules go in the unit tests.
 - **Check every UI change in a browser — without being asked.** Drive it with Playwright in
   Chromium at a desktop size (e.g. 1280×900) **and** with a phone profile
   (`devices['iPhone 14']`); look at the screenshots and fail on console errors. Measure layout
