@@ -19,7 +19,7 @@ import { QuickBeanRating } from "@/components/beans/quick-rating"
 import { RecipeDetailsDialog } from "@/components/beans/recipe-details-dialog"
 import { RecipeDialog } from "@/components/beans/recipe-dialog"
 import { BrewDialog } from "@/components/brews/brew-dialog"
-import { DataTable } from "@/components/data/data-table"
+import { DataTable, type TableColumn } from "@/components/data/data-table"
 import { DeleteAlert } from "@/components/data/delete-alert"
 import { LoadMore } from "@/components/data/load-more"
 import { PageHeader } from "@/components/data/page-header"
@@ -36,7 +36,6 @@ import { useCrudFeedback } from "@/lib/mutations"
 import { PAGE_SIZE, loadedItems, nextOffset, totalOf } from "@/lib/paging"
 import { useInfiniteQuery, useMutation, useQuery } from "@tanstack/react-query"
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router"
-import type { ColumnDef } from "@tanstack/react-table"
 import { ArrowLeft, CheckCheck, Coffee, Merge, Pencil, Plus, RotateCcw, Snowflake, Star } from "lucide-react"
 import type { ReactNode } from "react"
 import { useState } from "react"
@@ -179,7 +178,7 @@ function BeanDetailPage() {
     )
   }
 
-  const lotColumns: ColumnDef<BeanLotRead, unknown>[] = [
+  const lotColumns: TableColumn<BeanLotRead>[] = [
     {
       accessorKey: "purchase_date",
       header: "Bought",
@@ -227,7 +226,7 @@ function BeanDetailPage() {
     },
   ]
 
-  const brewColumns: ColumnDef<BrewRead, unknown>[] = [
+  const brewColumns: TableColumn<BrewRead>[] = [
     {
       accessorKey: "brewed_at",
       header: "Brewed",
@@ -310,7 +309,7 @@ function BeanDetailPage() {
     )
   }
 
-  const recipeColumns: ColumnDef<RecipeRead, unknown>[] = [
+  const recipeColumns: TableColumn<RecipeRead>[] = [
     {
       accessorKey: "name",
       header: "Name",

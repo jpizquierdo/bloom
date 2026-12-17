@@ -13,18 +13,46 @@ import {
 } from "@/components/ui/table"
 import {
   type ColumnDef,
+  type RowData,
   type SortingState,
+  columnFilteringFeature,
+  createFilteredRowModel,
+  createSortedRowModel,
+  filterFn_includesString,
   flexRender,
-  getCoreRowModel,
-  getFilteredRowModel,
-  getSortedRowModel,
-  useReactTable,
+  globalFilteringFeature,
+  rowSortingFeature,
+  sortFn_alphanumeric,
+  sortFn_basic,
+  sortFn_datetime,
+  sortFn_text,
+  tableFeatures,
+  useTable,
 } from "@tanstack/react-table"
 import { ArrowUpDown } from "lucide-react"
 import { type ReactNode, useState } from "react"
 
-interface DataTableProps<TData> {
-  columns: ColumnDef<TData, unknown>[]
+// The "auto" sort and filter only pick from what is registered here: these are the ones
+// table v8 chose automatically.
+const features = tableFeatures({
+  rowSortingFeature,
+  columnFilteringFeature,
+  globalFilteringFeature,
+  sortedRowModel: createSortedRowModel(),
+  filteredRowModel: createFilteredRowModel(),
+  sortFns: {
+    alphanumeric: sortFn_alphanumeric,
+    text: sortFn_text,
+    datetime: sortFn_datetime,
+    basic: sortFn_basic,
+  },
+  filterFns: { includesString: filterFn_includesString },
+})
+
+export type TableColumn<TData extends RowData> = ColumnDef<typeof features, TData, unknown>
+
+interface DataTableProps<TData extends RowData> {
+  columns: TableColumn<TData>[]
   data: TData[] | undefined
   isLoading?: boolean
   /** Placeholder for the search box; omit to hide the box entirely. */
@@ -38,7 +66,7 @@ interface DataTableProps<TData> {
   hideRowCount?: boolean
 }
 
-export function DataTable<TData>({
+export function DataTable<TData extends RowData>({
   columns,
   data,
   isLoading,
@@ -53,15 +81,13 @@ export function DataTable<TData>({
   const [sorting, setSorting] = useState<SortingState>([])
   const [globalFilter, setGlobalFilter] = useState("")
 
-  const table = useReactTable({
+  const table = useTable({
+    features,
     data: data ?? [],
     columns,
     state: { sorting, globalFilter },
     onSortingChange: setSorting,
     onGlobalFilterChange: setGlobalFilter,
-    getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
   })
 
   return (
@@ -154,7 +180,7 @@ export function DataTable<TData>({
                     onClick={onRowClick ? () => onRowClick(row.original) : undefined}
                     className={onRowClick ? "cursor-pointer" : undefined}
                   >
-                    {row.getVisibleCells().map((cell) => (
+                    {row.getAllCells().map((cell) => (
                       <TableCell key={cell.id}>
                         {flexRender(cell.column.columnDef.cell, cell.getContext())}
                       </TableCell>
