@@ -1,7 +1,14 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { formatDate, formatSeconds, patchBody, stripEmpty } from "./format.ts"
+import {
+  formatDate,
+  formatNumber,
+  formatSeconds,
+  patchBody,
+  stripEmpty,
+  toDateTimeLocal,
+} from "./format.ts"
 
 // West of UTC, so the date-only case fails if "YYYY-MM-DD" is parsed as UTC midnight,
 // wherever the tests run. Node applies a TZ change at runtime.
@@ -62,4 +69,25 @@ test("formatSeconds reads like a timer", () => {
   assert.equal(formatSeconds(0), "0:00")
   assert.equal(formatSeconds(65), "1:05")
   assert.equal(formatSeconds(null), "—")
+})
+
+// Editing a brew fills a datetime-local input with toDateTimeLocal(brewed_at) and saves
+// new Date(input).toISOString(). Opening and saving without touching it must not move the brew.
+test("toDateTimeLocal round-trips a brew time through the edit form", () => {
+  for (const brewedAt of ["2026-03-01T07:30:00.000Z", "2026-07-15T23:45:00.000Z"]) {
+    const input = toDateTimeLocal(brewedAt)
+    assert.match(input, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/)
+    assert.equal(new Date(input).toISOString(), brewedAt)
+  }
+  // Shown in local time: 07:30 UTC is 02:30 in New York (EST).
+  assert.equal(toDateTimeLocal("2026-03-01T07:30:00Z"), "2026-03-01T02:30")
+  assert.equal(toDateTimeLocal(null), "")
+})
+
+test("formatNumber trims the zeros of numeric strings from the API", () => {
+  assert.equal(formatNumber("18.50"), "18.5")
+  assert.equal(formatNumber("120.00", 2), "120")
+  assert.equal(formatNumber("1.35", 2), "1.35")
+  assert.equal(formatNumber(null), "—")
+  assert.equal(formatNumber("n/a"), "—")
 })
