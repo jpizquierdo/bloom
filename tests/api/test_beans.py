@@ -2,6 +2,8 @@
 
 import pytest
 
+from bloom.db.models import Bean
+
 
 def _make_bean(client, headers, **overrides):
     payload = {"name": "Kenya AA", "roaster": "Nomad"}
@@ -545,3 +547,19 @@ def test_bean_website_must_be_http_or_https(client, alice_headers):
     bean = _make_bean(client, alice_headers, website="http://nomadcoffee.es/guji").json()
     resp = client.patch(f"/beans/{bean['id']}", headers=alice_headers, json={"website": "javascript:alert(1)"})
     assert resp.status_code == 422
+    # A URL with a space starts with https:// too, so the message must not claim it doesn't.
+    resp = _make_bean(client, alice_headers, name="Spaced", website="https://nomadcoffee.es/guji natural")
+    assert resp.status_code == 422
+    assert "no spaces" in resp.text
+
+
+def test_bean_with_a_website_stored_before_the_rule_still_loads(client, db, alice_headers):
+    # BeanRead overrides website as plain str; without it, one legacy row would make the
+    # whole list a 500 for everyone, since FastAPI validates responses too.
+    bean_id = _make_bean(client, alice_headers).json()["id"]
+    db.get(Bean, bean_id).website = "nomadcoffee.es"  # written by an older version
+    db.commit()
+
+    resp = client.get("/beans", headers=alice_headers)
+    assert resp.status_code == 200
+    assert [bean["website"] for bean in resp.json()] == ["nomadcoffee.es"]
