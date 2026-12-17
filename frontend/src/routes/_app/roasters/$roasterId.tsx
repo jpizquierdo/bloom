@@ -25,7 +25,8 @@ function RoasterDetailPage() {
   )
   const { data: allBeans } = useQuery(beansListBeansOptions())
 
-  if (isError) {
+  // A failed refetch keeps the old data on screen; the global toast reports it.
+  if (isError && !roaster) {
     return (
       <p className="text-muted-foreground">
         This roaster could not be loaded.{" "}

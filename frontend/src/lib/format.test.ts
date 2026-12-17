@@ -3,8 +3,10 @@ import { test } from "node:test"
 
 import { formatDate, formatSeconds, patchBody, stripEmpty } from "./format.ts"
 
-// Run under a zone west of UTC (CI sets TZ=America/New_York) so the date-only case
-// would fail if "YYYY-MM-DD" were parsed as UTC midnight.
+// West of UTC, so the date-only case fails if "YYYY-MM-DD" is parsed as UTC midnight,
+// wherever the tests run. Node applies a TZ change at runtime.
+process.env.TZ = "America/New_York"
+
 test("formatDate keeps a date-only value on its own day", () => {
   assert.equal(formatDate("2026-03-01"), new Date(2026, 2, 1).toLocaleDateString(undefined, {
     year: "numeric",

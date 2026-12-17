@@ -98,7 +98,8 @@ function BeanDetailPage() {
     onError: feedback.onError,
   })
 
-  if (isError) {
+  // A failed refetch keeps the old data on screen; the global toast reports it.
+  if (isError && !bean) {
     return (
       <p className="text-muted-foreground">
         This bean could not be loaded.{" "}
