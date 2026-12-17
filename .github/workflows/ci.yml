@@ -81,11 +81,8 @@ jobs:
       - name: Lint (oxlint)
         run: npm run lint
 
-      # West of UTC, so a date parsed as UTC midnight shows up as the previous day.
       - name: Unit tests
         run: npm test
-        env:
-          TZ: America/New_York
 
       # The release image bundles this build, so a type error must fail CI, not the release.
       - name: Build
