@@ -12,7 +12,10 @@ export const BAG_CODE_PATTERN = /^[abcdefghjkmnpqrstuvwxyz23456789]{6}$/i
 /** Rendered as a link, so it must be absolute: "nomad.es" alone would resolve inside Bloom. */
 export const websiteSchema = z.union([
   z.literal(""),
-  z.url({ protocol: /^https?$/, error: "Enter a web address starting with http:// or https://" }),
+  z
+    .url({ protocol: /^https?$/, error: "Enter a web address starting with http:// or https://" })
+    // The browser's URL parser allows a space in the path; the API does not.
+    .regex(/^\S+$/, "Remove the spaces from the web address"),
 ])
 
 export const PROCESSES = [

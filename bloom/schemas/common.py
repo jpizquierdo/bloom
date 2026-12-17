@@ -38,7 +38,7 @@ def _web_address(value: str) -> str:
     # The UI renders it as a link: "nomad.es" alone would resolve inside Bloom, and other
     # schemes (javascript:, data:) are not web pages.
     if not re.fullmatch(r"https?://\S+", value, re.IGNORECASE):
-        raise ValueError("must start with http:// or https://")
+        raise ValueError("must be an http:// or https:// address with no spaces")
     return value
 
 
