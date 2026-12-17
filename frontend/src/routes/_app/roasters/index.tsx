@@ -269,7 +269,6 @@ function RoastersPage() {
         open={deleting !== null}
         onOpenChange={(open) => !open && setDeleting(null)}
         description={`Delete "${deleting?.name}"? This only works if no bean references it.`}
-        isPending={remove.isPending}
         onConfirm={() => {
           if (deleting) remove.mutate({ path: { roaster_id: deleting.id } })
           setDeleting(null)

@@ -17,7 +17,6 @@ interface DeleteAlertProps {
   onConfirm: () => void
   title?: string
   description: string
-  isPending?: boolean
 }
 
 export function DeleteAlert({
@@ -26,7 +25,6 @@ export function DeleteAlert({
   onConfirm,
   title = "Are you sure?",
   description,
-  isPending,
 }: DeleteAlertProps) {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
@@ -38,7 +36,6 @@ export function DeleteAlert({
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
           <AlertDialogAction
-            disabled={isPending}
             onClick={onConfirm}
             className={cn(buttonVariants({ variant: "destructive" }))}
           >

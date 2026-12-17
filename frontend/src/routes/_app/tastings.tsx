@@ -187,7 +187,6 @@ function TastingsPage() {
         open={deleting !== null}
         onOpenChange={(open) => !open && setDeleting(null)}
         description="Delete this tasting? This cannot be undone."
-        isPending={remove.isPending}
         onConfirm={() => {
           if (deleting) remove.mutate({ path: { tasting_id: deleting.id } })
           setDeleting(null)

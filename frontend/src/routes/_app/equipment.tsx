@@ -266,7 +266,6 @@ function EquipmentPage() {
         open={deleting !== null}
         onOpenChange={(open) => !open && setDeleting(null)}
         description={`Delete "${deleting?.name}"? Brews that used it keep their data, just unlinked from the grinder.`}
-        isPending={remove.isPending}
         onConfirm={() => {
           if (deleting) remove.mutate({ path: { equipment_id: deleting.id } })
           setDeleting(null)
