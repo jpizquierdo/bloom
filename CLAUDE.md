@@ -16,7 +16,7 @@ Guidance for AI assistants working in this repository.
   `uv run ruff format --check .` and `uv run ruff check .` and fails on any drift, so before
   committing (and before opening a PR) run `uv run ruff format . && uv run ruff check .` and
   fix what they report. For frontend changes also run the JS checks (`npm run lint`,
-  `npm run build`) as noted under *Web UI*.
+  `npm test`, `npm run build`) as noted under *Web UI*.
 
 ## Code style
 
@@ -85,7 +85,7 @@ react-hook-form + zod. See `frontend/README.md` for the stack and how to add a p
 - The UI is **served by the API from `bloom/static`**, built into the same image; there is no
   separate frontend container. It therefore calls the API with **relative** URLs — do not
   reintroduce an absolute base URL, or the image stops working behind a reverse proxy.
-- Checks: `npm run lint`, `npm run build` (both run in CI, and the build gates the release
+- Checks: `npm run lint`, `npm test`, `npm run build` (all run in CI, and the build gates the release
   image). Node comes from `nvm`.
 - **Check every UI change in a browser — without being asked.** Drive it with Playwright in
   Chromium at a desktop size (e.g. 1280×900) **and** with a phone profile
