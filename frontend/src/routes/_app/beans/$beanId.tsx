@@ -50,7 +50,7 @@ function BeanDetailPage() {
   const { user } = useCurrentUser()
   const feedback = useCrudFeedback()
 
-  const { data: bean, isLoading } = useQuery(beansGetBeanOptions({ path: { bean_id: id } }))
+  const { data: bean, isLoading, isError } = useQuery(beansGetBeanOptions({ path: { bean_id: id } }))
   const { data: lots } = useQuery(lotsListLotsOptions({ path: { bean_id: id } }))
   const { data: recipes } = useQuery(recipesListRecipesOptions({ path: { bean_id: id } }))
   const brewsQuery = useInfiniteQuery({
@@ -99,6 +99,16 @@ function BeanDetailPage() {
     onError: feedback.onError,
   })
 
+  if (isError) {
+    return (
+      <p className="text-muted-foreground">
+        This bean could not be loaded.{" "}
+        <Link to="/beans" className="text-primary underline-offset-4 hover:underline">
+          All beans
+        </Link>
+      </p>
+    )
+  }
   if (isLoading || !bean) {
     return <Skeleton className="h-64 w-full" />
   }
