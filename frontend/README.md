@@ -20,6 +20,7 @@ tells you what broke.
 ```bash
 npm install
 npm run dev     # http://localhost:5173, proxying /api to http://localhost:8000
+npm test        # unit tests (node --test, Node 24 runs the TypeScript directly)
 ```
 
 The API must be running, and must allow this origin — that is what `FRONTEND_HOST` does in the

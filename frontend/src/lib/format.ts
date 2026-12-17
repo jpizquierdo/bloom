@@ -38,7 +38,8 @@ export function formatNumber(value: string | number | null | undefined, digits =
 
 export function formatDate(value: string | null | undefined): string {
   if (!value) return "—"
-  const date = new Date(value)
+  // A bare "YYYY-MM-DD" parses as UTC midnight, which is the previous day west of UTC.
+  const date = new Date(value.length === 10 ? `${value}T00:00` : value)
   return Number.isNaN(date.getTime())
     ? "—"
     : date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })
