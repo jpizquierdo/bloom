@@ -20,6 +20,19 @@ def test_non_admin_cannot_update_or_delete_equipment(client, alice_headers, look
     assert client.delete(f"/equipment/{equipment_id}", headers=alice_headers).status_code == 403
 
 
+# --- Create -----------------------------------------------------------------------
+
+
+def test_admin_creates_moka_method_and_filter_category_is_gone(client, admin_headers):
+    # "moka" must be allowed by both the schema Literal and the DB CHECK (a mismatch would 500).
+    resp = client.post("/brew-methods", headers=admin_headers, json={"name": "Moka pot", "category": "moka"})
+    assert resp.status_code == 201
+    assert resp.json()["category"] == "moka"
+    # "filter" was renamed to "pourover" (#149): the old value is now rejected.
+    resp = client.post("/brew-methods", headers=admin_headers, json={"name": "Chemex", "category": "filter"})
+    assert resp.status_code == 422
+
+
 # --- Update -----------------------------------------------------------------------
 
 
