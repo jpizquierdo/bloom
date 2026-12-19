@@ -17,13 +17,13 @@ import { isAdmin, useCurrentUser } from "@/lib/auth"
 import { Link, useRouterState } from "@tanstack/react-router"
 import {
   Bean,
+  Cog,
   Factory,
+  FlaskConical,
   LayoutDashboard,
   type LucideIcon,
   NotebookPen,
-  Settings2,
   Users,
-  Wrench,
 } from "lucide-react"
 import { Coffee } from "lucide-react"
 import { useEffect } from "react"
@@ -43,8 +43,8 @@ const LOG_ITEMS: NavItem[] = [
 
 const CATALOG_ITEMS: NavItem[] = [
   { title: "Roasters", to: "/roasters", icon: Factory },
-  { title: "Brew methods", to: "/brew-methods", icon: Settings2 },
-  { title: "Grinders", to: "/grinders", icon: Wrench },
+  { title: "Brew methods", to: "/brew-methods", icon: FlaskConical },
+  { title: "Grinders", to: "/grinders", icon: Cog },
 ]
 
 const ADMIN_ITEMS: NavItem[] = [{ title: "Users", to: "/users", icon: Users }]
