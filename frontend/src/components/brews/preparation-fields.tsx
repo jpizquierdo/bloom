@@ -37,7 +37,6 @@ interface PreparationFieldsProps {
   keep?: { method_id: number; grinder_id?: number | null } | null
 }
 
-
 export function PreparationFields({
   methodDisabled = false,
   methodDescription,
@@ -53,16 +52,18 @@ export function PreparationFields({
   // submit what the API rejects. A disabled method can't be changed, so the API's 422 explains it.
   const methodId = useWatch({ control: form.control, name: "method_id" })
   const grinderId = useWatch({ control: form.control, name: "grinder_id" })
+  const keepMethodId = keep?.method_id
+  const keepGrinderId = keep?.grinder_id
   useEffect(() => {
     const isOption = (rows: { id: number }[], id: string) =>
       rows.some((row) => String(row.id) === id)
-    if (methods && !methodDisabled && methodId !== "" && !isOption(methodOptions, methodId)) {
-      form.setValue("method_id", "")
+    if (methods && !methodDisabled && methodId !== "") {
+      if (!isOption(pickable(methods, keepMethodId), methodId)) form.setValue("method_id", "")
     }
-    if (grinders && grinderId !== "" && !isOption(grinderOptions, grinderId)) {
+    if (grinders && grinderId !== "" && !isOption(pickable(grinders, keepGrinderId), grinderId)) {
       form.setValue("grinder_id", "")
     }
-  }, [methods, grinders, methodId, grinderId, methodDisabled, methodOptions, grinderOptions, form])
+  }, [methods, grinders, methodId, grinderId, methodDisabled, keepMethodId, keepGrinderId, form])
 
   return (
     <>
