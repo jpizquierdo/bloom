@@ -1178,6 +1178,12 @@ export type BrewMethodRead = {
      * Default Ratio
      */
     default_ratio: string | null;
+    /**
+     * Is Active
+     *
+     * False when archived.
+     */
+    is_active: boolean;
 };
 
 /**
@@ -1204,6 +1210,12 @@ export type BrewMethodUpdate = {
      * Default brew ratio (grams of water per gram of coffee); null clears it.
      */
     default_ratio?: number | string | null;
+    /**
+     * Is Active
+     *
+     * False archives it: hidden from pickers, kept on old brews.
+     */
+    is_active?: boolean | null;
 };
 
 /**
@@ -1490,6 +1502,12 @@ export type GrinderRead = {
      */
     notes: string | null;
     /**
+     * Is Active
+     *
+     * False when archived.
+     */
+    is_active: boolean;
+    /**
      * Created At
      */
     created_at: string;
@@ -1519,6 +1537,12 @@ export type GrinderUpdate = {
      * Free-form notes; null clears them.
      */
     notes?: string | null;
+    /**
+     * Is Active
+     *
+     * False archives it: hidden from pickers, kept on old brews.
+     */
+    is_active?: boolean | null;
 };
 
 /**

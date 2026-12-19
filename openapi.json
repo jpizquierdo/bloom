@@ -1484,7 +1484,7 @@
           "brew-methods"
         ],
         "summary": "List Brew Methods",
-        "description": "List all brew methods. Any authenticated user.",
+        "description": "List all brew methods, archived ones included (`is_active` false). Any authenticated user.",
         "operationId": "brew-methods-list_brew_methods",
         "responses": {
           "200": {
@@ -1606,7 +1606,7 @@
           "brew-methods"
         ],
         "summary": "Update Brew Method",
-        "description": "Edit a brew method (shared lookup data). Admin only; 409 if the name is taken.",
+        "description": "Edit a brew method, or archive / unarchive it with `is_active`. Admin only; 409 if the name is taken.",
         "operationId": "brew-methods-update_brew_method",
         "security": [
           {
@@ -1703,7 +1703,7 @@
           "grinders"
         ],
         "summary": "List Grinders",
-        "description": "List all grinders. Any authenticated user.",
+        "description": "List all grinders, archived ones included (`is_active` false). Any authenticated user.",
         "operationId": "grinders-list_grinders",
         "responses": {
           "200": {
@@ -1825,7 +1825,7 @@
           "grinders"
         ],
         "summary": "Update Grinder",
-        "description": "Edit a grinder (shared lookup data). Admin only.",
+        "description": "Edit a grinder, or archive / unarchive it with `is_active`. Admin only.",
         "operationId": "grinders-update_grinder",
         "security": [
           {
@@ -5809,6 +5809,14 @@
             "examples": [
               "16.00"
             ]
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active",
+            "description": "False when archived.",
+            "examples": [
+              true
+            ]
           }
         },
         "type": "object",
@@ -5816,7 +5824,8 @@
           "id",
           "name",
           "category",
-          "default_ratio"
+          "default_ratio",
+          "is_active"
         ],
         "title": "BrewMethodRead"
       },
@@ -5877,6 +5886,21 @@
             "description": "Default brew ratio (grams of water per gram of coffee); null clears it.",
             "examples": [
               "16.00"
+            ]
+          },
+          "is_active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Active",
+            "description": "False archives it: hidden from pickers, kept on old brews.",
+            "examples": [
+              false
             ]
           }
         },
@@ -6566,6 +6590,14 @@
               "Single dosing"
             ]
           },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active",
+            "description": "False when archived.",
+            "examples": [
+              true
+            ]
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -6581,6 +6613,7 @@
           "name",
           "brand",
           "notes",
+          "is_active",
           "created_at"
         ],
         "title": "GrinderRead"
@@ -6631,6 +6664,21 @@
             "description": "Free-form notes; null clears them.",
             "examples": [
               "Single dosing"
+            ]
+          },
+          "is_active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Active",
+            "description": "False archives it: hidden from pickers, kept on old brews.",
+            "examples": [
+              false
             ]
           }
         },

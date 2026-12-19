@@ -11,7 +11,7 @@ router = APIRouter(prefix="/brew-methods", tags=["brew-methods"])
 
 @router.get("", response_model=list[BrewMethodRead])
 def list_brew_methods(db: DbSession, _user: CurrentUser) -> list[BrewMethodRead]:
-    """List all brew methods. Any authenticated user."""
+    """List all brew methods, archived ones included (`is_active` false). Any authenticated user."""
     return lookups_service.list_brew_methods(db)
 
 
@@ -29,7 +29,7 @@ def create_brew_method(data: BrewMethodCreate, db: DbSession, _admin: AdminUser)
 
 @router.patch("/{method_id}", response_model=BrewMethodRead)
 def update_brew_method(method_id: int, data: BrewMethodUpdate, db: DbSession, _admin: AdminUser) -> BrewMethodRead:
-    """Edit a brew method (shared lookup data). Admin only; 409 if the name is taken."""
+    """Edit a brew method, or archive / unarchive it with `is_active`. Admin only; 409 if the name is taken."""
     return lookups_service.update_brew_method(db, method_id, data)
 
 

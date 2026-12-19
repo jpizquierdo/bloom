@@ -11,7 +11,7 @@ router = APIRouter(prefix="/grinders", tags=["grinders"])
 
 @router.get("", response_model=list[GrinderRead])
 def list_grinders(db: DbSession, _user: CurrentUser) -> list[GrinderRead]:
-    """List all grinders. Any authenticated user."""
+    """List all grinders, archived ones included (`is_active` false). Any authenticated user."""
     return lookups_service.list_grinders(db)
 
 
@@ -29,7 +29,7 @@ def create_grinder(data: GrinderCreate, db: DbSession, _admin: AdminUser) -> Gri
 
 @router.patch("/{grinder_id}", response_model=GrinderRead)
 def update_grinder(grinder_id: int, data: GrinderUpdate, db: DbSession, _admin: AdminUser) -> GrinderRead:
-    """Edit a grinder (shared lookup data). Admin only."""
+    """Edit a grinder, or archive / unarchive it with `is_active`. Admin only."""
     return lookups_service.update_grinder(db, grinder_id, data)
 
 

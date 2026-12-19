@@ -5,6 +5,7 @@ import {
   grindersUpdateGrinderMutation,
 } from "@/client/@tanstack/react-query.gen"
 import type { GrinderRead } from "@/client/types.gen"
+import { ArchivedBadge, ShowArchivedSwitch } from "@/components/data/archive"
 import { DataTable, type TableColumn } from "@/components/data/data-table"
 import { DeleteAlert } from "@/components/data/delete-alert"
 import { PageHeader } from "@/components/data/page-header"
@@ -21,6 +22,7 @@ import {
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
+import { visibleRows } from "@/lib/archive"
 import { isAdmin, useCurrentUser } from "@/lib/auth"
 import { patchBody, stripEmpty } from "@/lib/format"
 import { submitAndClose, useCrudFeedback } from "@/lib/mutations"
@@ -52,6 +54,7 @@ function GrindersPage() {
   const [editing, setEditing] = useState<GrinderRead | null>(null)
   const [dialogOpen, setDialogOpen] = useState(false)
   const [deleting, setDeleting] = useState<GrinderRead | null>(null)
+  const [showArchived, setShowArchived] = useState(false)
 
   const form = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues: EMPTY })
 
@@ -68,6 +71,12 @@ function GrindersPage() {
   const remove = useMutation({
     ...grindersDeleteGrinderMutation(),
     onSuccess: feedback.onSuccess("Grinder deleted"),
+    onError: feedback.onError,
+  })
+  const archive = useMutation({
+    ...grindersUpdateGrinderMutation(),
+    onSuccess: (grinder) =>
+      feedback.onSuccess(grinder.is_active ? "Grinder unarchived" : "Grinder archived")(),
     onError: feedback.onError,
   })
 
@@ -106,6 +115,10 @@ function GrindersPage() {
         canEdit={isAdmin(user)}
         onEdit={() => openEdit(item)}
         onDelete={() => setDeleting(item)}
+        isArchived={!item.is_active}
+        onToggleArchived={() =>
+          archive.mutate({ path: { grinder_id: item.id }, body: { is_active: !item.is_active } })
+        }
       />
     )
   }
@@ -114,7 +127,12 @@ function GrindersPage() {
     {
       accessorKey: "name",
       header: "Name",
-      cell: ({ row }) => <Wrap className="min-w-32">{row.original.name}</Wrap>,
+      cell: ({ row }) => (
+        <div className="flex items-center gap-2">
+          <Wrap className="min-w-32">{row.original.name}</Wrap>
+          <ArchivedBadge row={row.original} />
+        </div>
+      ),
     },
     {
       accessorKey: "brand",
@@ -152,14 +170,20 @@ function GrindersPage() {
 
       <DataTable
         columns={columns}
-        data={data}
+        data={visibleRows(data, showArchived)}
         isLoading={isLoading}
         searchPlaceholder="Search grinders…"
-        emptyMessage="No grinders yet. An admin can add yours."
+        toolbar={<ShowArchivedSwitch checked={showArchived} onCheckedChange={setShowArchived} />}
+        emptyMessage={
+          data?.length
+            ? "Every grinder is archived. Turn on Show archived to see them."
+            : "No grinders yet. An admin can add yours."
+        }
         mobileCard={(item) => (
           <div className="grid grid-cols-1 gap-1 text-sm">
             <div className="flex items-center gap-2">
               <span className="min-w-0 flex-1 truncate font-medium">{item.name}</span>
+              <ArchivedBadge row={item} />
               {actions(item)}
             </div>
             {item.brand ? <span className="min-w-0 truncate text-muted-foreground">{item.brand}</span> : null}

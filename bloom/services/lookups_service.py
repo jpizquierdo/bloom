@@ -11,7 +11,7 @@ from bloom.db.models.brew_method import BrewMethod
 from bloom.db.models.grinder import Grinder
 from bloom.repositories import lookups as lookups_repo
 from bloom.schemas.lookups import BrewMethodCreate, BrewMethodUpdate, GrinderCreate, GrinderUpdate
-from bloom.services.errors import ConflictError, NotFoundError
+from bloom.services.errors import ConflictError, NotFoundError, UnprocessableError
 
 logger = get_logger(__name__)
 
@@ -24,6 +24,14 @@ def get_brew_method(db: Session, method_id: int) -> BrewMethod:
     method = lookups_repo.get_brew_method(db, method_id)
     if method is None:
         raise NotFoundError("Brew method not found")
+    return method
+
+
+def get_active_brew_method(db: Session, method_id: int) -> BrewMethod:
+    """404 if missing, 422 if archived: only active methods can be picked for a brew or recipe."""
+    method = get_brew_method(db, method_id)
+    if not method.is_active:
+        raise UnprocessableError(f"Brew method '{method.name}' is archived")
     return method
 
 
@@ -62,6 +70,14 @@ def get_grinder(db: Session, grinder_id: int) -> Grinder:
     grinder = lookups_repo.get_grinder(db, grinder_id)
     if grinder is None:
         raise NotFoundError("Grinder not found")
+    return grinder
+
+
+def get_active_grinder(db: Session, grinder_id: int) -> Grinder:
+    """404 if missing, 422 if archived: only active grinders can be picked for a brew or recipe."""
+    grinder = get_grinder(db, grinder_id)
+    if not grinder.is_active:
+        raise UnprocessableError(f"Grinder '{grinder.name}' is archived")
     return grinder
 
 

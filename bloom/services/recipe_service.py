@@ -60,9 +60,9 @@ def check_bloom(bloom_seconds: int | None, brew_time_seconds: int | None) -> Non
 def create_recipe(db: Session, bean_id: int, data: RecipeCreate, user: User) -> Recipe:
     """Create a recipe for any shared bean, owned by ``user``."""
     bean_service.get_bean(db, bean_id)
-    lookups_service.get_brew_method(db, data.method_id)
+    lookups_service.get_active_brew_method(db, data.method_id)
     if data.grinder_id is not None:
-        lookups_service.get_grinder(db, data.grinder_id)
+        lookups_service.get_active_grinder(db, data.grinder_id)
     check_bloom(data.bloom_seconds, data.brew_time_seconds)
     recipe = recipes_repo.add(db, bean_id=bean_id, user_id=user.id, **data.model_dump(exclude_none=True))
     db.commit()
@@ -74,10 +74,11 @@ def create_recipe(db: Session, bean_id: int, data: RecipeCreate, user: User) -> 
 def update_recipe(db: Session, recipe: Recipe, data: RecipeUpdate) -> Recipe:
     """Apply a partial update to an already-authorized recipe."""
     changes = data.model_dump(exclude_unset=True)
-    if changes.get("method_id") is not None:
-        lookups_service.get_brew_method(db, changes["method_id"])
-    if changes.get("grinder_id") is not None:
-        lookups_service.get_grinder(db, changes["grinder_id"])
+    # Keeping an archived method or grinder is fine (the form resends it); switching to one is not.
+    if changes.get("method_id") not in (None, recipe.method_id):
+        lookups_service.get_active_brew_method(db, changes["method_id"])
+    if changes.get("grinder_id") not in (None, recipe.grinder_id):
+        lookups_service.get_active_grinder(db, changes["grinder_id"])
     check_bloom(changes.get("bloom_seconds", recipe.bloom_seconds), changes.get("brew_time_seconds", recipe.brew_time_seconds))
     for field, value in changes.items():
         setattr(recipe, field, value)

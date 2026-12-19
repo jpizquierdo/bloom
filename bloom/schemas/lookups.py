@@ -33,9 +33,10 @@ class BrewMethodUpdate(BaseModel):
         description="Default brew ratio (grams of water per gram of coffee); null clears it.",
         examples=["16.00"],
     )
+    is_active: bool | None = Field(default=None, description="False archives it: hidden from pickers, kept on old brews.", examples=[False])
 
-    # name/category are NOT NULL: omit to leave unchanged; default_ratio is nullable (null clears).
-    _no_null = reject_null("name", "category")
+    # name/category/is_active are NOT NULL: omit to leave unchanged; default_ratio is nullable (null clears).
+    _no_null = reject_null("name", "category", "is_active")
 
 
 class BrewMethodRead(BaseModel):
@@ -45,6 +46,7 @@ class BrewMethodRead(BaseModel):
     name: str = Field(examples=["V60"])
     category: str = Field(examples=["pourover"])
     default_ratio: Decimal | None = Field(examples=["16.00"])
+    is_active: bool = Field(description="False when archived.", examples=[True])
 
 
 class GrinderCreate(BaseModel):
@@ -59,9 +61,10 @@ class GrinderUpdate(BaseModel):
     name: str | None = Field(default=None, min_length=1, description="Model name.", examples=["Niche Zero"])
     brand: str | None = Field(default=None, description="Manufacturer; null clears it.", examples=["Niche"])
     notes: str | None = Field(default=None, description="Free-form notes; null clears them.", examples=["Single dosing"])
+    is_active: bool | None = Field(default=None, description="False archives it: hidden from pickers, kept on old brews.", examples=[False])
 
-    # name is NOT NULL: omit to leave unchanged; brand/notes are nullable (null clears).
-    _no_null = reject_null("name")
+    # name/is_active are NOT NULL: omit to leave unchanged; brand/notes are nullable (null clears).
+    _no_null = reject_null("name", "is_active")
 
 
 class GrinderRead(BaseModel):
@@ -71,4 +74,5 @@ class GrinderRead(BaseModel):
     name: str = Field(examples=["Niche Zero"])
     brand: str | None = Field(examples=["Niche"])
     notes: str | None = Field(examples=["Single dosing"])
+    is_active: bool = Field(description="False when archived.", examples=[True])
     created_at: datetime = Field(examples=["2026-07-12T18:00:00Z"])
