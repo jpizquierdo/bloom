@@ -3,8 +3,8 @@
 import { type DefaultError, type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { apiKeysCreateApiKey, apiKeysListApiKeys, apiKeysRevokeApiKey, authLogin, authOidcCallback, authOidcLogin, authReadAuthConfig, authReadCurrentUser, authRecoverPassword, authResetPassword, beansCreateBean, beansDeleteBean, beansGetBean, beansListBeans, beansMergeBean, beansUpdateBean, brewMethodsCreateBrewMethod, brewMethodsDeleteBrewMethod, brewMethodsGetBrewMethod, brewMethodsListBrewMethods, brewMethodsUpdateBrewMethod, brewsCreateBrew, brewsDeleteBrew, brewsGetBrew, brewsListBrews, brewsUpdateBrew, equipmentCreateEquipment, equipmentDeleteEquipment, equipmentGetEquipment, equipmentListEquipment, equipmentUpdateEquipment, lotsCreateLot, lotsDeleteLot, lotsFindLotByCode, lotsFreezeLot, lotsGetLot, lotsListLots, lotsUpdateLot, type Options, recipesCreateBrewFromRecipe, recipesCreateRecipe, recipesDeleteRecipe, recipesFavoriteRecipe, recipesGetRecipe, recipesListRecipes, recipesUnfavoriteRecipe, recipesUpdateRecipe, roastersCreateRoaster, roastersDeleteRoaster, roastersGetRoaster, roastersListRoasters, roastersMergeRoaster, roastersUpdateRoaster, systemHealth, tastingsCreateTasting, tastingsDeleteTasting, tastingsGetTasting, tastingsListAllTastings, tastingsListTastings, tastingsUpdateTasting, usersCreateUser, usersListUsers, usersUpdateUser } from '../sdk.gen';
-import type { ApiKeysCreateApiKeyData, ApiKeysCreateApiKeyError, ApiKeysCreateApiKeyResponse, ApiKeysListApiKeysData, ApiKeysListApiKeysResponse, ApiKeysRevokeApiKeyData, ApiKeysRevokeApiKeyError, ApiKeysRevokeApiKeyResponse, AuthLoginData, AuthLoginError, AuthLoginResponse, AuthOidcCallbackData, AuthOidcLoginData, AuthReadAuthConfigData, AuthReadAuthConfigResponse, AuthReadCurrentUserData, AuthReadCurrentUserResponse, AuthRecoverPasswordData, AuthRecoverPasswordError, AuthRecoverPasswordResponse, AuthResetPasswordData, AuthResetPasswordError, AuthResetPasswordResponse, BeansCreateBeanData, BeansCreateBeanError, BeansCreateBeanResponse, BeansDeleteBeanData, BeansDeleteBeanError, BeansDeleteBeanResponse, BeansGetBeanData, BeansGetBeanError, BeansGetBeanResponse, BeansListBeansData, BeansListBeansError, BeansListBeansResponse, BeansMergeBeanData, BeansMergeBeanError, BeansMergeBeanResponse, BeansUpdateBeanData, BeansUpdateBeanError, BeansUpdateBeanResponse, BrewMethodsCreateBrewMethodData, BrewMethodsCreateBrewMethodError, BrewMethodsCreateBrewMethodResponse, BrewMethodsDeleteBrewMethodData, BrewMethodsDeleteBrewMethodError, BrewMethodsDeleteBrewMethodResponse, BrewMethodsGetBrewMethodData, BrewMethodsGetBrewMethodError, BrewMethodsGetBrewMethodResponse, BrewMethodsListBrewMethodsData, BrewMethodsListBrewMethodsResponse, BrewMethodsUpdateBrewMethodData, BrewMethodsUpdateBrewMethodError, BrewMethodsUpdateBrewMethodResponse, BrewsCreateBrewData, BrewsCreateBrewError, BrewsCreateBrewResponse, BrewsDeleteBrewData, BrewsDeleteBrewError, BrewsDeleteBrewResponse, BrewsGetBrewData, BrewsGetBrewError, BrewsGetBrewResponse, BrewsListBrewsData, BrewsListBrewsError, BrewsListBrewsResponse, BrewsUpdateBrewData, BrewsUpdateBrewError, BrewsUpdateBrewResponse, EquipmentCreateEquipmentData, EquipmentCreateEquipmentError, EquipmentCreateEquipmentResponse, EquipmentDeleteEquipmentData, EquipmentDeleteEquipmentError, EquipmentDeleteEquipmentResponse, EquipmentGetEquipmentData, EquipmentGetEquipmentError, EquipmentGetEquipmentResponse, EquipmentListEquipmentData, EquipmentListEquipmentResponse, EquipmentUpdateEquipmentData, EquipmentUpdateEquipmentError, EquipmentUpdateEquipmentResponse, LotsCreateLotData, LotsCreateLotError, LotsCreateLotResponse, LotsDeleteLotData, LotsDeleteLotError, LotsDeleteLotResponse, LotsFindLotByCodeData, LotsFindLotByCodeError, LotsFindLotByCodeResponse, LotsFreezeLotData, LotsFreezeLotError, LotsFreezeLotResponse, LotsGetLotData, LotsGetLotError, LotsGetLotResponse, LotsListLotsData, LotsListLotsError, LotsListLotsResponse, LotsUpdateLotData, LotsUpdateLotError, LotsUpdateLotResponse, RecipesCreateBrewFromRecipeData, RecipesCreateBrewFromRecipeError, RecipesCreateBrewFromRecipeResponse, RecipesCreateRecipeData, RecipesCreateRecipeError, RecipesCreateRecipeResponse, RecipesDeleteRecipeData, RecipesDeleteRecipeError, RecipesDeleteRecipeResponse, RecipesFavoriteRecipeData, RecipesFavoriteRecipeError, RecipesFavoriteRecipeResponse, RecipesGetRecipeData, RecipesGetRecipeError, RecipesGetRecipeResponse, RecipesListRecipesData, RecipesListRecipesError, RecipesListRecipesResponse, RecipesUnfavoriteRecipeData, RecipesUnfavoriteRecipeError, RecipesUnfavoriteRecipeResponse, RecipesUpdateRecipeData, RecipesUpdateRecipeError, RecipesUpdateRecipeResponse, RoastersCreateRoasterData, RoastersCreateRoasterError, RoastersCreateRoasterResponse, RoastersDeleteRoasterData, RoastersDeleteRoasterError, RoastersDeleteRoasterResponse, RoastersGetRoasterData, RoastersGetRoasterError, RoastersGetRoasterResponse, RoastersListRoastersData, RoastersListRoastersResponse, RoastersMergeRoasterData, RoastersMergeRoasterError, RoastersMergeRoasterResponse, RoastersUpdateRoasterData, RoastersUpdateRoasterError, RoastersUpdateRoasterResponse, SystemHealthData, SystemHealthResponse, TastingsCreateTastingData, TastingsCreateTastingError, TastingsCreateTastingResponse, TastingsDeleteTastingData, TastingsDeleteTastingError, TastingsDeleteTastingResponse, TastingsGetTastingData, TastingsGetTastingError, TastingsGetTastingResponse, TastingsListAllTastingsData, TastingsListAllTastingsError, TastingsListAllTastingsResponse, TastingsListTastingsData, TastingsListTastingsError, TastingsListTastingsResponse, TastingsUpdateTastingData, TastingsUpdateTastingError, TastingsUpdateTastingResponse, UsersCreateUserData, UsersCreateUserError, UsersCreateUserResponse, UsersListUsersData, UsersListUsersResponse, UsersUpdateUserData, UsersUpdateUserError, UsersUpdateUserResponse } from '../types.gen';
+import { apiKeysCreateApiKey, apiKeysListApiKeys, apiKeysRevokeApiKey, authLogin, authOidcCallback, authOidcLogin, authReadAuthConfig, authReadCurrentUser, authRecoverPassword, authResetPassword, beansCreateBean, beansDeleteBean, beansGetBean, beansListBeans, beansMergeBean, beansUpdateBean, brewMethodsCreateBrewMethod, brewMethodsDeleteBrewMethod, brewMethodsGetBrewMethod, brewMethodsListBrewMethods, brewMethodsUpdateBrewMethod, brewsCreateBrew, brewsDeleteBrew, brewsGetBrew, brewsListBrews, brewsUpdateBrew, grindersCreateGrinder, grindersDeleteGrinder, grindersGetGrinder, grindersListGrinders, grindersUpdateGrinder, lotsCreateLot, lotsDeleteLot, lotsFindLotByCode, lotsFreezeLot, lotsGetLot, lotsListLots, lotsUpdateLot, type Options, recipesCreateBrewFromRecipe, recipesCreateRecipe, recipesDeleteRecipe, recipesFavoriteRecipe, recipesGetRecipe, recipesListRecipes, recipesUnfavoriteRecipe, recipesUpdateRecipe, roastersCreateRoaster, roastersDeleteRoaster, roastersGetRoaster, roastersListRoasters, roastersMergeRoaster, roastersUpdateRoaster, systemHealth, tastingsCreateTasting, tastingsDeleteTasting, tastingsGetTasting, tastingsListAllTastings, tastingsListTastings, tastingsUpdateTasting, usersCreateUser, usersListUsers, usersUpdateUser } from '../sdk.gen';
+import type { ApiKeysCreateApiKeyData, ApiKeysCreateApiKeyError, ApiKeysCreateApiKeyResponse, ApiKeysListApiKeysData, ApiKeysListApiKeysResponse, ApiKeysRevokeApiKeyData, ApiKeysRevokeApiKeyError, ApiKeysRevokeApiKeyResponse, AuthLoginData, AuthLoginError, AuthLoginResponse, AuthOidcCallbackData, AuthOidcLoginData, AuthReadAuthConfigData, AuthReadAuthConfigResponse, AuthReadCurrentUserData, AuthReadCurrentUserResponse, AuthRecoverPasswordData, AuthRecoverPasswordError, AuthRecoverPasswordResponse, AuthResetPasswordData, AuthResetPasswordError, AuthResetPasswordResponse, BeansCreateBeanData, BeansCreateBeanError, BeansCreateBeanResponse, BeansDeleteBeanData, BeansDeleteBeanError, BeansDeleteBeanResponse, BeansGetBeanData, BeansGetBeanError, BeansGetBeanResponse, BeansListBeansData, BeansListBeansError, BeansListBeansResponse, BeansMergeBeanData, BeansMergeBeanError, BeansMergeBeanResponse, BeansUpdateBeanData, BeansUpdateBeanError, BeansUpdateBeanResponse, BrewMethodsCreateBrewMethodData, BrewMethodsCreateBrewMethodError, BrewMethodsCreateBrewMethodResponse, BrewMethodsDeleteBrewMethodData, BrewMethodsDeleteBrewMethodError, BrewMethodsDeleteBrewMethodResponse, BrewMethodsGetBrewMethodData, BrewMethodsGetBrewMethodError, BrewMethodsGetBrewMethodResponse, BrewMethodsListBrewMethodsData, BrewMethodsListBrewMethodsResponse, BrewMethodsUpdateBrewMethodData, BrewMethodsUpdateBrewMethodError, BrewMethodsUpdateBrewMethodResponse, BrewsCreateBrewData, BrewsCreateBrewError, BrewsCreateBrewResponse, BrewsDeleteBrewData, BrewsDeleteBrewError, BrewsDeleteBrewResponse, BrewsGetBrewData, BrewsGetBrewError, BrewsGetBrewResponse, BrewsListBrewsData, BrewsListBrewsError, BrewsListBrewsResponse, BrewsUpdateBrewData, BrewsUpdateBrewError, BrewsUpdateBrewResponse, GrindersCreateGrinderData, GrindersCreateGrinderError, GrindersCreateGrinderResponse, GrindersDeleteGrinderData, GrindersDeleteGrinderError, GrindersDeleteGrinderResponse, GrindersGetGrinderData, GrindersGetGrinderError, GrindersGetGrinderResponse, GrindersListGrindersData, GrindersListGrindersResponse, GrindersUpdateGrinderData, GrindersUpdateGrinderError, GrindersUpdateGrinderResponse, LotsCreateLotData, LotsCreateLotError, LotsCreateLotResponse, LotsDeleteLotData, LotsDeleteLotError, LotsDeleteLotResponse, LotsFindLotByCodeData, LotsFindLotByCodeError, LotsFindLotByCodeResponse, LotsFreezeLotData, LotsFreezeLotError, LotsFreezeLotResponse, LotsGetLotData, LotsGetLotError, LotsGetLotResponse, LotsListLotsData, LotsListLotsError, LotsListLotsResponse, LotsUpdateLotData, LotsUpdateLotError, LotsUpdateLotResponse, RecipesCreateBrewFromRecipeData, RecipesCreateBrewFromRecipeError, RecipesCreateBrewFromRecipeResponse, RecipesCreateRecipeData, RecipesCreateRecipeError, RecipesCreateRecipeResponse, RecipesDeleteRecipeData, RecipesDeleteRecipeError, RecipesDeleteRecipeResponse, RecipesFavoriteRecipeData, RecipesFavoriteRecipeError, RecipesFavoriteRecipeResponse, RecipesGetRecipeData, RecipesGetRecipeError, RecipesGetRecipeResponse, RecipesListRecipesData, RecipesListRecipesError, RecipesListRecipesResponse, RecipesUnfavoriteRecipeData, RecipesUnfavoriteRecipeError, RecipesUnfavoriteRecipeResponse, RecipesUpdateRecipeData, RecipesUpdateRecipeError, RecipesUpdateRecipeResponse, RoastersCreateRoasterData, RoastersCreateRoasterError, RoastersCreateRoasterResponse, RoastersDeleteRoasterData, RoastersDeleteRoasterError, RoastersDeleteRoasterResponse, RoastersGetRoasterData, RoastersGetRoasterError, RoastersGetRoasterResponse, RoastersListRoastersData, RoastersListRoastersResponse, RoastersMergeRoasterData, RoastersMergeRoasterError, RoastersMergeRoasterResponse, RoastersUpdateRoasterData, RoastersUpdateRoasterError, RoastersUpdateRoasterResponse, SystemHealthData, SystemHealthResponse, TastingsCreateTastingData, TastingsCreateTastingError, TastingsCreateTastingResponse, TastingsDeleteTastingData, TastingsDeleteTastingError, TastingsDeleteTastingResponse, TastingsGetTastingData, TastingsGetTastingError, TastingsGetTastingResponse, TastingsListAllTastingsData, TastingsListAllTastingsError, TastingsListAllTastingsResponse, TastingsListTastingsData, TastingsListTastingsError, TastingsListTastingsResponse, TastingsUpdateTastingData, TastingsUpdateTastingError, TastingsUpdateTastingResponse, UsersCreateUserData, UsersCreateUserError, UsersCreateUserResponse, UsersListUsersData, UsersListUsersResponse, UsersUpdateUserData, UsersUpdateUserError, UsersUpdateUserResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -813,16 +813,16 @@ export const brewMethodsUpdateBrewMethodMutation = (options?: Partial<Options<Br
     return mutationOptions;
 };
 
-export const equipmentListEquipmentQueryKey = (options?: Options<EquipmentListEquipmentData>) => createQueryKey('equipmentListEquipment', options);
+export const grindersListGrindersQueryKey = (options?: Options<GrindersListGrindersData>) => createQueryKey('grindersListGrinders', options);
 
 /**
- * List Equipment
+ * List Grinders
  *
- * List all equipment (grinders, machines, kettles…). Any authenticated user.
+ * List all grinders. Any authenticated user.
  */
-export const equipmentListEquipmentOptions = (options?: Options<EquipmentListEquipmentData>) => queryOptions<EquipmentListEquipmentResponse, DefaultError, EquipmentListEquipmentResponse, ReturnType<typeof equipmentListEquipmentQueryKey>>({
+export const grindersListGrindersOptions = (options?: Options<GrindersListGrindersData>) => queryOptions<GrindersListGrindersResponse, DefaultError, GrindersListGrindersResponse, ReturnType<typeof grindersListGrindersQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
-        const { data } = await equipmentListEquipment({
+        const { data } = await grindersListGrinders({
             ...options,
             ...queryKey[0],
             signal,
@@ -830,18 +830,18 @@ export const equipmentListEquipmentOptions = (options?: Options<EquipmentListEqu
         });
         return data;
     },
-    queryKey: equipmentListEquipmentQueryKey(options)
+    queryKey: grindersListGrindersQueryKey(options)
 });
 
 /**
- * Create Equipment
+ * Create Grinder
  *
- * Register a piece of equipment (shared lookup data). Admin only.
+ * Register a grinder (shared lookup data). Admin only.
  */
-export const equipmentCreateEquipmentMutation = (options?: Partial<Options<EquipmentCreateEquipmentData>>): UseMutationOptions<EquipmentCreateEquipmentResponse, EquipmentCreateEquipmentError, Options<EquipmentCreateEquipmentData>> => {
-    const mutationOptions: UseMutationOptions<EquipmentCreateEquipmentResponse, EquipmentCreateEquipmentError, Options<EquipmentCreateEquipmentData>> = {
+export const grindersCreateGrinderMutation = (options?: Partial<Options<GrindersCreateGrinderData>>): UseMutationOptions<GrindersCreateGrinderResponse, GrindersCreateGrinderError, Options<GrindersCreateGrinderData>> => {
+    const mutationOptions: UseMutationOptions<GrindersCreateGrinderResponse, GrindersCreateGrinderError, Options<GrindersCreateGrinderData>> = {
         mutationFn: async (fnOptions) => {
-            const { data } = await equipmentCreateEquipment({
+            const { data } = await grindersCreateGrinder({
                 ...options,
                 ...fnOptions,
                 throwOnError: true
@@ -853,14 +853,14 @@ export const equipmentCreateEquipmentMutation = (options?: Partial<Options<Equip
 };
 
 /**
- * Delete Equipment
+ * Delete Grinder
  *
- * Delete a piece of equipment. Admin only; any brew that used it keeps its data, unlinked.
+ * Delete a grinder. Admin only; any brew or recipe that used it keeps its data, unlinked.
  */
-export const equipmentDeleteEquipmentMutation = (options?: Partial<Options<EquipmentDeleteEquipmentData>>): UseMutationOptions<EquipmentDeleteEquipmentResponse, EquipmentDeleteEquipmentError, Options<EquipmentDeleteEquipmentData>> => {
-    const mutationOptions: UseMutationOptions<EquipmentDeleteEquipmentResponse, EquipmentDeleteEquipmentError, Options<EquipmentDeleteEquipmentData>> = {
+export const grindersDeleteGrinderMutation = (options?: Partial<Options<GrindersDeleteGrinderData>>): UseMutationOptions<GrindersDeleteGrinderResponse, GrindersDeleteGrinderError, Options<GrindersDeleteGrinderData>> => {
+    const mutationOptions: UseMutationOptions<GrindersDeleteGrinderResponse, GrindersDeleteGrinderError, Options<GrindersDeleteGrinderData>> = {
         mutationFn: async (fnOptions) => {
-            const { data } = await equipmentDeleteEquipment({
+            const { data } = await grindersDeleteGrinder({
                 ...options,
                 ...fnOptions,
                 throwOnError: true
@@ -871,16 +871,16 @@ export const equipmentDeleteEquipmentMutation = (options?: Partial<Options<Equip
     return mutationOptions;
 };
 
-export const equipmentGetEquipmentQueryKey = (options: Options<EquipmentGetEquipmentData>) => createQueryKey('equipmentGetEquipment', options);
+export const grindersGetGrinderQueryKey = (options: Options<GrindersGetGrinderData>) => createQueryKey('grindersGetGrinder', options);
 
 /**
- * Get Equipment
+ * Get Grinder
  *
- * Get an equipment item by id. Any authenticated user.
+ * Get a grinder by id. Any authenticated user.
  */
-export const equipmentGetEquipmentOptions = (options: Options<EquipmentGetEquipmentData>) => queryOptions<EquipmentGetEquipmentResponse, EquipmentGetEquipmentError, EquipmentGetEquipmentResponse, ReturnType<typeof equipmentGetEquipmentQueryKey>>({
+export const grindersGetGrinderOptions = (options: Options<GrindersGetGrinderData>) => queryOptions<GrindersGetGrinderResponse, GrindersGetGrinderError, GrindersGetGrinderResponse, ReturnType<typeof grindersGetGrinderQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
-        const { data } = await equipmentGetEquipment({
+        const { data } = await grindersGetGrinder({
             ...options,
             ...queryKey[0],
             signal,
@@ -888,18 +888,18 @@ export const equipmentGetEquipmentOptions = (options: Options<EquipmentGetEquipm
         });
         return data;
     },
-    queryKey: equipmentGetEquipmentQueryKey(options)
+    queryKey: grindersGetGrinderQueryKey(options)
 });
 
 /**
- * Update Equipment
+ * Update Grinder
  *
- * Edit a piece of equipment (shared lookup data). Admin only.
+ * Edit a grinder (shared lookup data). Admin only.
  */
-export const equipmentUpdateEquipmentMutation = (options?: Partial<Options<EquipmentUpdateEquipmentData>>): UseMutationOptions<EquipmentUpdateEquipmentResponse, EquipmentUpdateEquipmentError, Options<EquipmentUpdateEquipmentData>> => {
-    const mutationOptions: UseMutationOptions<EquipmentUpdateEquipmentResponse, EquipmentUpdateEquipmentError, Options<EquipmentUpdateEquipmentData>> = {
+export const grindersUpdateGrinderMutation = (options?: Partial<Options<GrindersUpdateGrinderData>>): UseMutationOptions<GrindersUpdateGrinderResponse, GrindersUpdateGrinderError, Options<GrindersUpdateGrinderData>> => {
+    const mutationOptions: UseMutationOptions<GrindersUpdateGrinderResponse, GrindersUpdateGrinderError, Options<GrindersUpdateGrinderData>> = {
         mutationFn: async (fnOptions) => {
-            const { data } = await equipmentUpdateEquipment({
+            const { data } = await grindersUpdateGrinder({
                 ...options,
                 ...fnOptions,
                 throwOnError: true

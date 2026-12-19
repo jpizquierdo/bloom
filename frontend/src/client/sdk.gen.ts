@@ -2,7 +2,7 @@
 
 import { type Client, type ClientMeta, type Options as Options2, type RequestResult, type TDataShape, urlSearchParamsBodySerializer } from './client';
 import { client } from './client.gen';
-import type { ApiKeysCreateApiKeyData, ApiKeysCreateApiKeyErrors, ApiKeysCreateApiKeyResponses, ApiKeysListApiKeysData, ApiKeysListApiKeysResponses, ApiKeysRevokeApiKeyData, ApiKeysRevokeApiKeyErrors, ApiKeysRevokeApiKeyResponses, AuthLoginData, AuthLoginErrors, AuthLoginResponses, AuthOidcCallbackData, AuthOidcLoginData, AuthReadAuthConfigData, AuthReadAuthConfigResponses, AuthReadCurrentUserData, AuthReadCurrentUserResponses, AuthRecoverPasswordData, AuthRecoverPasswordErrors, AuthRecoverPasswordResponses, AuthResetPasswordData, AuthResetPasswordErrors, AuthResetPasswordResponses, BeansCreateBeanData, BeansCreateBeanErrors, BeansCreateBeanResponses, BeansDeleteBeanData, BeansDeleteBeanErrors, BeansDeleteBeanResponses, BeansGetBeanData, BeansGetBeanErrors, BeansGetBeanResponses, BeansListBeansData, BeansListBeansErrors, BeansListBeansResponses, BeansMergeBeanData, BeansMergeBeanErrors, BeansMergeBeanResponses, BeansUpdateBeanData, BeansUpdateBeanErrors, BeansUpdateBeanResponses, BrewMethodsCreateBrewMethodData, BrewMethodsCreateBrewMethodErrors, BrewMethodsCreateBrewMethodResponses, BrewMethodsDeleteBrewMethodData, BrewMethodsDeleteBrewMethodErrors, BrewMethodsDeleteBrewMethodResponses, BrewMethodsGetBrewMethodData, BrewMethodsGetBrewMethodErrors, BrewMethodsGetBrewMethodResponses, BrewMethodsListBrewMethodsData, BrewMethodsListBrewMethodsResponses, BrewMethodsUpdateBrewMethodData, BrewMethodsUpdateBrewMethodErrors, BrewMethodsUpdateBrewMethodResponses, BrewsCreateBrewData, BrewsCreateBrewErrors, BrewsCreateBrewResponses, BrewsDeleteBrewData, BrewsDeleteBrewErrors, BrewsDeleteBrewResponses, BrewsGetBrewData, BrewsGetBrewErrors, BrewsGetBrewResponses, BrewsListBrewsData, BrewsListBrewsErrors, BrewsListBrewsResponses, BrewsUpdateBrewData, BrewsUpdateBrewErrors, BrewsUpdateBrewResponses, EquipmentCreateEquipmentData, EquipmentCreateEquipmentErrors, EquipmentCreateEquipmentResponses, EquipmentDeleteEquipmentData, EquipmentDeleteEquipmentErrors, EquipmentDeleteEquipmentResponses, EquipmentGetEquipmentData, EquipmentGetEquipmentErrors, EquipmentGetEquipmentResponses, EquipmentListEquipmentData, EquipmentListEquipmentResponses, EquipmentUpdateEquipmentData, EquipmentUpdateEquipmentErrors, EquipmentUpdateEquipmentResponses, LotsCreateLotData, LotsCreateLotErrors, LotsCreateLotResponses, LotsDeleteLotData, LotsDeleteLotErrors, LotsDeleteLotResponses, LotsFindLotByCodeData, LotsFindLotByCodeErrors, LotsFindLotByCodeResponses, LotsFreezeLotData, LotsFreezeLotErrors, LotsFreezeLotResponses, LotsGetLotData, LotsGetLotErrors, LotsGetLotResponses, LotsListLotsData, LotsListLotsErrors, LotsListLotsResponses, LotsUpdateLotData, LotsUpdateLotErrors, LotsUpdateLotResponses, RecipesCreateBrewFromRecipeData, RecipesCreateBrewFromRecipeErrors, RecipesCreateBrewFromRecipeResponses, RecipesCreateRecipeData, RecipesCreateRecipeErrors, RecipesCreateRecipeResponses, RecipesDeleteRecipeData, RecipesDeleteRecipeErrors, RecipesDeleteRecipeResponses, RecipesFavoriteRecipeData, RecipesFavoriteRecipeErrors, RecipesFavoriteRecipeResponses, RecipesGetRecipeData, RecipesGetRecipeErrors, RecipesGetRecipeResponses, RecipesListRecipesData, RecipesListRecipesErrors, RecipesListRecipesResponses, RecipesUnfavoriteRecipeData, RecipesUnfavoriteRecipeErrors, RecipesUnfavoriteRecipeResponses, RecipesUpdateRecipeData, RecipesUpdateRecipeErrors, RecipesUpdateRecipeResponses, RoastersCreateRoasterData, RoastersCreateRoasterErrors, RoastersCreateRoasterResponses, RoastersDeleteRoasterData, RoastersDeleteRoasterErrors, RoastersDeleteRoasterResponses, RoastersGetRoasterData, RoastersGetRoasterErrors, RoastersGetRoasterResponses, RoastersListRoastersData, RoastersListRoastersResponses, RoastersMergeRoasterData, RoastersMergeRoasterErrors, RoastersMergeRoasterResponses, RoastersUpdateRoasterData, RoastersUpdateRoasterErrors, RoastersUpdateRoasterResponses, SystemHealthData, SystemHealthResponses, TastingsCreateTastingData, TastingsCreateTastingErrors, TastingsCreateTastingResponses, TastingsDeleteTastingData, TastingsDeleteTastingErrors, TastingsDeleteTastingResponses, TastingsGetTastingData, TastingsGetTastingErrors, TastingsGetTastingResponses, TastingsListAllTastingsData, TastingsListAllTastingsErrors, TastingsListAllTastingsResponses, TastingsListTastingsData, TastingsListTastingsErrors, TastingsListTastingsResponses, TastingsUpdateTastingData, TastingsUpdateTastingErrors, TastingsUpdateTastingResponses, UsersCreateUserData, UsersCreateUserErrors, UsersCreateUserResponses, UsersListUsersData, UsersListUsersResponses, UsersUpdateUserData, UsersUpdateUserErrors, UsersUpdateUserResponses } from './types.gen';
+import type { ApiKeysCreateApiKeyData, ApiKeysCreateApiKeyErrors, ApiKeysCreateApiKeyResponses, ApiKeysListApiKeysData, ApiKeysListApiKeysResponses, ApiKeysRevokeApiKeyData, ApiKeysRevokeApiKeyErrors, ApiKeysRevokeApiKeyResponses, AuthLoginData, AuthLoginErrors, AuthLoginResponses, AuthOidcCallbackData, AuthOidcLoginData, AuthReadAuthConfigData, AuthReadAuthConfigResponses, AuthReadCurrentUserData, AuthReadCurrentUserResponses, AuthRecoverPasswordData, AuthRecoverPasswordErrors, AuthRecoverPasswordResponses, AuthResetPasswordData, AuthResetPasswordErrors, AuthResetPasswordResponses, BeansCreateBeanData, BeansCreateBeanErrors, BeansCreateBeanResponses, BeansDeleteBeanData, BeansDeleteBeanErrors, BeansDeleteBeanResponses, BeansGetBeanData, BeansGetBeanErrors, BeansGetBeanResponses, BeansListBeansData, BeansListBeansErrors, BeansListBeansResponses, BeansMergeBeanData, BeansMergeBeanErrors, BeansMergeBeanResponses, BeansUpdateBeanData, BeansUpdateBeanErrors, BeansUpdateBeanResponses, BrewMethodsCreateBrewMethodData, BrewMethodsCreateBrewMethodErrors, BrewMethodsCreateBrewMethodResponses, BrewMethodsDeleteBrewMethodData, BrewMethodsDeleteBrewMethodErrors, BrewMethodsDeleteBrewMethodResponses, BrewMethodsGetBrewMethodData, BrewMethodsGetBrewMethodErrors, BrewMethodsGetBrewMethodResponses, BrewMethodsListBrewMethodsData, BrewMethodsListBrewMethodsResponses, BrewMethodsUpdateBrewMethodData, BrewMethodsUpdateBrewMethodErrors, BrewMethodsUpdateBrewMethodResponses, BrewsCreateBrewData, BrewsCreateBrewErrors, BrewsCreateBrewResponses, BrewsDeleteBrewData, BrewsDeleteBrewErrors, BrewsDeleteBrewResponses, BrewsGetBrewData, BrewsGetBrewErrors, BrewsGetBrewResponses, BrewsListBrewsData, BrewsListBrewsErrors, BrewsListBrewsResponses, BrewsUpdateBrewData, BrewsUpdateBrewErrors, BrewsUpdateBrewResponses, GrindersCreateGrinderData, GrindersCreateGrinderErrors, GrindersCreateGrinderResponses, GrindersDeleteGrinderData, GrindersDeleteGrinderErrors, GrindersDeleteGrinderResponses, GrindersGetGrinderData, GrindersGetGrinderErrors, GrindersGetGrinderResponses, GrindersListGrindersData, GrindersListGrindersResponses, GrindersUpdateGrinderData, GrindersUpdateGrinderErrors, GrindersUpdateGrinderResponses, LotsCreateLotData, LotsCreateLotErrors, LotsCreateLotResponses, LotsDeleteLotData, LotsDeleteLotErrors, LotsDeleteLotResponses, LotsFindLotByCodeData, LotsFindLotByCodeErrors, LotsFindLotByCodeResponses, LotsFreezeLotData, LotsFreezeLotErrors, LotsFreezeLotResponses, LotsGetLotData, LotsGetLotErrors, LotsGetLotResponses, LotsListLotsData, LotsListLotsErrors, LotsListLotsResponses, LotsUpdateLotData, LotsUpdateLotErrors, LotsUpdateLotResponses, RecipesCreateBrewFromRecipeData, RecipesCreateBrewFromRecipeErrors, RecipesCreateBrewFromRecipeResponses, RecipesCreateRecipeData, RecipesCreateRecipeErrors, RecipesCreateRecipeResponses, RecipesDeleteRecipeData, RecipesDeleteRecipeErrors, RecipesDeleteRecipeResponses, RecipesFavoriteRecipeData, RecipesFavoriteRecipeErrors, RecipesFavoriteRecipeResponses, RecipesGetRecipeData, RecipesGetRecipeErrors, RecipesGetRecipeResponses, RecipesListRecipesData, RecipesListRecipesErrors, RecipesListRecipesResponses, RecipesUnfavoriteRecipeData, RecipesUnfavoriteRecipeErrors, RecipesUnfavoriteRecipeResponses, RecipesUpdateRecipeData, RecipesUpdateRecipeErrors, RecipesUpdateRecipeResponses, RoastersCreateRoasterData, RoastersCreateRoasterErrors, RoastersCreateRoasterResponses, RoastersDeleteRoasterData, RoastersDeleteRoasterErrors, RoastersDeleteRoasterResponses, RoastersGetRoasterData, RoastersGetRoasterErrors, RoastersGetRoasterResponses, RoastersListRoastersData, RoastersListRoastersResponses, RoastersMergeRoasterData, RoastersMergeRoasterErrors, RoastersMergeRoasterResponses, RoastersUpdateRoasterData, RoastersUpdateRoasterErrors, RoastersUpdateRoasterResponses, SystemHealthData, SystemHealthResponses, TastingsCreateTastingData, TastingsCreateTastingErrors, TastingsCreateTastingResponses, TastingsDeleteTastingData, TastingsDeleteTastingErrors, TastingsDeleteTastingResponses, TastingsGetTastingData, TastingsGetTastingErrors, TastingsGetTastingResponses, TastingsListAllTastingsData, TastingsListAllTastingsErrors, TastingsListAllTastingsResponses, TastingsListTastingsData, TastingsListTastingsErrors, TastingsListTastingsResponses, TastingsUpdateTastingData, TastingsUpdateTastingErrors, TastingsUpdateTastingResponses, UsersCreateUserData, UsersCreateUserErrors, UsersCreateUserResponses, UsersListUsersData, UsersListUsersResponses, UsersUpdateUserData, UsersUpdateUserErrors, UsersUpdateUserResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -523,24 +523,24 @@ export const brewMethodsUpdateBrewMethod = <ThrowOnError extends boolean = false
 });
 
 /**
- * List Equipment
+ * List Grinders
  *
- * List all equipment (grinders, machines, kettles…). Any authenticated user.
+ * List all grinders. Any authenticated user.
  */
-export const equipmentListEquipment = <ThrowOnError extends boolean = false>(options?: Options<EquipmentListEquipmentData, ThrowOnError>): RequestResult<EquipmentListEquipmentResponses, unknown, ThrowOnError> => (options?.client ?? client).get<EquipmentListEquipmentResponses, unknown, ThrowOnError>({
+export const grindersListGrinders = <ThrowOnError extends boolean = false>(options?: Options<GrindersListGrindersData, ThrowOnError>): RequestResult<GrindersListGrindersResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GrindersListGrindersResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/equipment',
+    url: '/api/v1/grinders',
     ...options
 });
 
 /**
- * Create Equipment
+ * Create Grinder
  *
- * Register a piece of equipment (shared lookup data). Admin only.
+ * Register a grinder (shared lookup data). Admin only.
  */
-export const equipmentCreateEquipment = <ThrowOnError extends boolean = false>(options: Options<EquipmentCreateEquipmentData, ThrowOnError>): RequestResult<EquipmentCreateEquipmentResponses, EquipmentCreateEquipmentErrors, ThrowOnError> => (options.client ?? client).post<EquipmentCreateEquipmentResponses, EquipmentCreateEquipmentErrors, ThrowOnError>({
+export const grindersCreateGrinder = <ThrowOnError extends boolean = false>(options: Options<GrindersCreateGrinderData, ThrowOnError>): RequestResult<GrindersCreateGrinderResponses, GrindersCreateGrinderErrors, ThrowOnError> => (options.client ?? client).post<GrindersCreateGrinderResponses, GrindersCreateGrinderErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/equipment',
+    url: '/api/v1/grinders',
     ...options,
     headers: {
         'Content-Type': 'application/json',
@@ -549,35 +549,35 @@ export const equipmentCreateEquipment = <ThrowOnError extends boolean = false>(o
 });
 
 /**
- * Delete Equipment
+ * Delete Grinder
  *
- * Delete a piece of equipment. Admin only; any brew that used it keeps its data, unlinked.
+ * Delete a grinder. Admin only; any brew or recipe that used it keeps its data, unlinked.
  */
-export const equipmentDeleteEquipment = <ThrowOnError extends boolean = false>(options: Options<EquipmentDeleteEquipmentData, ThrowOnError>): RequestResult<EquipmentDeleteEquipmentResponses, EquipmentDeleteEquipmentErrors, ThrowOnError> => (options.client ?? client).delete<EquipmentDeleteEquipmentResponses, EquipmentDeleteEquipmentErrors, ThrowOnError>({
+export const grindersDeleteGrinder = <ThrowOnError extends boolean = false>(options: Options<GrindersDeleteGrinderData, ThrowOnError>): RequestResult<GrindersDeleteGrinderResponses, GrindersDeleteGrinderErrors, ThrowOnError> => (options.client ?? client).delete<GrindersDeleteGrinderResponses, GrindersDeleteGrinderErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/equipment/{equipment_id}',
+    url: '/api/v1/grinders/{grinder_id}',
     ...options
 });
 
 /**
- * Get Equipment
+ * Get Grinder
  *
- * Get an equipment item by id. Any authenticated user.
+ * Get a grinder by id. Any authenticated user.
  */
-export const equipmentGetEquipment = <ThrowOnError extends boolean = false>(options: Options<EquipmentGetEquipmentData, ThrowOnError>): RequestResult<EquipmentGetEquipmentResponses, EquipmentGetEquipmentErrors, ThrowOnError> => (options.client ?? client).get<EquipmentGetEquipmentResponses, EquipmentGetEquipmentErrors, ThrowOnError>({
+export const grindersGetGrinder = <ThrowOnError extends boolean = false>(options: Options<GrindersGetGrinderData, ThrowOnError>): RequestResult<GrindersGetGrinderResponses, GrindersGetGrinderErrors, ThrowOnError> => (options.client ?? client).get<GrindersGetGrinderResponses, GrindersGetGrinderErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/equipment/{equipment_id}',
+    url: '/api/v1/grinders/{grinder_id}',
     ...options
 });
 
 /**
- * Update Equipment
+ * Update Grinder
  *
- * Edit a piece of equipment (shared lookup data). Admin only.
+ * Edit a grinder (shared lookup data). Admin only.
  */
-export const equipmentUpdateEquipment = <ThrowOnError extends boolean = false>(options: Options<EquipmentUpdateEquipmentData, ThrowOnError>): RequestResult<EquipmentUpdateEquipmentResponses, EquipmentUpdateEquipmentErrors, ThrowOnError> => (options.client ?? client).patch<EquipmentUpdateEquipmentResponses, EquipmentUpdateEquipmentErrors, ThrowOnError>({
+export const grindersUpdateGrinder = <ThrowOnError extends boolean = false>(options: Options<GrindersUpdateGrinderData, ThrowOnError>): RequestResult<GrindersUpdateGrinderResponses, GrindersUpdateGrinderErrors, ThrowOnError> => (options.client ?? client).patch<GrindersUpdateGrinderResponses, GrindersUpdateGrinderErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/equipment/{equipment_id}',
+    url: '/api/v1/grinders/{grinder_id}',
     ...options,
     headers: {
         'Content-Type': 'application/json',

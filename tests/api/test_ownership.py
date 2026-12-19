@@ -130,6 +130,6 @@ def test_delete_bean_cascades(client, alice_headers, alice_stack):
 def test_lookups_readable_by_any_user_writable_only_by_admin(client, alice_headers, lookups):
     # Any authenticated user can read.
     assert client.get("/brew-methods", headers=alice_headers).status_code == 200
-    assert client.get("/equipment", headers=alice_headers).status_code == 200
+    assert client.get("/grinders", headers=alice_headers).status_code == 200
     # Only admins can write.
     assert client.post("/brew-methods", headers=alice_headers, json={"name": "Chemex", "category": "pourover"}).status_code == 403

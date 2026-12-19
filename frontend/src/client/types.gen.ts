@@ -977,7 +977,7 @@ export type BrewCreate = {
     /**
      * Grinder Id
      *
-     * Grinder used (equipment id).
+     * Grinder used (grinder id).
      */
     grinder_id?: number | null;
     /**
@@ -1063,7 +1063,7 @@ export type BrewFromRecipeCreate = {
     /**
      * Grinder Id
      *
-     * Grinder to use (equipment id).
+     * Grinder to use (grinder id).
      */
     grinder_id?: number | null;
     /**
@@ -1237,7 +1237,7 @@ export type BrewRead = {
     /**
      * Grinder Id
      *
-     * Grinder used (equipment id).
+     * Grinder used (grinder id).
      */
     grinder_id?: number | null;
     /**
@@ -1360,7 +1360,7 @@ export type BrewUpdate = {
     /**
      * Grinder Id
      *
-     * Grinder used (equipment id).
+     * Grinder used (grinder id).
      */
     grinder_id?: number | null;
     /**
@@ -1426,15 +1426,29 @@ export type BrewUpdate = {
 };
 
 /**
- * EquipmentCreate
+ * ExtractionDiagnosticsRead
+ *
+ * Where the brew sits on the brewing control chart.
  */
-export type EquipmentCreate = {
+export type ExtractionDiagnosticsRead = {
     /**
-     * Type
+     * Strength
      *
-     * Kind of equipment.
+     * TDS band: below / within / above target.
      */
-    type: 'grinder' | 'espresso_machine' | 'kettle' | 'other';
+    strength: string | null;
+    /**
+     * Extraction
+     *
+     * Extraction-yield band: below / within / above target.
+     */
+    extraction: string | null;
+};
+
+/**
+ * GrinderCreate
+ */
+export type GrinderCreate = {
     /**
      * Name
      *
@@ -1456,17 +1470,13 @@ export type EquipmentCreate = {
 };
 
 /**
- * EquipmentRead
+ * GrinderRead
  */
-export type EquipmentRead = {
+export type GrinderRead = {
     /**
      * Id
      */
     id: number;
-    /**
-     * Type
-     */
-    type: string;
     /**
      * Name
      */
@@ -1486,17 +1496,11 @@ export type EquipmentRead = {
 };
 
 /**
- * EquipmentUpdate
+ * GrinderUpdate
  *
  * Partial update; only provided fields are applied (PATCH semantics).
  */
-export type EquipmentUpdate = {
-    /**
-     * Type
-     *
-     * Kind of equipment.
-     */
-    type?: 'grinder' | 'espresso_machine' | 'kettle' | 'other' | null;
+export type GrinderUpdate = {
     /**
      * Name
      *
@@ -1515,26 +1519,6 @@ export type EquipmentUpdate = {
      * Free-form notes; null clears them.
      */
     notes?: string | null;
-};
-
-/**
- * ExtractionDiagnosticsRead
- *
- * Where the brew sits on the brewing control chart.
- */
-export type ExtractionDiagnosticsRead = {
-    /**
-     * Strength
-     *
-     * TDS band: below / within / above target.
-     */
-    strength: string | null;
-    /**
-     * Extraction
-     *
-     * Extraction-yield band: below / within / above target.
-     */
-    extraction: string | null;
 };
 
 /**
@@ -1566,7 +1550,7 @@ export type RecipeCreate = {
     /**
      * Grinder Id
      *
-     * Grinder to use (equipment id).
+     * Grinder to use (grinder id).
      */
     grinder_id?: number | null;
     /**
@@ -1638,7 +1622,7 @@ export type RecipeRead = {
     /**
      * Grinder Id
      *
-     * Grinder to use (equipment id).
+     * Grinder to use (grinder id).
      */
     grinder_id?: number | null;
     /**
@@ -1742,7 +1726,7 @@ export type RecipeUpdate = {
     /**
      * Grinder Id
      *
-     * Grinder to use (equipment id).
+     * Grinder to use (grinder id).
      */
     grinder_id?: number | null;
     /**
@@ -3345,138 +3329,138 @@ export type BrewMethodsUpdateBrewMethodResponses = {
 
 export type BrewMethodsUpdateBrewMethodResponse = BrewMethodsUpdateBrewMethodResponses[keyof BrewMethodsUpdateBrewMethodResponses];
 
-export type EquipmentListEquipmentData = {
+export type GrindersListGrindersData = {
     body?: never;
     path?: never;
     query?: never;
-    url: '/api/v1/equipment';
+    url: '/api/v1/grinders';
 };
 
-export type EquipmentListEquipmentResponses = {
+export type GrindersListGrindersResponses = {
     /**
-     * Response Equipment-List Equipment
+     * Response Grinders-List Grinders
      *
      * Successful Response
      */
-    200: Array<EquipmentRead>;
+    200: Array<GrinderRead>;
 };
 
-export type EquipmentListEquipmentResponse = EquipmentListEquipmentResponses[keyof EquipmentListEquipmentResponses];
+export type GrindersListGrindersResponse = GrindersListGrindersResponses[keyof GrindersListGrindersResponses];
 
-export type EquipmentCreateEquipmentData = {
-    body: EquipmentCreate;
+export type GrindersCreateGrinderData = {
+    body: GrinderCreate;
     path?: never;
     query?: never;
-    url: '/api/v1/equipment';
+    url: '/api/v1/grinders';
 };
 
-export type EquipmentCreateEquipmentErrors = {
+export type GrindersCreateGrinderErrors = {
     /**
      * Validation Error
      */
     422: HttpValidationError;
 };
 
-export type EquipmentCreateEquipmentError = EquipmentCreateEquipmentErrors[keyof EquipmentCreateEquipmentErrors];
+export type GrindersCreateGrinderError = GrindersCreateGrinderErrors[keyof GrindersCreateGrinderErrors];
 
-export type EquipmentCreateEquipmentResponses = {
+export type GrindersCreateGrinderResponses = {
     /**
      * Successful Response
      */
-    201: EquipmentRead;
+    201: GrinderRead;
 };
 
-export type EquipmentCreateEquipmentResponse = EquipmentCreateEquipmentResponses[keyof EquipmentCreateEquipmentResponses];
+export type GrindersCreateGrinderResponse = GrindersCreateGrinderResponses[keyof GrindersCreateGrinderResponses];
 
-export type EquipmentDeleteEquipmentData = {
+export type GrindersDeleteGrinderData = {
     body?: never;
     path: {
         /**
-         * Equipment Id
+         * Grinder Id
          */
-        equipment_id: number;
+        grinder_id: number;
     };
     query?: never;
-    url: '/api/v1/equipment/{equipment_id}';
+    url: '/api/v1/grinders/{grinder_id}';
 };
 
-export type EquipmentDeleteEquipmentErrors = {
+export type GrindersDeleteGrinderErrors = {
     /**
      * Validation Error
      */
     422: HttpValidationError;
 };
 
-export type EquipmentDeleteEquipmentError = EquipmentDeleteEquipmentErrors[keyof EquipmentDeleteEquipmentErrors];
+export type GrindersDeleteGrinderError = GrindersDeleteGrinderErrors[keyof GrindersDeleteGrinderErrors];
 
-export type EquipmentDeleteEquipmentResponses = {
+export type GrindersDeleteGrinderResponses = {
     /**
      * Successful Response
      */
     204: void;
 };
 
-export type EquipmentDeleteEquipmentResponse = EquipmentDeleteEquipmentResponses[keyof EquipmentDeleteEquipmentResponses];
+export type GrindersDeleteGrinderResponse = GrindersDeleteGrinderResponses[keyof GrindersDeleteGrinderResponses];
 
-export type EquipmentGetEquipmentData = {
+export type GrindersGetGrinderData = {
     body?: never;
     path: {
         /**
-         * Equipment Id
+         * Grinder Id
          */
-        equipment_id: number;
+        grinder_id: number;
     };
     query?: never;
-    url: '/api/v1/equipment/{equipment_id}';
+    url: '/api/v1/grinders/{grinder_id}';
 };
 
-export type EquipmentGetEquipmentErrors = {
+export type GrindersGetGrinderErrors = {
     /**
      * Validation Error
      */
     422: HttpValidationError;
 };
 
-export type EquipmentGetEquipmentError = EquipmentGetEquipmentErrors[keyof EquipmentGetEquipmentErrors];
+export type GrindersGetGrinderError = GrindersGetGrinderErrors[keyof GrindersGetGrinderErrors];
 
-export type EquipmentGetEquipmentResponses = {
+export type GrindersGetGrinderResponses = {
     /**
      * Successful Response
      */
-    200: EquipmentRead;
+    200: GrinderRead;
 };
 
-export type EquipmentGetEquipmentResponse = EquipmentGetEquipmentResponses[keyof EquipmentGetEquipmentResponses];
+export type GrindersGetGrinderResponse = GrindersGetGrinderResponses[keyof GrindersGetGrinderResponses];
 
-export type EquipmentUpdateEquipmentData = {
-    body: EquipmentUpdate;
+export type GrindersUpdateGrinderData = {
+    body: GrinderUpdate;
     path: {
         /**
-         * Equipment Id
+         * Grinder Id
          */
-        equipment_id: number;
+        grinder_id: number;
     };
     query?: never;
-    url: '/api/v1/equipment/{equipment_id}';
+    url: '/api/v1/grinders/{grinder_id}';
 };
 
-export type EquipmentUpdateEquipmentErrors = {
+export type GrindersUpdateGrinderErrors = {
     /**
      * Validation Error
      */
     422: HttpValidationError;
 };
 
-export type EquipmentUpdateEquipmentError = EquipmentUpdateEquipmentErrors[keyof EquipmentUpdateEquipmentErrors];
+export type GrindersUpdateGrinderError = GrindersUpdateGrinderErrors[keyof GrindersUpdateGrinderErrors];
 
-export type EquipmentUpdateEquipmentResponses = {
+export type GrindersUpdateGrinderResponses = {
     /**
      * Successful Response
      */
-    200: EquipmentRead;
+    200: GrinderRead;
 };
 
-export type EquipmentUpdateEquipmentResponse = EquipmentUpdateEquipmentResponses[keyof EquipmentUpdateEquipmentResponses];
+export type GrindersUpdateGrinderResponse = GrindersUpdateGrinderResponses[keyof GrindersUpdateGrinderResponses];
 
 export type RecipesListRecipesData = {
     body?: never;

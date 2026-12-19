@@ -17,7 +17,7 @@ import { Route as SignupRouteImport } from './routes/signup'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppApiKeysRouteImport } from './routes/_app/api-keys'
 import { Route as AppBrewMethodsRouteImport } from './routes/_app/brew-methods'
-import { Route as AppEquipmentRouteImport } from './routes/_app/equipment'
+import { Route as AppGrindersRouteImport } from './routes/_app/grinders'
 import { Route as AppTastingsRouteImport } from './routes/_app/tastings'
 import { Route as AppUsersRouteImport } from './routes/_app/users'
 import { Route as AppBeansIndexRouteImport } from './routes/_app/beans/index'
@@ -66,9 +66,9 @@ const AppBrewMethodsRoute = AppBrewMethodsRouteImport.update({
   path: '/brew-methods',
   getParentRoute: () => AppRoute,
 } as any)
-const AppEquipmentRoute = AppEquipmentRouteImport.update({
-  id: '/equipment',
-  path: '/equipment',
+const AppGrindersRoute = AppGrindersRouteImport.update({
+  id: '/grinders',
+  path: '/grinders',
   getParentRoute: () => AppRoute,
 } as any)
 const AppTastingsRoute = AppTastingsRouteImport.update({
@@ -120,7 +120,7 @@ export interface FileRoutesByFullPath {
   '/signup': typeof SignupRoute
   '/api-keys': typeof AppApiKeysRoute
   '/brew-methods': typeof AppBrewMethodsRoute
-  '/equipment': typeof AppEquipmentRoute
+  '/grinders': typeof AppGrindersRoute
   '/tastings': typeof AppTastingsRoute
   '/users': typeof AppUsersRoute
   '/beans/$beanId': typeof AppBeansBeanIdRoute
@@ -137,7 +137,7 @@ export interface FileRoutesByTo {
   '/signup': typeof SignupRoute
   '/api-keys': typeof AppApiKeysRoute
   '/brew-methods': typeof AppBrewMethodsRoute
-  '/equipment': typeof AppEquipmentRoute
+  '/grinders': typeof AppGrindersRoute
   '/tastings': typeof AppTastingsRoute
   '/users': typeof AppUsersRoute
   '/': typeof AppIndexRoute
@@ -157,7 +157,7 @@ export interface FileRoutesById {
   '/signup': typeof SignupRoute
   '/_app/api-keys': typeof AppApiKeysRoute
   '/_app/brew-methods': typeof AppBrewMethodsRoute
-  '/_app/equipment': typeof AppEquipmentRoute
+  '/_app/grinders': typeof AppGrindersRoute
   '/_app/tastings': typeof AppTastingsRoute
   '/_app/users': typeof AppUsersRoute
   '/_app/': typeof AppIndexRoute
@@ -178,7 +178,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/api-keys'
     | '/brew-methods'
-    | '/equipment'
+    | '/grinders'
     | '/tastings'
     | '/users'
     | '/beans/$beanId'
@@ -195,7 +195,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/api-keys'
     | '/brew-methods'
-    | '/equipment'
+    | '/grinders'
     | '/tastings'
     | '/users'
     | '/'
@@ -214,7 +214,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/_app/api-keys'
     | '/_app/brew-methods'
-    | '/_app/equipment'
+    | '/_app/grinders'
     | '/_app/tastings'
     | '/_app/users'
     | '/_app/'
@@ -292,11 +292,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppBrewMethodsRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/equipment': {
-      id: '/_app/equipment'
-      path: '/equipment'
-      fullPath: '/equipment'
-      preLoaderRoute: typeof AppEquipmentRouteImport
+    '/_app/grinders': {
+      id: '/_app/grinders'
+      path: '/grinders'
+      fullPath: '/grinders'
+      preLoaderRoute: typeof AppGrindersRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/tastings': {
@@ -361,7 +361,7 @@ declare module '@tanstack/react-router' {
 interface AppRouteChildren {
   AppApiKeysRoute: typeof AppApiKeysRoute
   AppBrewMethodsRoute: typeof AppBrewMethodsRoute
-  AppEquipmentRoute: typeof AppEquipmentRoute
+  AppGrindersRoute: typeof AppGrindersRoute
   AppTastingsRoute: typeof AppTastingsRoute
   AppUsersRoute: typeof AppUsersRoute
   AppIndexRoute: typeof AppIndexRoute
@@ -376,7 +376,7 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppApiKeysRoute: AppApiKeysRoute,
   AppBrewMethodsRoute: AppBrewMethodsRoute,
-  AppEquipmentRoute: AppEquipmentRoute,
+  AppGrindersRoute: AppGrindersRoute,
   AppTastingsRoute: AppTastingsRoute,
   AppUsersRoute: AppUsersRoute,
   AppIndexRoute: AppIndexRoute,

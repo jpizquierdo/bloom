@@ -44,8 +44,6 @@ export const FREEZING_STORAGE_TYPES = [
 
 export const BREW_CATEGORIES = ["espresso", "pourover", "immersion", "moka"] as const
 
-export const EQUIPMENT_TYPES = ["grinder", "espresso_machine", "kettle", "other"] as const
-
 export const TASTING_SCORES = [
   "aroma",
   "acidity",

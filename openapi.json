@@ -1697,14 +1697,14 @@
         }
       }
     },
-    "/api/v1/equipment": {
+    "/api/v1/grinders": {
       "get": {
         "tags": [
-          "equipment"
+          "grinders"
         ],
-        "summary": "List Equipment",
-        "description": "List all equipment (grinders, machines, kettles\u2026). Any authenticated user.",
-        "operationId": "equipment-list_equipment",
+        "summary": "List Grinders",
+        "description": "List all grinders. Any authenticated user.",
+        "operationId": "grinders-list_grinders",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -1712,10 +1712,10 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/EquipmentRead"
+                    "$ref": "#/components/schemas/GrinderRead"
                   },
                   "type": "array",
-                  "title": "Response Equipment-List Equipment"
+                  "title": "Response Grinders-List Grinders"
                 }
               }
             }
@@ -1729,16 +1729,16 @@
       },
       "post": {
         "tags": [
-          "equipment"
+          "grinders"
         ],
-        "summary": "Create Equipment",
-        "description": "Register a piece of equipment (shared lookup data). Admin only.",
-        "operationId": "equipment-create_equipment",
+        "summary": "Create Grinder",
+        "description": "Register a grinder (shared lookup data). Admin only.",
+        "operationId": "grinders-create_grinder",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/EquipmentCreate"
+                "$ref": "#/components/schemas/GrinderCreate"
               }
             }
           },
@@ -1750,7 +1750,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EquipmentRead"
+                  "$ref": "#/components/schemas/GrinderRead"
                 }
               }
             }
@@ -1773,14 +1773,14 @@
         ]
       }
     },
-    "/api/v1/equipment/{equipment_id}": {
+    "/api/v1/grinders/{grinder_id}": {
       "get": {
         "tags": [
-          "equipment"
+          "grinders"
         ],
-        "summary": "Get Equipment",
-        "description": "Get an equipment item by id. Any authenticated user.",
-        "operationId": "equipment-get_equipment",
+        "summary": "Get Grinder",
+        "description": "Get a grinder by id. Any authenticated user.",
+        "operationId": "grinders-get_grinder",
         "security": [
           {
             "OAuth2PasswordBearer": []
@@ -1788,12 +1788,12 @@
         ],
         "parameters": [
           {
-            "name": "equipment_id",
+            "name": "grinder_id",
             "in": "path",
             "required": true,
             "schema": {
               "type": "integer",
-              "title": "Equipment Id"
+              "title": "Grinder Id"
             }
           }
         ],
@@ -1803,7 +1803,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EquipmentRead"
+                  "$ref": "#/components/schemas/GrinderRead"
                 }
               }
             }
@@ -1822,11 +1822,11 @@
       },
       "patch": {
         "tags": [
-          "equipment"
+          "grinders"
         ],
-        "summary": "Update Equipment",
-        "description": "Edit a piece of equipment (shared lookup data). Admin only.",
-        "operationId": "equipment-update_equipment",
+        "summary": "Update Grinder",
+        "description": "Edit a grinder (shared lookup data). Admin only.",
+        "operationId": "grinders-update_grinder",
         "security": [
           {
             "OAuth2PasswordBearer": []
@@ -1834,12 +1834,12 @@
         ],
         "parameters": [
           {
-            "name": "equipment_id",
+            "name": "grinder_id",
             "in": "path",
             "required": true,
             "schema": {
               "type": "integer",
-              "title": "Equipment Id"
+              "title": "Grinder Id"
             }
           }
         ],
@@ -1848,7 +1848,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/EquipmentUpdate"
+                "$ref": "#/components/schemas/GrinderUpdate"
               }
             }
           }
@@ -1859,7 +1859,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EquipmentRead"
+                  "$ref": "#/components/schemas/GrinderRead"
                 }
               }
             }
@@ -1878,11 +1878,11 @@
       },
       "delete": {
         "tags": [
-          "equipment"
+          "grinders"
         ],
-        "summary": "Delete Equipment",
-        "description": "Delete a piece of equipment. Admin only; any brew that used it keeps its data, unlinked.",
-        "operationId": "equipment-delete_equipment",
+        "summary": "Delete Grinder",
+        "description": "Delete a grinder. Admin only; any brew or recipe that used it keeps its data, unlinked.",
+        "operationId": "grinders-delete_grinder",
         "security": [
           {
             "OAuth2PasswordBearer": []
@@ -1890,12 +1890,12 @@
         ],
         "parameters": [
           {
-            "name": "equipment_id",
+            "name": "grinder_id",
             "in": "path",
             "required": true,
             "schema": {
               "type": "integer",
-              "title": "Equipment Id"
+              "title": "Grinder Id"
             }
           }
         ],
@@ -5287,7 +5287,7 @@
               }
             ],
             "title": "Grinder Id",
-            "description": "Grinder used (equipment id).",
+            "description": "Grinder used (grinder id).",
             "examples": [
               1
             ]
@@ -5513,7 +5513,7 @@
               }
             ],
             "title": "Grinder Id",
-            "description": "Grinder to use (equipment id).",
+            "description": "Grinder to use (grinder id).",
             "examples": [
               1
             ]
@@ -5937,7 +5937,7 @@
               }
             ],
             "title": "Grinder Id",
-            "description": "Grinder used (equipment id).",
+            "description": "Grinder used (grinder id).",
             "examples": [
               1
             ]
@@ -6236,7 +6236,7 @@
               }
             ],
             "title": "Grinder Id",
-            "description": "Grinder used (equipment id).",
+            "description": "Grinder used (grinder id).",
             "examples": [
               1
             ]
@@ -6433,22 +6433,49 @@
         "title": "BrewUpdate",
         "description": "Partial update. bean_id/method_id are immutable after creation."
       },
-      "EquipmentCreate": {
+      "ExtractionDiagnosticsRead": {
         "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "grinder",
-              "espresso_machine",
-              "kettle",
-              "other"
+          "strength": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
             ],
-            "title": "Type",
-            "description": "Kind of equipment.",
+            "title": "Strength",
+            "description": "TDS band: below / within / above target.",
             "examples": [
-              "grinder"
+              "within"
             ]
           },
+          "extraction": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Extraction",
+            "description": "Extraction-yield band: below / within / above target.",
+            "examples": [
+              "above"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "strength",
+          "extraction"
+        ],
+        "title": "ExtractionDiagnosticsRead",
+        "description": "Where the brew sits on the brewing control chart."
+      },
+      "GrinderCreate": {
+        "properties": {
           "name": {
             "type": "string",
             "minLength": 1,
@@ -6491,25 +6518,17 @@
         },
         "type": "object",
         "required": [
-          "type",
           "name"
         ],
-        "title": "EquipmentCreate"
+        "title": "GrinderCreate"
       },
-      "EquipmentRead": {
+      "GrinderRead": {
         "properties": {
           "id": {
             "type": "integer",
             "title": "Id",
             "examples": [
               1
-            ]
-          },
-          "type": {
-            "type": "string",
-            "title": "Type",
-            "examples": [
-              "grinder"
             ]
           },
           "name": {
@@ -6559,37 +6578,15 @@
         "type": "object",
         "required": [
           "id",
-          "type",
           "name",
           "brand",
           "notes",
           "created_at"
         ],
-        "title": "EquipmentRead"
+        "title": "GrinderRead"
       },
-      "EquipmentUpdate": {
+      "GrinderUpdate": {
         "properties": {
-          "type": {
-            "anyOf": [
-              {
-                "type": "string",
-                "enum": [
-                  "grinder",
-                  "espresso_machine",
-                  "kettle",
-                  "other"
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Type",
-            "description": "Kind of equipment.",
-            "examples": [
-              "grinder"
-            ]
-          },
           "name": {
             "anyOf": [
               {
@@ -6638,49 +6635,8 @@
           }
         },
         "type": "object",
-        "title": "EquipmentUpdate",
+        "title": "GrinderUpdate",
         "description": "Partial update; only provided fields are applied (PATCH semantics)."
-      },
-      "ExtractionDiagnosticsRead": {
-        "properties": {
-          "strength": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Strength",
-            "description": "TDS band: below / within / above target.",
-            "examples": [
-              "within"
-            ]
-          },
-          "extraction": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Extraction",
-            "description": "Extraction-yield band: below / within / above target.",
-            "examples": [
-              "above"
-            ]
-          }
-        },
-        "type": "object",
-        "required": [
-          "strength",
-          "extraction"
-        ],
-        "title": "ExtractionDiagnosticsRead",
-        "description": "Where the brew sits on the brewing control chart."
       },
       "HTTPValidationError": {
         "properties": {
@@ -6724,7 +6680,7 @@
               }
             ],
             "title": "Grinder Id",
-            "description": "Grinder to use (equipment id).",
+            "description": "Grinder to use (grinder id).",
             "examples": [
               1
             ]
@@ -6914,7 +6870,7 @@
               }
             ],
             "title": "Grinder Id",
-            "description": "Grinder to use (equipment id).",
+            "description": "Grinder to use (grinder id).",
             "examples": [
               1
             ]
@@ -7126,7 +7082,7 @@
               }
             ],
             "title": "Grinder Id",
-            "description": "Grinder to use (equipment id).",
+            "description": "Grinder to use (grinder id).",
             "examples": [
               1
             ]

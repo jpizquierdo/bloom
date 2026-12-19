@@ -19,7 +19,7 @@ from bloom.schemas.user import AuthorRead
 
 
 class RecipeParameters(BaseModel):
-    grinder_id: int | None = Field(default=None, description="Grinder to use (equipment id).", examples=[1])
+    grinder_id: int | None = Field(default=None, description="Grinder to use (grinder id).", examples=[1])
     yield_grams: Grams | None = Field(default=None, description="Target beverage mass in the cup (g).", examples=["42"])
     water_grams: Grams | None = Field(default=None, description="Target water amount (g).", examples=["250"])
     grind_setting: GrindSetting | None = Field(default=None, description="Target grinder setting.", examples=["14"])

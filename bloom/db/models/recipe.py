@@ -15,7 +15,7 @@ if TYPE_CHECKING:
     from bloom.db.models.bean import Bean
     from bloom.db.models.brew import Brew
     from bloom.db.models.brew_method import BrewMethod
-    from bloom.db.models.equipment import Equipment
+    from bloom.db.models.grinder import Grinder
     from bloom.db.models.user import User
 
 
@@ -45,7 +45,7 @@ class Recipe(Base):
         ForeignKey("brew_method.id", ondelete="RESTRICT"),
         nullable=False,
     )
-    grinder_id: Mapped[int | None] = mapped_column(ForeignKey("equipment.id", ondelete="SET NULL"))
+    grinder_id: Mapped[int | None] = mapped_column(ForeignKey("grinder.id", ondelete="SET NULL"))
     dose_grams: Mapped[Decimal] = mapped_column(Numeric(6, 2), nullable=False)
     yield_grams: Mapped[Decimal | None] = mapped_column(Numeric(6, 2))
     water_grams: Mapped[Decimal | None] = mapped_column(Numeric(6, 2))
@@ -60,5 +60,5 @@ class Recipe(Base):
     owner: Mapped[User] = relationship(back_populates="recipes")
     bean: Mapped[Bean] = relationship(back_populates="recipes")
     method: Mapped[BrewMethod] = relationship()
-    grinder: Mapped[Equipment | None] = relationship()
+    grinder: Mapped[Grinder | None] = relationship()
     brews: Mapped[list[Brew]] = relationship(back_populates="recipe", passive_deletes="all")

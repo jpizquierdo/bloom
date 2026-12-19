@@ -1,6 +1,6 @@
 import {
   brewMethodsListBrewMethodsOptions,
-  equipmentListEquipmentOptions,
+  grindersListGrindersOptions,
 } from "@/client/@tanstack/react-query.gen"
 import type { RecipeRead } from "@/client/types.gen"
 import { Metric } from "@/components/data/metric"
@@ -30,9 +30,9 @@ export function RecipeDetailsDialog({
   favoritePending,
 }: RecipeDetailsDialogProps) {
   const { data: methods } = useQuery(brewMethodsListBrewMethodsOptions())
-  const { data: equipment } = useQuery(equipmentListEquipmentOptions())
+  const { data: grinders } = useQuery(grindersListGrindersOptions())
   const method = methods?.find((item) => item.id === recipe?.method_id)
-  const grinder = equipment?.find((item) => item.id === recipe?.grinder_id)
+  const grinder = grinders?.find((item) => item.id === recipe?.grinder_id)
 
   return (
     <Dialog open={recipe !== null} onOpenChange={onOpenChange}>

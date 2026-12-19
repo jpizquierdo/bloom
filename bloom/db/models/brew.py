@@ -26,7 +26,7 @@ if TYPE_CHECKING:
     from bloom.db.models.bean import Bean
     from bloom.db.models.bean_lot import BeanLot
     from bloom.db.models.brew_method import BrewMethod
-    from bloom.db.models.equipment import Equipment
+    from bloom.db.models.grinder import Grinder
     from bloom.db.models.recipe import Recipe
     from bloom.db.models.tasting import Tasting
     from bloom.db.models.user import User
@@ -71,7 +71,7 @@ class Brew(Base):
         ForeignKey("brew_method.id", ondelete="RESTRICT"),
         nullable=False,
     )
-    grinder_id: Mapped[int | None] = mapped_column(ForeignKey("equipment.id", ondelete="SET NULL"))
+    grinder_id: Mapped[int | None] = mapped_column(ForeignKey("grinder.id", ondelete="SET NULL"))
     # Optional provenance only. Recipe values are copied into this brew at creation.
     recipe_id: Mapped[int | None] = mapped_column(ForeignKey("recipe.id", ondelete="SET NULL"))
     brewed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
@@ -95,6 +95,6 @@ class Brew(Base):
     bean: Mapped[Bean] = relationship(back_populates="brews")
     lot: Mapped[BeanLot | None] = relationship()
     method: Mapped[BrewMethod] = relationship()
-    grinder: Mapped[Equipment | None] = relationship()
+    grinder: Mapped[Grinder | None] = relationship()
     recipe: Mapped[Recipe | None] = relationship(back_populates="brews")
     tastings: Mapped[list[Tasting]] = relationship(back_populates="brew", cascade="all, delete-orphan", passive_deletes=True)

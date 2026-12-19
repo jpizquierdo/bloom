@@ -2,7 +2,7 @@ import {
   beansGetBeanOptions,
   brewMethodsListBrewMethodsOptions,
   brewsGetBrewOptions,
-  equipmentListEquipmentOptions,
+  grindersListGrindersOptions,
   lotsGetLotOptions,
   recipesGetRecipeOptions,
   tastingsDeleteTastingMutation,
@@ -50,7 +50,7 @@ function BrewDetailPage() {
   const { data: brew, isLoading, isError } = useQuery(brewsGetBrewOptions({ path: { brew_id: id } }))
   const { data: tastings } = useQuery(tastingsListTastingsOptions({ path: { brew_id: id } }))
   const { data: methods } = useQuery(brewMethodsListBrewMethodsOptions())
-  const { data: equipment } = useQuery(equipmentListEquipmentOptions())
+  const { data: grinders } = useQuery(grindersListGrindersOptions())
   const { data: bean } = useQuery({
     ...beansGetBeanOptions({ path: { bean_id: brew?.bean_id ?? 0 } }),
     enabled: brew !== undefined,
@@ -93,7 +93,7 @@ function BrewDetailPage() {
   }
 
   const method = methods?.find((item) => item.id === brew.method_id)
-  const grinder = equipment?.find((item) => item.id === brew.grinder_id)
+  const grinder = grinders?.find((item) => item.id === brew.grinder_id)
   // You may taste a brew at most once, so route to editing your own tasting.
   const myTasting = tastings?.find((tasting) => tasting.user_id === user?.id)
   const lotLabel = lot

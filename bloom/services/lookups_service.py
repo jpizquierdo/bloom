@@ -1,4 +1,4 @@
-"""Business logic for shared lookup data (brew_method, equipment).
+"""Business logic for shared lookup data (brew_method, grinder).
 
 Reads are available to any authenticated user; writes are admin-gated at the
 route layer.
@@ -8,9 +8,9 @@ from sqlalchemy.orm import Session
 
 from bloom.core.logger import get_logger
 from bloom.db.models.brew_method import BrewMethod
-from bloom.db.models.equipment import Equipment
+from bloom.db.models.grinder import Grinder
 from bloom.repositories import lookups as lookups_repo
-from bloom.schemas.lookups import BrewMethodCreate, BrewMethodUpdate, EquipmentCreate, EquipmentUpdate
+from bloom.schemas.lookups import BrewMethodCreate, BrewMethodUpdate, GrinderCreate, GrinderUpdate
 from bloom.services.errors import ConflictError, NotFoundError
 
 logger = get_logger(__name__)
@@ -54,38 +54,38 @@ def delete_brew_method(db: Session, method_id: int) -> None:
     logger.info("Brew method %s deleted", method_id)
 
 
-def list_equipment(db: Session) -> list[Equipment]:
-    return lookups_repo.list_equipment(db)
+def list_grinders(db: Session) -> list[Grinder]:
+    return lookups_repo.list_grinders(db)
 
 
-def get_equipment(db: Session, equipment_id: int) -> Equipment:
-    equipment = lookups_repo.get_equipment(db, equipment_id)
-    if equipment is None:
-        raise NotFoundError("Equipment not found")
-    return equipment
+def get_grinder(db: Session, grinder_id: int) -> Grinder:
+    grinder = lookups_repo.get_grinder(db, grinder_id)
+    if grinder is None:
+        raise NotFoundError("Grinder not found")
+    return grinder
 
 
-def create_equipment(db: Session, data: EquipmentCreate) -> Equipment:
-    equipment = lookups_repo.add_equipment(db, type=data.type, name=data.name, brand=data.brand, notes=data.notes)
+def create_grinder(db: Session, data: GrinderCreate) -> Grinder:
+    grinder = lookups_repo.add_grinder(db, name=data.name, brand=data.brand, notes=data.notes)
     db.commit()
-    db.refresh(equipment)
-    logger.info("Equipment %s (%s '%s') created", equipment.id, equipment.type, equipment.name)
-    return equipment
+    db.refresh(grinder)
+    logger.info("Grinder %s ('%s') created", grinder.id, grinder.name)
+    return grinder
 
 
-def update_equipment(db: Session, equipment_id: int, data: EquipmentUpdate) -> Equipment:
-    equipment = get_equipment(db, equipment_id)
+def update_grinder(db: Session, grinder_id: int, data: GrinderUpdate) -> Grinder:
+    grinder = get_grinder(db, grinder_id)
     changes = data.model_dump(exclude_unset=True)
-    lookups_repo.update_equipment(db, equipment, changes)
+    lookups_repo.update_grinder(db, grinder, changes)
     db.commit()
-    db.refresh(equipment)
-    logger.info("Equipment %s updated: %s", equipment.id, ", ".join(changes) or "no fields")
-    return equipment
+    db.refresh(grinder)
+    logger.info("Grinder %s updated: %s", grinder.id, ", ".join(changes) or "no fields")
+    return grinder
 
 
-def delete_equipment(db: Session, equipment_id: int) -> None:
-    equipment = get_equipment(db, equipment_id)
+def delete_grinder(db: Session, grinder_id: int) -> None:
+    grinder = get_grinder(db, grinder_id)
     # Brew and recipe grinder references are SET NULL.
-    lookups_repo.delete_equipment(db, equipment)
+    lookups_repo.delete_grinder(db, grinder)
     db.commit()
-    logger.info("Equipment %s deleted", equipment_id)
+    logger.info("Grinder %s deleted", grinder_id)
