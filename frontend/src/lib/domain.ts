@@ -42,7 +42,7 @@ export const FREEZING_STORAGE_TYPES = [
   "tube",
 ] as const
 
-export const BREW_CATEGORIES = ["espresso", "filter", "immersion"] as const
+export const BREW_CATEGORIES = ["espresso", "pourover", "immersion", "moka"] as const
 
 export const EQUIPMENT_TYPES = ["grinder", "espresso_machine", "kettle", "other"] as const
 

@@ -9,7 +9,7 @@ def brew_id(client, alice_headers, lookups):
     return client.post(
         "/brews",
         headers=alice_headers,
-        json={"bean_id": bean_id, "method_id": lookups["filter"]["id"], "dose_grams": "15"},
+        json={"bean_id": bean_id, "method_id": lookups["pourover"]["id"], "dose_grams": "15"},
     ).json()["id"]
 
 

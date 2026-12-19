@@ -5345,7 +5345,7 @@
               }
             ],
             "title": "Water Grams",
-            "description": "Water used (g); for filter/immersion.",
+            "description": "Water used (g); for pour-over, immersion and moka.",
             "examples": [
               "250"
             ]
@@ -5734,13 +5734,14 @@
             "type": "string",
             "enum": [
               "espresso",
-              "filter",
-              "immersion"
+              "pourover",
+              "immersion",
+              "moka"
             ],
             "title": "Category",
             "description": "Brewing family the method belongs to.",
             "examples": [
-              "filter"
+              "pourover"
             ]
           },
           "default_ratio": {
@@ -5791,7 +5792,7 @@
             "type": "string",
             "title": "Category",
             "examples": [
-              "filter"
+              "pourover"
             ]
           },
           "default_ratio": {
@@ -5843,8 +5844,9 @@
                 "type": "string",
                 "enum": [
                   "espresso",
-                  "filter",
-                  "immersion"
+                  "pourover",
+                  "immersion",
+                  "moka"
                 ]
               },
               {
@@ -5854,7 +5856,7 @@
             "title": "Category",
             "description": "Brewing family.",
             "examples": [
-              "filter"
+              "pourover"
             ]
           },
           "default_ratio": {
@@ -5983,7 +5985,7 @@
               }
             ],
             "title": "Water Grams",
-            "description": "Water used (g); for filter/immersion.",
+            "description": "Water used (g); for pour-over, immersion and moka.",
             "examples": [
               "250"
             ]
@@ -6292,7 +6294,7 @@
               }
             ],
             "title": "Water Grams",
-            "description": "Water used (g); for filter/immersion.",
+            "description": "Water used (g); for pour-over, immersion and moka.",
             "examples": [
               "250"
             ]

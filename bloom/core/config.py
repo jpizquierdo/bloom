@@ -61,12 +61,14 @@ class Settings(BaseSettings):
     LOG_LEVEL: str = "INFO"
 
     # Brewing-control-chart target bands (inclusive), tunable per taste. Strength is TDS % and
-    # each brew category has its own band (immersion brews stronger than filter, espresso far
-    # more than either). The extraction-yield band is shared across every category.
-    STRENGTH_RANGE_FILTER_LOW: Decimal = constants.STRENGTH_RANGE_FILTER[0]
-    STRENGTH_RANGE_FILTER_HIGH: Decimal = constants.STRENGTH_RANGE_FILTER[1]
+    # each brew category has its own band (immersion brews stronger than pour-over, moka
+    # stronger still, espresso most of all). The extraction-yield band is shared across every category.
+    STRENGTH_RANGE_POUROVER_LOW: Decimal = constants.STRENGTH_RANGE_POUROVER[0]
+    STRENGTH_RANGE_POUROVER_HIGH: Decimal = constants.STRENGTH_RANGE_POUROVER[1]
     STRENGTH_RANGE_IMMERSION_LOW: Decimal = constants.STRENGTH_RANGE_IMMERSION[0]
     STRENGTH_RANGE_IMMERSION_HIGH: Decimal = constants.STRENGTH_RANGE_IMMERSION[1]
+    STRENGTH_RANGE_MOKA_LOW: Decimal = constants.STRENGTH_RANGE_MOKA[0]
+    STRENGTH_RANGE_MOKA_HIGH: Decimal = constants.STRENGTH_RANGE_MOKA[1]
     STRENGTH_RANGE_ESPRESSO_LOW: Decimal = constants.STRENGTH_RANGE_ESPRESSO[0]
     STRENGTH_RANGE_ESPRESSO_HIGH: Decimal = constants.STRENGTH_RANGE_ESPRESSO[1]
     EY_RANGE_LOW: Decimal = constants.EY_RANGE[0]
@@ -156,8 +158,9 @@ class Settings(BaseSettings):
     def control_chart_ranges(self) -> ControlChartRanges:
         """Assemble the tunable control-chart bands for the domain calculations."""
         return ControlChartRanges(
-            strength_filter=(self.STRENGTH_RANGE_FILTER_LOW, self.STRENGTH_RANGE_FILTER_HIGH),
+            strength_pourover=(self.STRENGTH_RANGE_POUROVER_LOW, self.STRENGTH_RANGE_POUROVER_HIGH),
             strength_immersion=(self.STRENGTH_RANGE_IMMERSION_LOW, self.STRENGTH_RANGE_IMMERSION_HIGH),
+            strength_moka=(self.STRENGTH_RANGE_MOKA_LOW, self.STRENGTH_RANGE_MOKA_HIGH),
             strength_espresso=(self.STRENGTH_RANGE_ESPRESSO_LOW, self.STRENGTH_RANGE_ESPRESSO_HIGH),
             extraction_yield=(self.EY_RANGE_LOW, self.EY_RANGE_HIGH),
         )

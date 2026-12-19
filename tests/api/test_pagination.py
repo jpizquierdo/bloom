@@ -10,7 +10,7 @@ def log(client, alice_headers, bob_headers, lookups):
     """Seed two roasters, three beans and six brews (newest first: b5 … b0).
 
     Alice made b0-b3, Bob b4-b5. Kenya (Nomad) gets b0, b1, b4; Guji (Nomad) b2;
-    Sidra (La Cabra) b3, b5. Even brews use the filter method, odd ones espresso.
+    Sidra (La Cabra) b3, b5. Even brews use the pour-over method, odd ones espresso.
     """
     kenya = client.post("/beans", headers=alice_headers, json={"name": "Kenya AA", "roaster": "Nomad"}).json()
     guji = client.post("/beans", headers=alice_headers, json={"name": "Guji", "roaster": "Nomad"}).json()
@@ -20,7 +20,7 @@ def log(client, alice_headers, bob_headers, lookups):
     brews = []
     for i, bean in enumerate(beans):
         headers = alice_headers if i < 4 else bob_headers
-        method = lookups["filter"] if i % 2 == 0 else lookups["espresso"]
+        method = lookups["pourover"] if i % 2 == 0 else lookups["espresso"]
         brew = client.post(
             "/brews",
             headers=headers,
@@ -53,7 +53,7 @@ def test_pages_are_newest_first_and_do_not_overlap(client, alice_headers, log):
 def test_same_timestamp_keeps_a_stable_order(client, alice_headers, lookups, log):
     # Two brews logged in the same instant must not swap places between pages.
     when = datetime(2027, 1, 1, tzinfo=UTC).isoformat()
-    payload = {"bean_id": log["guji"]["id"], "method_id": lookups["filter"]["id"], "dose_grams": "15", "brewed_at": when}
+    payload = {"bean_id": log["guji"]["id"], "method_id": lookups["pourover"]["id"], "dose_grams": "15", "brewed_at": when}
     a = client.post("/brews", headers=alice_headers, json=payload).json()["id"]
     b = client.post("/brews", headers=alice_headers, json=payload).json()["id"]
     assert _ids(client, alice_headers, "?limit=1")[0] == [b]
@@ -78,7 +78,7 @@ def test_same_timestamp_keeps_a_stable_order(client, alice_headers, lookups, log
 )
 def test_filters(client, alice_headers, lookups, log, query, expected):
     la_cabra = log["sidra"]["roaster"]["id"]
-    query = query.format(espresso=lookups["espresso"]["id"], filter=lookups["filter"]["id"], kenya=log["kenya"]["id"], la_cabra=la_cabra)
+    query = query.format(espresso=lookups["espresso"]["id"], filter=lookups["pourover"]["id"], kenya=log["kenya"]["id"], la_cabra=la_cabra)
     ids, total = _ids(client, alice_headers, query)
     assert ids == [log["brews"][i] for i in expected]
     assert total == len(expected)

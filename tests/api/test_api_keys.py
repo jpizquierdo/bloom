@@ -101,7 +101,7 @@ def test_admin_key_has_no_admin_rights(client, admin_headers, bob_headers):
     assert client.patch(f"/beans/{bean['id']}", headers=admin_headers, json={"name": "Renamed"}).status_code == 200
     # Admin-only routes refuse it too.
     assert client.get("/users", headers=key).status_code == 403
-    assert client.post("/brew-methods", headers=key, json={"name": "V60", "category": "filter"}).status_code == 403
+    assert client.post("/brew-methods", headers=key, json={"name": "V60", "category": "pourover"}).status_code == 403
     assert client.patch(f"/users/{bean['owner']['id']}", headers=key, json={"is_active": False}).status_code == 403
     roaster_id = bean["roaster"]["id"]
     other = client.post("/roasters", headers=admin_headers, json={"name": "Other"}).json()

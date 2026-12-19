@@ -152,11 +152,11 @@ def charlie_headers(client, db, users) -> dict:
 
 @pytest.fixture
 def lookups(client, admin_headers) -> dict:
-    """Seed a filter method, an espresso method, and a grinder; return their ids."""
-    filter_method = client.post(
+    """Seed a pour-over method, an espresso method, and a grinder; return their ids."""
+    pourover_method = client.post(
         "/brew-methods",
         headers=admin_headers,
-        json={"name": "V60", "category": "filter", "default_ratio": "16.00"},
+        json={"name": "V60", "category": "pourover", "default_ratio": "16.00"},
     ).json()
     espresso_method = client.post(
         "/brew-methods",
@@ -168,4 +168,4 @@ def lookups(client, admin_headers) -> dict:
         headers=admin_headers,
         json={"type": "grinder", "name": "Niche Zero"},
     ).json()
-    return {"filter": filter_method, "espresso": espresso_method, "grinder": grinder}
+    return {"pourover": pourover_method, "espresso": espresso_method, "grinder": grinder}

@@ -995,7 +995,7 @@ export type BrewCreate = {
     /**
      * Water Grams
      *
-     * Water used (g); for filter/immersion.
+     * Water used (g); for pour-over, immersion and moka.
      */
     water_grams?: number | string | null;
     /**
@@ -1149,7 +1149,7 @@ export type BrewMethodCreate = {
      *
      * Brewing family the method belongs to.
      */
-    category: 'espresso' | 'filter' | 'immersion';
+    category: 'espresso' | 'pourover' | 'immersion' | 'moka';
     /**
      * Default Ratio
      *
@@ -1197,7 +1197,7 @@ export type BrewMethodUpdate = {
      *
      * Brewing family.
      */
-    category?: 'espresso' | 'filter' | 'immersion' | null;
+    category?: 'espresso' | 'pourover' | 'immersion' | 'moka' | null;
     /**
      * Default Ratio
      *
@@ -1255,7 +1255,7 @@ export type BrewRead = {
     /**
      * Water Grams
      *
-     * Water used (g); for filter/immersion.
+     * Water used (g); for pour-over, immersion and moka.
      */
     water_grams?: string | null;
     /**
@@ -1378,7 +1378,7 @@ export type BrewUpdate = {
     /**
      * Water Grams
      *
-     * Water used (g); for filter/immersion.
+     * Water used (g); for pour-over, immersion and moka.
      */
     water_grams?: number | string | null;
     /**

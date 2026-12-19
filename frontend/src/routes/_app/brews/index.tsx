@@ -243,7 +243,7 @@ function BrewsPage() {
             const method = methodOf(brew.method_id)
             const roaster = roasterName(brew.bean_id)
             const myOverall = brew.my_tasting?.overall
-            // Espresso's meaningful "out" is the beverage yield; for filter/immersion the
+            // Espresso's meaningful "out" is the beverage yield; for the other categories the
             // recipe is defined by the water you pour, so show that instead.
             const out =
               method?.category === "espresso" ? brew.yield_grams : brew.water_grams

@@ -24,7 +24,7 @@ def test_brew_on_finished_lot_is_allowed(client, alice_headers, lookups, bean_id
     resp = client.post(
         "/brews",
         headers=alice_headers,
-        json={"bean_id": bean_id, "lot_id": lot_id, "method_id": lookups["filter"]["id"], "dose_grams": "15"},
+        json={"bean_id": bean_id, "lot_id": lot_id, "method_id": lookups["pourover"]["id"], "dose_grams": "15"},
     )
     assert resp.status_code == 201
     assert resp.json()["lot_id"] == lot_id
@@ -35,7 +35,7 @@ def test_brew_without_a_lot_is_allowed(client, alice_headers, lookups, bean_id):
     resp = client.post(
         "/brews",
         headers=alice_headers,
-        json={"bean_id": bean_id, "method_id": lookups["filter"]["id"], "dose_grams": "15"},
+        json={"bean_id": bean_id, "method_id": lookups["pourover"]["id"], "dose_grams": "15"},
     )
     assert resp.status_code == 201
     assert resp.json()["lot_id"] is None
@@ -48,7 +48,7 @@ def test_brew_with_lot_from_another_bean_422(client, alice_headers, lookups, bea
     resp = client.post(
         "/brews",
         headers=alice_headers,
-        json={"bean_id": bean_id, "lot_id": other_lot, "method_id": lookups["filter"]["id"], "dose_grams": "15"},
+        json={"bean_id": bean_id, "lot_id": other_lot, "method_id": lookups["pourover"]["id"], "dose_grams": "15"},
     )
     assert resp.status_code == 422
 
@@ -59,7 +59,7 @@ def test_brew_embeds_author(client, alice_headers, lookups, bean_id):
     resp = client.post(
         "/brews",
         headers=alice_headers,
-        json={"bean_id": bean_id, "method_id": lookups["filter"]["id"], "dose_grams": "15"},
+        json={"bean_id": bean_id, "method_id": lookups["pourover"]["id"], "dose_grams": "15"},
     )
     assert resp.status_code == 201
     author = resp.json()["author"]
@@ -73,7 +73,7 @@ def test_extraction_yield_computed_on_read(client, alice_headers, lookups, bean_
         headers=alice_headers,
         json={
             "bean_id": bean_id,
-            "method_id": lookups["filter"]["id"],
+            "method_id": lookups["pourover"]["id"],
             "dose_grams": "15",
             "water_grams": "250",
             "yield_grams": "250",
@@ -84,7 +84,7 @@ def test_extraction_yield_computed_on_read(client, alice_headers, lookups, bean_
     brew = resp.json()
     # (1.35 * 250) / 15 = 22.50
     assert brew["extraction_yield_percent"] == "22.50"
-    # filter ratio = water / dose = 250 / 15 = 16.67
+    # pour-over ratio = water / dose = 250 / 15 = 16.67
     assert brew["ratio"] == "16.67"
     assert brew["diagnostics"] == {"strength": "within", "extraction": "above"}
 
@@ -95,7 +95,7 @@ def test_extraction_yield_null_without_yield_mass(client, alice_headers, lookups
         headers=alice_headers,
         json={
             "bean_id": bean_id,
-            "method_id": lookups["filter"]["id"],
+            "method_id": lookups["pourover"]["id"],
             "dose_grams": "18",
             "tds_percent": "1.30",
         },
@@ -111,7 +111,7 @@ def test_extraction_yield_recomputed_on_update(client, alice_headers, lookups, b
     brew = client.post(
         "/brews",
         headers=alice_headers,
-        json={"bean_id": bean_id, "method_id": lookups["filter"]["id"], "dose_grams": "15"},
+        json={"bean_id": bean_id, "method_id": lookups["pourover"]["id"], "dose_grams": "15"},
     ).json()
     assert brew["extraction_yield_percent"] is None
 
@@ -132,7 +132,7 @@ def test_extraction_yield_field_is_read_only(client, alice_headers, lookups, bea
         headers=alice_headers,
         json={
             "bean_id": bean_id,
-            "method_id": lookups["filter"]["id"],
+            "method_id": lookups["pourover"]["id"],
             "dose_grams": "15",
             "yield_grams": "250",
             "tds_percent": "1.35",
@@ -161,7 +161,7 @@ def test_dose_zero_rejected(client, alice_headers, lookups, bean_id):
     resp = client.post(
         "/brews",
         headers=alice_headers,
-        json={"bean_id": bean_id, "method_id": lookups["filter"]["id"], "dose_grams": "0"},
+        json={"bean_id": bean_id, "method_id": lookups["pourover"]["id"], "dose_grams": "0"},
     )
     assert resp.status_code == 422
 
@@ -185,7 +185,7 @@ def test_brew_rejects_values_outside_safe_input_limits(client, alice_headers, lo
         headers=alice_headers,
         json={
             "bean_id": bean_id,
-            "method_id": lookups["filter"]["id"],
+            "method_id": lookups["pourover"]["id"],
             "dose_grams": "15",
             field: value,
         },
@@ -205,7 +205,7 @@ def test_brew_update_enforces_input_limits(client, alice_headers, lookups, bean_
     brew = client.post(
         "/brews",
         headers=alice_headers,
-        json={"bean_id": bean_id, "method_id": lookups["filter"]["id"], "dose_grams": "15"},
+        json={"bean_id": bean_id, "method_id": lookups["pourover"]["id"], "dose_grams": "15"},
     ).json()
     response = client.patch(f"/brews/{brew['id']}", headers=alice_headers, json={field: value})
     assert response.status_code == 422
@@ -215,7 +215,7 @@ def test_null_dose_rejected(client, alice_headers, lookups, bean_id):
     brew = client.post(
         "/brews",
         headers=alice_headers,
-        json={"bean_id": bean_id, "method_id": lookups["filter"]["id"], "dose_grams": "15"},
+        json={"bean_id": bean_id, "method_id": lookups["pourover"]["id"], "dose_grams": "15"},
     ).json()
     # dose_grams is NOT NULL: omit it to leave it alone, never null it out.
     resp = client.patch(f"/brews/{brew['id']}", headers=alice_headers, json={"dose_grams": None})
@@ -226,7 +226,7 @@ def test_null_brewed_at_rejected(client, alice_headers, lookups, bean_id):
     brew = client.post(
         "/brews",
         headers=alice_headers,
-        json={"bean_id": bean_id, "method_id": lookups["filter"]["id"], "dose_grams": "15"},
+        json={"bean_id": bean_id, "method_id": lookups["pourover"]["id"], "dose_grams": "15"},
     ).json()
     # brewed_at is NOT NULL (server default now()): an explicit null is a 422, not a DB error.
     resp = client.patch(f"/brews/{brew['id']}", headers=alice_headers, json={"brewed_at": None})
@@ -240,7 +240,7 @@ def test_nullable_brew_fields_cleared_with_null(client, alice_headers, lookups, 
         headers=alice_headers,
         json={
             "bean_id": bean_id,
-            "method_id": lookups["filter"]["id"],
+            "method_id": lookups["pourover"]["id"],
             "dose_grams": "15",
             "water_grams": "250",
             "grind_setting": "2.5",
@@ -274,7 +274,7 @@ def _brew(client, headers, lookups, bean_id, **fields):
     return client.post(
         "/brews",
         headers=headers,
-        json={"bean_id": bean_id, "method_id": lookups["filter"]["id"], "dose_grams": "15", **fields},
+        json={"bean_id": bean_id, "method_id": lookups["pourover"]["id"], "dose_grams": "15", **fields},
     )
 
 

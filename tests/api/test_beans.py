@@ -389,7 +389,7 @@ def duplicate_pair(client, alice_headers, lookups):
     brew_id = client.post(
         "/brews",
         headers=alice_headers,
-        json={"bean_id": source["id"], "lot_id": lot_id, "method_id": lookups["filter"]["id"], "dose_grams": "15"},
+        json={"bean_id": source["id"], "lot_id": lot_id, "method_id": lookups["pourover"]["id"], "dose_grams": "15"},
     ).json()["id"]
     tasting_id = client.post(f"/brews/{brew_id}/tastings", headers=alice_headers, json={"overall": 4}).json()["id"]
     return {"target": target, "source": source, "lot": lot_id, "brew": brew_id, "tasting": tasting_id}

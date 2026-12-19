@@ -34,8 +34,8 @@ ROASTERS = [
 ]
 
 METHODS = [
-    ("V60", "filter", Decimal("16.67")),
-    ("Chemex", "filter", Decimal("16.00")),
+    ("V60", "pourover", Decimal("16.67")),
+    ("Chemex", "pourover", Decimal("16.00")),
     ("AeroPress", "immersion", Decimal("14.00")),
     ("French Press", "immersion", Decimal("15.00")),
     ("Espresso", "espresso", Decimal("2.00")),

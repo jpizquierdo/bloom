@@ -47,7 +47,7 @@ export default async function globalSetup(config: FullConfig) {
   await post(adminToken, "/users", { email: loginEmail, username: `login-${run}`, password: USER.password })
   // A fresh database has no brew methods; only an admin can add one.
   const methods = (await (await api("/brew-methods", {}, adminToken)).json()) as { id: number }[]
-  const method = methods[0] ?? (await post(adminToken, "/brew-methods", { name: "V60", category: "filter" }))
+  const method = methods[0] ?? (await post(adminToken, "/brew-methods", { name: "V60", category: "pourover" }))
   const adminBean = await post(adminToken, "/beans", { name: `Admin bean ${run}`, roaster: `E2E Roaster ${run}` })
   const userBean = await post(userToken, "/beans", { name: `User bean ${run}`, roaster: `E2E Roaster ${run}` })
   await post(adminToken, `/beans/${adminBean.id}/lots`, { roast_date: "2026-03-01", weight_grams: 250, price: 18.5 })
