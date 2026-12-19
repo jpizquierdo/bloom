@@ -18,6 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { optionLabel, pickable } from "@/lib/archive"
 import {
   MAX_BREW_TIME_SECONDS,
   MAX_BREWING_MASS_GRAMS,
@@ -26,20 +27,42 @@ import {
   type PreparationFormValues,
 } from "@/lib/brewing-validation"
 import { useQuery } from "@tanstack/react-query"
-import { useFormContext } from "react-hook-form"
+import { useEffect } from "react"
+import { useFormContext, useWatch } from "react-hook-form"
 
 interface PreparationFieldsProps {
   methodDisabled?: boolean
   methodDescription?: string
+  /** The record being edited: its own method and grinder stay pickable even when archived. */
+  keep?: { method_id: number; grinder_id?: number | null } | null
 }
+
 
 export function PreparationFields({
   methodDisabled = false,
   methodDescription,
+  keep,
 }: PreparationFieldsProps) {
   const form = useFormContext<PreparationFormValues>()
   const { data: methods } = useQuery(brewMethodsListBrewMethodsOptions())
-  const { data: grinders = [] } = useQuery(grindersListGrindersOptions())
+  const { data: grinders } = useQuery(grindersListGrindersOptions())
+  const methodOptions = pickable(methods, keep?.method_id)
+  const grinderOptions = pickable(grinders, keep?.grinder_id)
+
+  // A copied value ("brew again", a recipe) can point at an archived row: drop it rather than
+  // submit what the API rejects. A disabled method can't be changed, so the API's 422 explains it.
+  const methodId = useWatch({ control: form.control, name: "method_id" })
+  const grinderId = useWatch({ control: form.control, name: "grinder_id" })
+  useEffect(() => {
+    const isOption = (rows: { id: number }[], id: string) =>
+      rows.some((row) => String(row.id) === id)
+    if (methods && !methodDisabled && methodId !== "" && !isOption(methodOptions, methodId)) {
+      form.setValue("method_id", "")
+    }
+    if (grinders && grinderId !== "" && !isOption(grinderOptions, grinderId)) {
+      form.setValue("grinder_id", "")
+    }
+  }, [methods, grinders, methodId, grinderId, methodDisabled, methodOptions, grinderOptions, form])
 
   return (
     <>
@@ -56,9 +79,9 @@ export function PreparationFields({
                 </SelectTrigger>
               </FormControl>
               <SelectContent>
-                {(methods ?? []).map((method) => (
+                {methodOptions.map((method) => (
                   <SelectItem key={method.id} value={String(method.id)}>
-                    {method.name}
+                    {optionLabel(method)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -147,9 +170,9 @@ export function PreparationFields({
               </FormControl>
               <SelectContent>
                 <SelectItem value="none">No grinder</SelectItem>
-                {grinders.map((grinder) => (
+                {grinderOptions.map((grinder) => (
                   <SelectItem key={grinder.id} value={String(grinder.id)}>
-                    {grinder.name}
+                    {optionLabel(grinder)}
                   </SelectItem>
                 ))}
               </SelectContent>

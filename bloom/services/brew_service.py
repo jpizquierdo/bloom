@@ -84,9 +84,9 @@ def create_brew(db: Session, data: BrewCreate, user: User, recipe_id: int | None
     """
     # The bean only needs to exist — beans are shared, not owned per-brew.
     bean_service.get_bean(db, data.bean_id)
-    lookups_service.get_brew_method(db, data.method_id)
+    lookups_service.get_active_brew_method(db, data.method_id)
     if data.grinder_id is not None:
-        lookups_service.get_grinder(db, data.grinder_id)
+        lookups_service.get_active_grinder(db, data.grinder_id)
     lot = _resolve_lot(db, data.lot_id, data.bean_id) if data.lot_id is not None else None
 
     recipe_service.check_bloom(data.bloom_seconds, data.brew_time_seconds)
@@ -121,6 +121,9 @@ def update_brew(db: Session, brew: Brew, data: BrewUpdate) -> Brew:
     changes = data.model_dump(exclude_unset=True)
     if changes.get("lot_id") is not None:
         _resolve_lot(db, changes["lot_id"], brew.bean_id)  # 404 / 422 if it does not fit the bean
+    # Keeping an archived grinder is fine (the form resends it); switching to one is not.
+    if changes.get("grinder_id") not in (None, brew.grinder_id):
+        lookups_service.get_active_grinder(db, changes["grinder_id"])
     recipe_service.check_bloom(changes.get("bloom_seconds", brew.bloom_seconds), changes.get("brew_time_seconds", brew.brew_time_seconds))
     for field, value in changes.items():
         setattr(brew, field, value)

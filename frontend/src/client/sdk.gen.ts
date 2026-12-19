@@ -462,7 +462,7 @@ export const lotsFreezeLot = <ThrowOnError extends boolean = false>(options: Opt
 /**
  * List Brew Methods
  *
- * List all brew methods. Any authenticated user.
+ * List all brew methods, archived ones included (`is_active` false). Any authenticated user.
  */
 export const brewMethodsListBrewMethods = <ThrowOnError extends boolean = false>(options?: Options<BrewMethodsListBrewMethodsData, ThrowOnError>): RequestResult<BrewMethodsListBrewMethodsResponses, unknown, ThrowOnError> => (options?.client ?? client).get<BrewMethodsListBrewMethodsResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -510,7 +510,7 @@ export const brewMethodsGetBrewMethod = <ThrowOnError extends boolean = false>(o
 /**
  * Update Brew Method
  *
- * Edit a brew method (shared lookup data). Admin only; 409 if the name is taken.
+ * Edit a brew method, or archive / unarchive it with `is_active`. Admin only; 409 if the name is taken.
  */
 export const brewMethodsUpdateBrewMethod = <ThrowOnError extends boolean = false>(options: Options<BrewMethodsUpdateBrewMethodData, ThrowOnError>): RequestResult<BrewMethodsUpdateBrewMethodResponses, BrewMethodsUpdateBrewMethodErrors, ThrowOnError> => (options.client ?? client).patch<BrewMethodsUpdateBrewMethodResponses, BrewMethodsUpdateBrewMethodErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -525,7 +525,7 @@ export const brewMethodsUpdateBrewMethod = <ThrowOnError extends boolean = false
 /**
  * List Grinders
  *
- * List all grinders. Any authenticated user.
+ * List all grinders, archived ones included (`is_active` false). Any authenticated user.
  */
 export const grindersListGrinders = <ThrowOnError extends boolean = false>(options?: Options<GrindersListGrindersData, ThrowOnError>): RequestResult<GrindersListGrindersResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GrindersListGrindersResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -573,7 +573,7 @@ export const grindersGetGrinder = <ThrowOnError extends boolean = false>(options
 /**
  * Update Grinder
  *
- * Edit a grinder (shared lookup data). Admin only.
+ * Edit a grinder, or archive / unarchive it with `is_active`. Admin only.
  */
 export const grindersUpdateGrinder = <ThrowOnError extends boolean = false>(options: Options<GrindersUpdateGrinderData, ThrowOnError>): RequestResult<GrindersUpdateGrinderResponses, GrindersUpdateGrinderErrors, ThrowOnError> => (options.client ?? client).patch<GrindersUpdateGrinderResponses, GrindersUpdateGrinderErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],

@@ -342,6 +342,7 @@ export function BrewDialog({
         />
       ) : null}
       <PreparationFields
+        keep={brew ?? (recipe ? { method_id: recipe.method_id } : null)}
         methodDisabled={brew !== null || recipe !== undefined}
         methodDescription={
           brew

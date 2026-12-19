@@ -721,7 +721,7 @@ export const brewMethodsListBrewMethodsQueryKey = (options?: Options<BrewMethods
 /**
  * List Brew Methods
  *
- * List all brew methods. Any authenticated user.
+ * List all brew methods, archived ones included (`is_active` false). Any authenticated user.
  */
 export const brewMethodsListBrewMethodsOptions = (options?: Options<BrewMethodsListBrewMethodsData>) => queryOptions<BrewMethodsListBrewMethodsResponse, DefaultError, BrewMethodsListBrewMethodsResponse, ReturnType<typeof brewMethodsListBrewMethodsQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
@@ -797,7 +797,7 @@ export const brewMethodsGetBrewMethodOptions = (options: Options<BrewMethodsGetB
 /**
  * Update Brew Method
  *
- * Edit a brew method (shared lookup data). Admin only; 409 if the name is taken.
+ * Edit a brew method, or archive / unarchive it with `is_active`. Admin only; 409 if the name is taken.
  */
 export const brewMethodsUpdateBrewMethodMutation = (options?: Partial<Options<BrewMethodsUpdateBrewMethodData>>): UseMutationOptions<BrewMethodsUpdateBrewMethodResponse, BrewMethodsUpdateBrewMethodError, Options<BrewMethodsUpdateBrewMethodData>> => {
     const mutationOptions: UseMutationOptions<BrewMethodsUpdateBrewMethodResponse, BrewMethodsUpdateBrewMethodError, Options<BrewMethodsUpdateBrewMethodData>> = {
@@ -818,7 +818,7 @@ export const grindersListGrindersQueryKey = (options?: Options<GrindersListGrind
 /**
  * List Grinders
  *
- * List all grinders. Any authenticated user.
+ * List all grinders, archived ones included (`is_active` false). Any authenticated user.
  */
 export const grindersListGrindersOptions = (options?: Options<GrindersListGrindersData>) => queryOptions<GrindersListGrindersResponse, DefaultError, GrindersListGrindersResponse, ReturnType<typeof grindersListGrindersQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
@@ -894,7 +894,7 @@ export const grindersGetGrinderOptions = (options: Options<GrindersGetGrinderDat
 /**
  * Update Grinder
  *
- * Edit a grinder (shared lookup data). Admin only.
+ * Edit a grinder, or archive / unarchive it with `is_active`. Admin only.
  */
 export const grindersUpdateGrinderMutation = (options?: Partial<Options<GrindersUpdateGrinderData>>): UseMutationOptions<GrindersUpdateGrinderResponse, GrindersUpdateGrinderError, Options<GrindersUpdateGrinderData>> => {
     const mutationOptions: UseMutationOptions<GrindersUpdateGrinderResponse, GrindersUpdateGrinderError, Options<GrindersUpdateGrinderData>> = {

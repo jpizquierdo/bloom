@@ -179,8 +179,8 @@ from it, and several may score that brew.
 | `bean`        | A coffee (farm/lot from a roaster): its stable identity, including the roaster's SCA score and the bag's EAN barcode (8–14 digits), both optional. Shared; `user_id` is the owner (see 1). |
 | `bean_lot`    | One physical bag bought of a bean: roast/purchase date, weight, price, `is_finished`; optional best-before and bag-opened dates, and freezing data (freeze/unfreeze dates: an unfreeze date needs a freeze date and cannot precede it; storage container; notes). A lot can be frozen in portions, each one a new lot with a bag code (see 26). An unfinished lot with a freeze date and no unfreeze date is *frozen*: `GET /beans?open_lot=true` (also used to suggest beans when logging a brew) leaves it out, and `?frozen_lot=true` keeps it. Both filters look at everyone's lots, since the shelf and the freezer are shared (households, #99, would scope them). Shared; `user_id` is the buyer. |
 | `roaster`     | Who roasted the bean. User-creatable, unique on `lower(name)` (see 13). |
-| `brew_method` | Lookup: V60, Espresso, AeroPress… with a category (espresso, pourover, immersion, moka). |
-| `grinder`     | Grinders that brews and recipes reference (see 5).                  |
+| `brew_method` | Lookup: V60, Espresso, AeroPress… with a category (espresso, pourover, immersion, moka). Archivable with `is_active` (see 28). |
+| `grinder`     | Grinders that brews and recipes reference (see 5). Archivable with `is_active` (see 28). |
 | `recipe`      | Optional reusable preparation parameters for one bean. Shared; `user_id` is the creator. |
 | `recipe_favorite` | Per-user bookmark of a shared recipe; composite key `(user_id, recipe_id)`. |
 | `api_key`     | A user's named, scoped API key for integrations: an HMAC of the secret (unique), its first characters in clear, `scopes` (`read`/`write`), optional expiry, last use and revocation time (see 27). |
@@ -757,3 +757,20 @@ Each bound is overridable from the environment (`STRENGTH_RANGE_POUROVER_LOW/HIG
 `domain/` stays pure: the settings are read in the service layer, which passes a
 `ControlChartRanges` into `classify_extraction` — the domain functions default to the
 constants above.
+
+### 28 — Brew methods and grinders are archived, not deleted
+
+A grinder you sold or a method you stopped using still names your old brews. Deleting it
+either fails (a method in use is `RESTRICT`) or blanks those brews (a grinder is `SET NULL`).
+Instead, `brew_method` and `grinder` have `is_active` (default true), and an admin archives or
+unarchives a row through the existing `PATCH`.
+
+- **Archived rows stay listed**: `GET /brew-methods` and `GET /grinders` return every row with
+  its `is_active`, because the brew log and the detail pages look names up from these lists. The
+  UI hides archived rows on the catalog pages behind a *Show archived* switch and tags them
+  *Archived*.
+- **They can't be picked for anything new**: creating a brew or recipe (including a brew from a
+  recipe) with an archived method or grinder is a `422`. Updating a brew or recipe may **keep**
+  one, since the edit form resends its current values, but switching to an archived one is a
+  `422`. The pickers offer only active rows, plus the record's own archived value when editing.
+- Deleting is still possible, with the same rules as before.

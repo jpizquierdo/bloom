@@ -5,7 +5,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { Copy, MoreHorizontal, Pencil, Trash2 } from "lucide-react"
+import { Archive, ArchiveRestore, Copy, MoreHorizontal, Pencil, Trash2 } from "lucide-react"
 import type { ReactNode } from "react"
 
 interface AdditionalRowAction {
@@ -26,6 +26,9 @@ interface RowActionsProps {
   onDuplicate?: () => void
   duplicateLabel?: string
   additionalActions?: AdditionalRowAction[]
+  /** Offers Archive / Unarchive to whoever can edit (brew methods and grinders, decision 28). */
+  onToggleArchived?: () => void
+  isArchived?: boolean
 }
 
 export function RowActions({
@@ -36,6 +39,8 @@ export function RowActions({
   onDuplicate,
   duplicateLabel = "Duplicate",
   additionalActions = [],
+  onToggleArchived,
+  isArchived = false,
 }: RowActionsProps) {
   if (!canEdit && !onDuplicate && additionalActions.length === 0) return null
 
@@ -82,6 +87,12 @@ export function RowActions({
             )}
           </DropdownMenuItem>
         ))}
+        {canEdit && onToggleArchived ? (
+          <DropdownMenuItem onSelect={onToggleArchived}>
+            {isArchived ? <ArchiveRestore className="size-4" /> : <Archive className="size-4" />}
+            {isArchived ? "Unarchive" : "Archive"}
+          </DropdownMenuItem>
+        ) : null}
         {canEdit ? (
           <DropdownMenuItem variant="destructive" onSelect={onDelete}>
             <Trash2 className="size-4" />

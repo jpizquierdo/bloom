@@ -5,6 +5,7 @@ import {
   brewMethodsUpdateBrewMethodMutation,
 } from "@/client/@tanstack/react-query.gen"
 import type { BrewMethodRead } from "@/client/types.gen"
+import { ArchivedBadge, ShowArchivedSwitch } from "@/components/data/archive"
 import { DataTable, type TableColumn } from "@/components/data/data-table"
 import { DeleteAlert } from "@/components/data/delete-alert"
 import { PageHeader } from "@/components/data/page-header"
@@ -29,6 +30,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { visibleRows } from "@/lib/archive"
 import { isAdmin, useCurrentUser } from "@/lib/auth"
 import { BREW_CATEGORIES } from "@/lib/domain"
 import { formatNumber, humanize, patchBody, stripEmpty } from "@/lib/format"
@@ -61,6 +63,7 @@ function BrewMethodsPage() {
   const [editing, setEditing] = useState<BrewMethodRead | null>(null)
   const [dialogOpen, setDialogOpen] = useState(false)
   const [deleting, setDeleting] = useState<BrewMethodRead | null>(null)
+  const [showArchived, setShowArchived] = useState(false)
 
   const form = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues: EMPTY })
 
@@ -77,6 +80,12 @@ function BrewMethodsPage() {
   const remove = useMutation({
     ...brewMethodsDeleteBrewMethodMutation(),
     onSuccess: feedback.onSuccess("Brew method deleted"),
+    onError: feedback.onError,
+  })
+  const archive = useMutation({
+    ...brewMethodsUpdateBrewMethodMutation(),
+    onSuccess: (method) =>
+      feedback.onSuccess(method.is_active ? "Brew method unarchived" : "Brew method archived")(),
     onError: feedback.onError,
   })
 
@@ -123,6 +132,10 @@ function BrewMethodsPage() {
         canEdit={isAdmin(user)}
         onEdit={() => openEdit(method)}
         onDelete={() => setDeleting(method)}
+        isArchived={!method.is_active}
+        onToggleArchived={() =>
+          archive.mutate({ path: { method_id: method.id }, body: { is_active: !method.is_active } })
+        }
       />
     )
   }
@@ -131,7 +144,12 @@ function BrewMethodsPage() {
     {
       accessorKey: "name",
       header: "Name",
-      cell: ({ row }) => <Wrap className="min-w-32">{row.original.name}</Wrap>,
+      cell: ({ row }) => (
+        <div className="flex items-center gap-2">
+          <Wrap className="min-w-32">{row.original.name}</Wrap>
+          <ArchivedBadge row={row.original} />
+        </div>
+      ),
     },
     {
       accessorKey: "category",
@@ -168,14 +186,20 @@ function BrewMethodsPage() {
 
       <DataTable
         columns={columns}
-        data={data}
+        data={visibleRows(data, showArchived)}
         isLoading={isLoading}
         searchPlaceholder="Search methods…"
-        emptyMessage="No methods yet. An admin can add V60, Espresso, AeroPress…"
+        toolbar={<ShowArchivedSwitch checked={showArchived} onCheckedChange={setShowArchived} />}
+        emptyMessage={
+          data?.length
+            ? "Every method is archived. Turn on Show archived to see them."
+            : "No methods yet. An admin can add V60, Espresso, AeroPress…"
+        }
         mobileCard={(method) => (
           <div className="grid grid-cols-1 gap-1 text-sm">
             <div className="flex items-center gap-2">
               <span className="min-w-0 flex-1 truncate font-medium">{method.name}</span>
+              <ArchivedBadge row={method} />
               {actions(method)}
             </div>
             <div className="flex items-center gap-2 text-muted-foreground">

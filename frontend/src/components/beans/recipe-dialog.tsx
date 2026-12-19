@@ -176,7 +176,7 @@ export function RecipeDialog({
           </FormItem>
         )}
       />
-      <PreparationFields />
+      <PreparationFields keep={recipe} />
       <FormField
         control={form.control}
         name="notes"
