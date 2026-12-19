@@ -3,7 +3,7 @@ import {
   brewMethodsListBrewMethodsOptions,
   brewsDeleteBrewMutation,
   brewsListBrewsInfiniteOptions,
-  equipmentListEquipmentOptions,
+  grindersListGrindersOptions,
   roastersListRoastersOptions,
 } from "@/client/@tanstack/react-query.gen"
 import type { BrewRead } from "@/client/types.gen"
@@ -54,7 +54,7 @@ function BrewsPage() {
 
   const { data: beans } = useQuery(beansListBeansOptions())
   const { data: methods } = useQuery(brewMethodsListBrewMethodsOptions())
-  const { data: equipment } = useQuery(equipmentListEquipmentOptions())
+  const { data: grinders } = useQuery(grindersListGrindersOptions())
   const { data: roasters } = useQuery(roastersListRoastersOptions())
 
   const [editing, setEditing] = useState<BrewRead | null>(null)
@@ -102,7 +102,7 @@ function BrewsPage() {
   const methodOf = (id: number) => methods?.find((method) => method.id === id)
   const methodName = (id: number) => methodOf(id)?.name ?? `#${id}`
   const grinderName = (id: number | null | undefined) =>
-    equipment?.find((item) => item.id === id)?.name ?? "—"
+    grinders?.find((item) => item.id === id)?.name ?? "—"
 
 
   // When a roaster is picked, the bean dropdown only offers that roaster's beans.

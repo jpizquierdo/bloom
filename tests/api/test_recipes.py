@@ -325,7 +325,7 @@ def test_recipe_restricts_method_delete_and_unlinks_deleted_grinder(
     method_response = client.delete(f"/brew-methods/{recipe['method_id']}", headers=admin_headers)
     assert method_response.status_code == 409
 
-    assert client.delete(f"/equipment/{recipe['grinder_id']}", headers=admin_headers).status_code == 204
+    assert client.delete(f"/grinders/{recipe['grinder_id']}", headers=admin_headers).status_code == 204
     assert client.get(f"/recipes/{recipe['id']}", headers=alice_headers).json()["grinder_id"] is None
 
 

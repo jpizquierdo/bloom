@@ -1,6 +1,6 @@
 import {
   brewMethodsListBrewMethodsOptions,
-  equipmentListEquipmentOptions,
+  grindersListGrindersOptions,
 } from "@/client/@tanstack/react-query.gen"
 import {
   FormControl,
@@ -39,8 +39,7 @@ export function PreparationFields({
 }: PreparationFieldsProps) {
   const form = useFormContext<PreparationFormValues>()
   const { data: methods } = useQuery(brewMethodsListBrewMethodsOptions())
-  const { data: equipment } = useQuery(equipmentListEquipmentOptions())
-  const grinders = (equipment ?? []).filter((item) => item.type === "grinder")
+  const { data: grinders = [] } = useQuery(grindersListGrindersOptions())
 
   return (
     <>

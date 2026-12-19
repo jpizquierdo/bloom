@@ -27,7 +27,7 @@ from bloom.main import create_app
 from bloom.services import users_service
 
 TEST_DB_NAME = "bloom_test"
-_ALL_TABLES = '"user", api_key, bean, bean_lot, recipe, recipe_favorite, brew, tasting, brew_method, equipment, roaster'
+_ALL_TABLES = '"user", api_key, bean, bean_lot, recipe, recipe_favorite, brew, tasting, brew_method, grinder, roaster'
 
 
 def _test_database_url() -> str:
@@ -164,8 +164,8 @@ def lookups(client, admin_headers) -> dict:
         json={"name": "Espresso", "category": "espresso"},
     ).json()
     grinder = client.post(
-        "/equipment",
+        "/grinders",
         headers=admin_headers,
-        json={"type": "grinder", "name": "Niche Zero"},
+        json={"name": "Niche Zero"},
     ).json()
     return {"pourover": pourover_method, "espresso": espresso_method, "grinder": grinder}

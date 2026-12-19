@@ -15,7 +15,6 @@ import {
   BAG_CODE_PATTERN,
   BLENDS,
   BREW_CATEGORIES,
-  EQUIPMENT_TYPES,
   FREEZING_STORAGE_TYPES,
   PROCESSES,
   ROAST_LEVELS,
@@ -59,7 +58,6 @@ test("select options match the API enums", () => {
     [BLENDS, "BeanCreate", "blend"],
     [FREEZING_STORAGE_TYPES, "BeanLotCreate", "freezing_storage_type"],
     [BREW_CATEGORIES, "BrewMethodCreate", "category"],
-    [EQUIPMENT_TYPES, "EquipmentCreate", "type"],
   ]
   for (const [options, schema, name] of cases) {
     // Same values in the same order: the order is how the options are listed in the UI.

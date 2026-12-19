@@ -41,11 +41,9 @@ METHODS = [
     ("Espresso", "espresso", Decimal("2.00")),
 ]
 
-EQUIPMENT = [
-    ("grinder", "Niche Zero", "Niche"),
-    ("grinder", "Comandante C40", "Comandante"),
-    ("espresso_machine", "Lelit Bianca", "Lelit"),
-    ("kettle", "Fellow Stagg EKG", "Fellow"),
+GRINDERS = [
+    ("Niche Zero", "Niche"),
+    ("Comandante C40", "Comandante"),
 ]
 
 # Spread across roast types and origins so the list filters have something to bite on.
@@ -144,8 +142,8 @@ def seed(db: Session) -> None:
 
     roasters = [models.Roaster(name=name, country=country, city=city) for name, country, city in ROASTERS]
     methods = [models.BrewMethod(name=name, category=category, default_ratio=ratio) for name, category, ratio in METHODS]
-    equipment = [models.Equipment(type=type_, name=name, brand=brand) for type_, name, brand in EQUIPMENT]
-    db.add_all(roasters + methods + equipment)
+    grinders = [models.Grinder(name=name, brand=brand) for name, brand in GRINDERS]
+    db.add_all(roasters + methods + grinders)
     db.flush()
 
     beans = []
@@ -187,7 +185,7 @@ def seed(db: Session) -> None:
             user_id=demo.id,
             bean_id=beans[bean].id,
             method_id=methods[method].id,
-            grinder_id=equipment[0].id if methods[method].category == "espresso" else equipment[1].id,
+            grinder_id=grinders[0].id if methods[method].category == "espresso" else grinders[1].id,
             name=name,
             dose_grams=Decimal(dose),
             yield_grams=Decimal(yield_g) if yield_g else None,
@@ -211,7 +209,7 @@ def seed(db: Session) -> None:
                 user_id=demo.id,
                 bean_id=beans[bean].id,
                 method_id=methods[method].id,
-                grinder_id=equipment[0].id if methods[method].category == "espresso" else equipment[1].id,
+                grinder_id=grinders[0].id if methods[method].category == "espresso" else grinders[1].id,
                 recipe_id=recipes[BREW_RECIPES[index]].id if index in BREW_RECIPES else None,
                 brewed_at=now - timedelta(days=days_ago, hours=days_ago),
                 dose_grams=Decimal(dose),

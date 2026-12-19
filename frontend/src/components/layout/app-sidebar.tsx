@@ -44,7 +44,7 @@ const LOG_ITEMS: NavItem[] = [
 const CATALOG_ITEMS: NavItem[] = [
   { title: "Roasters", to: "/roasters", icon: Factory },
   { title: "Brew methods", to: "/brew-methods", icon: Settings2 },
-  { title: "Equipment", to: "/equipment", icon: Wrench },
+  { title: "Grinders", to: "/grinders", icon: Wrench },
 ]
 
 const ADMIN_ITEMS: NavItem[] = [{ title: "Users", to: "/users", icon: Users }]

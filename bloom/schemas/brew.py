@@ -16,7 +16,7 @@ class BrewBase(BaseModel):
         description="Optional: the physical lot this brew came from (must belong to the bean).",
         examples=[1],
     )
-    grinder_id: int | None = Field(default=None, description="Grinder used (equipment id).", examples=[1])
+    grinder_id: int | None = Field(default=None, description="Grinder used (grinder id).", examples=[1])
     brewed_at: datetime | None = Field(
         default=None,
         description="When it was brewed (defaults to now).",

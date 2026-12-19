@@ -49,7 +49,7 @@ bloom/
 │   │   ├── base.py            # SQLAlchemy DeclarativeBase
 │   │   ├── session.py         # engine + session factory
 │   │   └── models/            # ORM models (one concern per file)
-│   │       ├── user.py  bean.py  bean_lot.py  recipe.py  recipe_favorite.py  brew.py  brew_method.py  equipment.py  tasting.py
+│   │       ├── user.py  bean.py  bean_lot.py  recipe.py  recipe_favorite.py  brew.py  brew_method.py  grinder.py  tasting.py
 │   ├── schemas/               # Pydantic v2 DTOs (request/response)
 │   │   ├── user.py  bean.py  recipe.py  brew.py  tasting.py  lookups.py
 │   ├── domain/                # PURE functions — no ORM, no FastAPI imports
@@ -65,7 +65,7 @@ bloom/
 │   │   └── errors.py          # NotFound/Forbidden/Conflict/Unprocessable/BadRequest (framework-agnostic)
 │   └── routes/                # FastAPI routers (thin — validate, delegate, return)
 │       ├── auth.py  users.py  beans.py  recipes.py  brews.py
-│       ├── tastings.py  brew_methods.py  equipment.py
+│       ├── tastings.py  brew_methods.py  grinders.py
 ├── frontend/                  # React SPA; its API client is generated from openapi.json
 ├── scripts/                   # dump_openapi.py (schema for the frontend's codegen)
 ├── alembic/                   # migration environment (env.py, versions/)
@@ -98,7 +98,7 @@ Bloom is multi-user with two roles:
 
 | Role       | Capabilities                                                                 |
 |------------|------------------------------------------------------------------------------|
-| **admin**  | Everything a standard user can do, plus manage users (create, promote/demote, deactivate) and manage shared lookup data (`brew_method`, `equipment`). May edit/delete anyone's data. |
+| **admin**  | Everything a standard user can do, plus manage users (create, promote/demote, deactivate) and manage shared lookup data (`brew_method`, `grinder`). May edit/delete anyone's data. |
 | **user**   | Add beans, create/use/favorite recipes for any bean, brew from any bean, and taste any brew — all shared and readable by everyone. May edit/delete only their own beans, recipes, brews and tastings. Read shared lookup data. |
 
 Design points:
@@ -149,9 +149,9 @@ Eleven tables. `brew` is the central, highest-volume entity.
 Entities:
     roaster 1 ──< bean 1 ──< bean_lot             (1:N — one bag bought each)
                      ├─────< recipe >── 1 brew_method
-                     │          └────── 1 equipment (grinder, nullable)
+                     │          └────── 1 grinder    (nullable)
                      └─────< brew >──── 1 brew_method
-                                ├────── 1 equipment (grinder, nullable)
+                                ├────── 1 grinder    (nullable)
                                 ├────── 1 bean_lot  (lot brewed, nullable)
                                 ├────── 1 recipe    (provenance, nullable)
                                 └─────< tasting    (1:N)
@@ -180,7 +180,7 @@ from it, and several may score that brew.
 | `bean_lot`    | One physical bag bought of a bean: roast/purchase date, weight, price, `is_finished`; optional best-before and bag-opened dates, and freezing data (freeze/unfreeze dates: an unfreeze date needs a freeze date and cannot precede it; storage container; notes). A lot can be frozen in portions, each one a new lot with a bag code (see 26). An unfinished lot with a freeze date and no unfreeze date is *frozen*: `GET /beans?open_lot=true` (also used to suggest beans when logging a brew) leaves it out, and `?frozen_lot=true` keeps it. Both filters look at everyone's lots, since the shelf and the freezer are shared (households, #99, would scope them). Shared; `user_id` is the buyer. |
 | `roaster`     | Who roasted the bean. User-creatable, unique on `lower(name)` (see 13). |
 | `brew_method` | Lookup: V60, Espresso, AeroPress… with a category (espresso, pourover, immersion, moka). |
-| `equipment`   | Grinders, machines, kettles — one table, `type` discriminator.      |
+| `grinder`     | Grinders that brews and recipes reference (see 5).                  |
 | `recipe`      | Optional reusable preparation parameters for one bean. Shared; `user_id` is the creator. |
 | `recipe_favorite` | Per-user bookmark of a shared recipe; composite key `(user_id, recipe_id)`. |
 | `api_key`     | A user's named, scoped API key for integrations: an HMAC of the secret (unique), its first characters in clear, `scopes` (`read`/`write`), optional expiry, last use and revocation time (see 27). |
@@ -236,8 +236,13 @@ New methods without a migration.
 Specialty processes evolve constantly; `TEXT` + `CHECK` gives integrity with a one-line
 change to extend, avoiding the rigidity of Postgres enums.
 
-### 5 — Single `equipment` table with a `type` discriminator
-Grinders, machines and kettles share enough shape. `brew` references it as `grinder_id`.
+### 5 — Only grinders are modelled as gear
+The grinder is the only piece of gear a brew or recipe references (`grinder_id`), because
+`grind_setting` only means something on a given grinder. A machine or kettle changed nothing the
+app computes and repeated what the brew method already says, so it is named there instead (an
+"Espresso — Lelit Bianca" method). This replaced an `equipment` table with a `type`
+discriminator: the migration deleted the non-grinder rows (they can't be restored on downgrade)
+and renamed the table in place, so ids and the `ON DELETE SET NULL` foreign keys carried over.
 
 ### 6 — `tasting` is 1:N with `brew`, one per user
 The same extraction can be scored by more than one person, so keeping tasting separate keeps
@@ -265,7 +270,8 @@ possible future upgrade.
 
 ### 10 — Full entity set from day one
 `user`, `bean`, `brew`, `tasting`, `brew_method`, `equipment` all present from the start
-(`bean_lot` and `recipe` came later as their separate concepts became useful).
+(`bean_lot` and `recipe` came later as their separate concepts became useful; `equipment` was
+later narrowed to `grinder`, see 5).
 
 ### 11 — Shared log, creator-owned rows (household / café model)
 The instance is a single shared log — a household, or a café bar with several baristas.
@@ -299,9 +305,9 @@ block (409) was rejected as too rigid for a personal/café tracking app.
 
 Free text made every typo a new roaster ("Nomad" / "Nomad Coffee" / "nomad coffee"), which
 silently splits any per-roaster grouping, and it offers nowhere to hang the roaster's own
-metadata (country, city, website). But curating the table like `brew_method` / `equipment`
+metadata (country, city, website). But curating the table like `brew_method` / `grinder`
 (admin-only writes) was rejected too: those are **small closed sets** — the ~10 brewing
-methods, the gear physically in the house — whereas roasters are an **open set that grows with
+methods, the grinders physically in the house — whereas roasters are an **open set that grows with
 every bag bought**. Admin-gating them would block a user from logging a bean until an admin
 pre-registered the roaster.
 
@@ -396,7 +402,7 @@ last columns (often the actions) out of view. Free text in a cell goes in `Wrap`
 (`components/data/wrap.tsx`): it wraps anywhere, so a word without spaces breaks too, with a
 192 px minimum so a narrow window can't squeeze the column to a few letters per line. Measure
 before using it on a column whose values are short: the minimum then widens the table instead
-(the brew method and equipment names and notes take 128 px; a roaster's city and an equipment
+(the brew method and grinder names and notes take 128 px; a roaster's city and a grinder's
 brand only break at spaces).
 
 Resources that benefit from a drill-down add a `$id.tsx` detail route beside `index.tsx`
@@ -460,7 +466,7 @@ Two kinds of list grow at different rates:
   `untasted` for the caller, and `q`, a case-insensitive search over bean, roaster, method and
   author names), and `total` counts every match, not just the page. The UI pages with
   "Load more" (`useInfiniteQuery`) rather than numbered pages: it reads like the card grid it is.
-- **The catalog grows slowly** (beans, roasters, methods, equipment, users): it is returned
+- **The catalog grows slowly** (beans, roasters, methods, grinders, users): it is returned
   whole and sorted or filtered in the browser. These lists feed dropdowns and name the rows of the
   logs, and they stay small next to the logs.
 

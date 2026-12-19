@@ -62,7 +62,7 @@ def create_recipe(db: Session, bean_id: int, data: RecipeCreate, user: User) -> 
     bean_service.get_bean(db, bean_id)
     lookups_service.get_brew_method(db, data.method_id)
     if data.grinder_id is not None:
-        lookups_service.get_equipment(db, data.grinder_id)
+        lookups_service.get_grinder(db, data.grinder_id)
     check_bloom(data.bloom_seconds, data.brew_time_seconds)
     recipe = recipes_repo.add(db, bean_id=bean_id, user_id=user.id, **data.model_dump(exclude_none=True))
     db.commit()
@@ -77,7 +77,7 @@ def update_recipe(db: Session, recipe: Recipe, data: RecipeUpdate) -> Recipe:
     if changes.get("method_id") is not None:
         lookups_service.get_brew_method(db, changes["method_id"])
     if changes.get("grinder_id") is not None:
-        lookups_service.get_equipment(db, changes["grinder_id"])
+        lookups_service.get_grinder(db, changes["grinder_id"])
     check_bloom(changes.get("bloom_seconds", recipe.bloom_seconds), changes.get("brew_time_seconds", recipe.brew_time_seconds))
     for field, value in changes.items():
         setattr(recipe, field, value)

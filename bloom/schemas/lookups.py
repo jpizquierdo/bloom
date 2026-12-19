@@ -1,4 +1,4 @@
-"""Pydantic DTOs for the shared lookup tables (brew_method, equipment)."""
+"""Pydantic DTOs for the shared lookup tables (brew_method, grinder)."""
 
 from datetime import datetime
 from decimal import Decimal
@@ -9,7 +9,6 @@ from pydantic import BaseModel, ConfigDict, Field
 from bloom.schemas.common import reject_null
 
 BrewCategory = Literal["espresso", "pourover", "immersion", "moka"]
-EquipmentType = Literal["grinder", "espresso_machine", "kettle", "other"]
 
 
 class BrewMethodCreate(BaseModel):
@@ -48,30 +47,27 @@ class BrewMethodRead(BaseModel):
     default_ratio: Decimal | None = Field(examples=["16.00"])
 
 
-class EquipmentCreate(BaseModel):
-    type: EquipmentType = Field(description="Kind of equipment.", examples=["grinder"])
+class GrinderCreate(BaseModel):
     name: str = Field(min_length=1, description="Model name.", examples=["Niche Zero"])
     brand: str | None = Field(default=None, description="Manufacturer.", examples=["Niche"])
     notes: str | None = Field(default=None, description="Free-form notes.", examples=["Single dosing"])
 
 
-class EquipmentUpdate(BaseModel):
+class GrinderUpdate(BaseModel):
     """Partial update; only provided fields are applied (PATCH semantics)."""
 
-    type: EquipmentType | None = Field(default=None, description="Kind of equipment.", examples=["grinder"])
     name: str | None = Field(default=None, min_length=1, description="Model name.", examples=["Niche Zero"])
     brand: str | None = Field(default=None, description="Manufacturer; null clears it.", examples=["Niche"])
     notes: str | None = Field(default=None, description="Free-form notes; null clears them.", examples=["Single dosing"])
 
-    # type/name are NOT NULL: omit to leave unchanged; brand/notes are nullable (null clears).
-    _no_null = reject_null("type", "name")
+    # name is NOT NULL: omit to leave unchanged; brand/notes are nullable (null clears).
+    _no_null = reject_null("name")
 
 
-class EquipmentRead(BaseModel):
+class GrinderRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int = Field(examples=[1])
-    type: str = Field(examples=["grinder"])
     name: str = Field(examples=["Niche Zero"])
     brand: str | None = Field(examples=["Niche"])
     notes: str | None = Field(examples=["Single dosing"])

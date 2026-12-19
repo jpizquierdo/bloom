@@ -1,4 +1,4 @@
-"""Admin edit/delete of the shared lookup tables (brew_method, equipment)."""
+"""Admin edit/delete of the shared lookup tables (brew_method, grinder)."""
 
 
 def _bean_id(client, headers):
@@ -14,10 +14,10 @@ def test_non_admin_cannot_update_or_delete_brew_method(client, alice_headers, lo
     assert client.delete(f"/brew-methods/{method_id}", headers=alice_headers).status_code == 403
 
 
-def test_non_admin_cannot_update_or_delete_equipment(client, alice_headers, lookups):
-    equipment_id = lookups["grinder"]["id"]
-    assert client.patch(f"/equipment/{equipment_id}", headers=alice_headers, json={"name": "X"}).status_code == 403
-    assert client.delete(f"/equipment/{equipment_id}", headers=alice_headers).status_code == 403
+def test_non_admin_cannot_update_or_delete_grinder(client, alice_headers, lookups):
+    grinder_id = lookups["grinder"]["id"]
+    assert client.patch(f"/grinders/{grinder_id}", headers=alice_headers, json={"name": "X"}).status_code == 403
+    assert client.delete(f"/grinders/{grinder_id}", headers=alice_headers).status_code == 403
 
 
 # --- Create -----------------------------------------------------------------------
@@ -49,9 +49,9 @@ def test_admin_updates_brew_method(client, admin_headers, lookups):
     assert method["default_ratio"] == "15.00"
 
 
-def test_admin_updates_equipment(client, admin_headers, lookups):
+def test_admin_updates_grinder(client, admin_headers, lookups):
     resp = client.patch(
-        f"/equipment/{lookups['grinder']['id']}",
+        f"/grinders/{lookups['grinder']['id']}",
         headers=admin_headers,
         json={"name": "Niche Zero v2", "brand": "Niche"},
     )
@@ -84,14 +84,14 @@ def test_clear_brew_method_default_ratio_with_null(client, admin_headers, lookup
     assert resp.json()["default_ratio"] is None
 
 
-def test_clear_equipment_brand_and_notes_with_null(client, admin_headers):
-    equipment = client.post(
-        "/equipment",
+def test_clear_grinder_brand_and_notes_with_null(client, admin_headers):
+    grinder = client.post(
+        "/grinders",
         headers=admin_headers,
-        json={"type": "kettle", "name": "Fellow Stagg", "brand": "Fellow", "notes": "gooseneck"},
+        json={"name": "Comandante C40", "brand": "Comandante", "notes": "hand grinder"},
     ).json()
     resp = client.patch(
-        f"/equipment/{equipment['id']}",
+        f"/grinders/{grinder['id']}",
         headers=admin_headers,
         json={"brand": None, "notes": None},
     )
@@ -110,11 +110,10 @@ def test_reject_null_on_brew_method_required_fields(client, admin_headers, looku
         assert resp.status_code == 422, f"{field} accepted a null"
 
 
-def test_reject_null_on_equipment_required_fields(client, admin_headers, lookups):
-    equipment_id = lookups["grinder"]["id"]
-    for field in ["type", "name"]:
-        resp = client.patch(f"/equipment/{equipment_id}", headers=admin_headers, json={field: None})
-        assert resp.status_code == 422, f"{field} accepted a null"
+def test_reject_null_on_grinder_required_fields(client, admin_headers, lookups):
+    grinder_id = lookups["grinder"]["id"]
+    resp = client.patch(f"/grinders/{grinder_id}", headers=admin_headers, json={"name": None})
+    assert resp.status_code == 422, "name accepted a null"
 
 
 # --- Delete semantics --------------------------------------------------------------
@@ -148,6 +147,6 @@ def test_delete_grinder_in_use_unlinks_the_brew(client, admin_headers, alice_hea
     assert brew["grinder_id"] == lookups["grinder"]["id"]
 
     # grinder_id is SET NULL: deleting a grinder in use succeeds and unlinks the brew.
-    assert client.delete(f"/equipment/{lookups['grinder']['id']}", headers=admin_headers).status_code == 204
+    assert client.delete(f"/grinders/{lookups['grinder']['id']}", headers=admin_headers).status_code == 204
     after = client.get(f"/brews/{brew['id']}", headers=alice_headers).json()
     assert after["grinder_id"] is None

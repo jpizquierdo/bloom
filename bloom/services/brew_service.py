@@ -86,7 +86,7 @@ def create_brew(db: Session, data: BrewCreate, user: User, recipe_id: int | None
     bean_service.get_bean(db, data.bean_id)
     lookups_service.get_brew_method(db, data.method_id)
     if data.grinder_id is not None:
-        lookups_service.get_equipment(db, data.grinder_id)
+        lookups_service.get_grinder(db, data.grinder_id)
     lot = _resolve_lot(db, data.lot_id, data.bean_id) if data.lot_id is not None else None
 
     recipe_service.check_bloom(data.bloom_seconds, data.brew_time_seconds)

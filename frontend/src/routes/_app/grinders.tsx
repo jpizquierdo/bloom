@@ -1,17 +1,16 @@
 import {
-  equipmentCreateEquipmentMutation,
-  equipmentDeleteEquipmentMutation,
-  equipmentListEquipmentOptions,
-  equipmentUpdateEquipmentMutation,
+  grindersCreateGrinderMutation,
+  grindersDeleteGrinderMutation,
+  grindersListGrindersOptions,
+  grindersUpdateGrinderMutation,
 } from "@/client/@tanstack/react-query.gen"
-import type { EquipmentRead } from "@/client/types.gen"
+import type { GrinderRead } from "@/client/types.gen"
 import { DataTable, type TableColumn } from "@/components/data/data-table"
 import { DeleteAlert } from "@/components/data/delete-alert"
 import { PageHeader } from "@/components/data/page-header"
 import { ResourceDialog } from "@/components/data/resource-dialog"
 import { RowActions } from "@/components/data/row-actions"
 import { Wrap } from "@/components/data/wrap"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   FormControl,
@@ -21,17 +20,9 @@ import {
   FormMessage,
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { isAdmin, useCurrentUser } from "@/lib/auth"
-import { EQUIPMENT_TYPES } from "@/lib/domain"
-import { humanize, patchBody, stripEmpty } from "@/lib/format"
+import { patchBody, stripEmpty } from "@/lib/format"
 import { submitAndClose, useCrudFeedback } from "@/lib/mutations"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation, useQuery } from "@tanstack/react-query"
@@ -41,10 +32,9 @@ import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 
-export const Route = createFileRoute("/_app/equipment")({ component: EquipmentPage })
+export const Route = createFileRoute("/_app/grinders")({ component: GrindersPage })
 
 const schema = z.object({
-  type: z.enum(EQUIPMENT_TYPES, "Pick a type"),
   name: z.string().min(1, "Name is required"),
   brand: z.string(),
   notes: z.string(),
@@ -52,32 +42,32 @@ const schema = z.object({
 
 type FormValues = z.infer<typeof schema>
 
-const EMPTY: FormValues = { type: "grinder", name: "", brand: "", notes: "" }
+const EMPTY: FormValues = { name: "", brand: "", notes: "" }
 
-function EquipmentPage() {
+function GrindersPage() {
   const { user } = useCurrentUser()
   const feedback = useCrudFeedback()
-  const { data, isLoading } = useQuery(equipmentListEquipmentOptions())
+  const { data, isLoading } = useQuery(grindersListGrindersOptions())
 
-  const [editing, setEditing] = useState<EquipmentRead | null>(null)
+  const [editing, setEditing] = useState<GrinderRead | null>(null)
   const [dialogOpen, setDialogOpen] = useState(false)
-  const [deleting, setDeleting] = useState<EquipmentRead | null>(null)
+  const [deleting, setDeleting] = useState<GrinderRead | null>(null)
 
   const form = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues: EMPTY })
 
   const create = useMutation({
-    ...equipmentCreateEquipmentMutation(),
-    onSuccess: feedback.onSuccess("Equipment created"),
+    ...grindersCreateGrinderMutation(),
+    onSuccess: feedback.onSuccess("Grinder created"),
     onError: feedback.onError,
   })
   const update = useMutation({
-    ...equipmentUpdateEquipmentMutation(),
-    onSuccess: feedback.onSuccess("Equipment updated"),
+    ...grindersUpdateGrinderMutation(),
+    onSuccess: feedback.onSuccess("Grinder updated"),
     onError: feedback.onError,
   })
   const remove = useMutation({
-    ...equipmentDeleteEquipmentMutation(),
-    onSuccess: feedback.onSuccess("Equipment deleted"),
+    ...grindersDeleteGrinderMutation(),
+    onSuccess: feedback.onSuccess("Grinder deleted"),
     onError: feedback.onError,
   })
 
@@ -87,13 +77,12 @@ function EquipmentPage() {
     setDialogOpen(true)
   }
 
-  function openEdit(equipment: EquipmentRead) {
-    setEditing(equipment)
+  function openEdit(grinder: GrinderRead) {
+    setEditing(grinder)
     form.reset({
-      type: equipment.type as FormValues["type"],
-      name: equipment.name,
-      brand: equipment.brand ?? "",
-      notes: equipment.notes ?? "",
+      name: grinder.name,
+      brand: grinder.brand ?? "",
+      notes: grinder.notes ?? "",
     })
     setDialogOpen(true)
   }
@@ -101,17 +90,17 @@ function EquipmentPage() {
   function onSubmit(values: FormValues) {
     const request = editing
       ? update.mutateAsync({
-          path: { equipment_id: editing.id },
-          // Clearing brand/notes sends null (blanks it); type/name stay required.
+          path: { grinder_id: editing.id },
+          // Clearing brand/notes sends null (blanks it); name stays required.
           body: patchBody(values, ["brand", "notes"]),
         })
       : create.mutateAsync({
-          body: { type: values.type, name: values.name, ...stripEmpty({ brand: values.brand, notes: values.notes }) },
+          body: { name: values.name, ...stripEmpty({ brand: values.brand, notes: values.notes }) },
         })
     return submitAndClose(request, () => setDialogOpen(false))
   }
 
-  function actions(item: EquipmentRead) {
+  function actions(item: GrinderRead) {
     return (
       <RowActions
         canEdit={isAdmin(user)}
@@ -121,16 +110,11 @@ function EquipmentPage() {
     )
   }
 
-  const columns: TableColumn<EquipmentRead>[] = [
+  const columns: TableColumn<GrinderRead>[] = [
     {
       accessorKey: "name",
       header: "Name",
       cell: ({ row }) => <Wrap className="min-w-32">{row.original.name}</Wrap>,
-    },
-    {
-      accessorKey: "type",
-      header: "Type",
-      cell: ({ row }) => typeBadge(row.original),
     },
     {
       accessorKey: "brand",
@@ -154,13 +138,13 @@ function EquipmentPage() {
   return (
     <>
       <PageHeader
-        title="Equipment"
-        description="Grinders, machines and kettles. Brews reference a grinder."
+        title="Grinders"
+        description="The grinders brews and recipes reference. Name machines in the brew method."
         actions={
           isAdmin(user) ? (
             <Button onClick={openCreate}>
               <Plus className="size-4" />
-              New equipment
+              New grinder
             </Button>
           ) : null
         }
@@ -170,18 +154,15 @@ function EquipmentPage() {
         columns={columns}
         data={data}
         isLoading={isLoading}
-        searchPlaceholder="Search equipment…"
-        emptyMessage="No equipment yet. An admin can add your grinder."
+        searchPlaceholder="Search grinders…"
+        emptyMessage="No grinders yet. An admin can add yours."
         mobileCard={(item) => (
           <div className="grid grid-cols-1 gap-1 text-sm">
             <div className="flex items-center gap-2">
               <span className="min-w-0 flex-1 truncate font-medium">{item.name}</span>
               {actions(item)}
             </div>
-            <div className="flex min-w-0 items-center gap-2 text-muted-foreground">
-              {typeBadge(item)}
-              {item.brand ? <span className="min-w-0 truncate">{item.brand}</span> : null}
-            </div>
+            {item.brand ? <span className="min-w-0 truncate text-muted-foreground">{item.brand}</span> : null}
             {item.notes ? (
               <p className="line-clamp-2 text-xs text-muted-foreground wrap-anywhere">{item.notes}</p>
             ) : null}
@@ -192,35 +173,11 @@ function EquipmentPage() {
       <ResourceDialog
         open={dialogOpen}
         onOpenChange={setDialogOpen}
-        title={editing ? "Edit equipment" : "New equipment"}
+        title={editing ? "Edit grinder" : "New grinder"}
         form={form}
         onSubmit={onSubmit}
         isPending={create.isPending || update.isPending}
       >
-        <FormField
-          control={form.control}
-          name="type"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Type</FormLabel>
-              <Select value={field.value} onValueChange={field.onChange}>
-                <FormControl>
-                  <SelectTrigger className="w-full">
-                    <SelectValue />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  {EQUIPMENT_TYPES.map((type) => (
-                    <SelectItem key={type} value={type}>
-                      {humanize(type)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
         <FormField
           control={form.control}
           name="name"
@@ -265,16 +222,12 @@ function EquipmentPage() {
       <DeleteAlert
         open={deleting !== null}
         onOpenChange={(open) => !open && setDeleting(null)}
-        description={`Delete "${deleting?.name}"? Brews that used it keep their data, just unlinked from the grinder.`}
+        description={`Delete "${deleting?.name}"? Brews and recipes that used it keep their data, just unlinked from the grinder.`}
         onConfirm={() => {
-          if (deleting) remove.mutate({ path: { equipment_id: deleting.id } })
+          if (deleting) remove.mutate({ path: { grinder_id: deleting.id } })
           setDeleting(null)
         }}
       />
     </>
   )
-}
-
-function typeBadge(item: EquipmentRead) {
-  return <Badge variant="secondary">{humanize(item.type)}</Badge>
 }
