@@ -126,7 +126,7 @@ export function PreparationFields({
                 {...field}
               />
             </FormControl>
-            <FormDescription>Filter and immersion brews.</FormDescription>
+            <FormDescription>Pour-over, immersion and moka brews.</FormDescription>
             <FormMessage />
           </FormItem>
         )}

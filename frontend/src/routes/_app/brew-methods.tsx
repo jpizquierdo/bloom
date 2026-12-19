@@ -51,7 +51,7 @@ const schema = z.object({
 
 type FormValues = z.infer<typeof schema>
 
-const EMPTY: FormValues = { name: "", category: "filter", default_ratio: "" }
+const EMPTY: FormValues = { name: "", category: "pourover", default_ratio: "" }
 
 function BrewMethodsPage() {
   const { user } = useCurrentUser()

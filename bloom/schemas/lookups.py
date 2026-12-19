@@ -8,13 +8,13 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from bloom.schemas.common import reject_null
 
-BrewCategory = Literal["espresso", "filter", "immersion"]
+BrewCategory = Literal["espresso", "pourover", "immersion", "moka"]
 EquipmentType = Literal["grinder", "espresso_machine", "kettle", "other"]
 
 
 class BrewMethodCreate(BaseModel):
     name: str = Field(min_length=1, description="Unique method name.", examples=["V60"])
-    category: BrewCategory = Field(description="Brewing family the method belongs to.", examples=["filter"])
+    category: BrewCategory = Field(description="Brewing family the method belongs to.", examples=["pourover"])
     default_ratio: Decimal | None = Field(
         default=None,
         gt=0,
@@ -27,7 +27,7 @@ class BrewMethodUpdate(BaseModel):
     """Partial update; only provided fields are applied (PATCH semantics)."""
 
     name: str | None = Field(default=None, min_length=1, description="Unique method name.", examples=["V60"])
-    category: BrewCategory | None = Field(default=None, description="Brewing family.", examples=["filter"])
+    category: BrewCategory | None = Field(default=None, description="Brewing family.", examples=["pourover"])
     default_ratio: Decimal | None = Field(
         default=None,
         gt=0,
@@ -44,7 +44,7 @@ class BrewMethodRead(BaseModel):
 
     id: int = Field(examples=[1])
     name: str = Field(examples=["V60"])
-    category: str = Field(examples=["filter"])
+    category: str = Field(examples=["pourover"])
     default_ratio: Decimal | None = Field(examples=["16.00"])
 
 

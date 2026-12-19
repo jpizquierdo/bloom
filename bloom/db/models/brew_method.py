@@ -16,7 +16,7 @@ class BrewMethod(Base):
     __tablename__ = "brew_method"
     __table_args__ = (
         CheckConstraint(
-            "category IN ('espresso', 'filter', 'immersion')",
+            "category IN ('espresso', 'pourover', 'immersion', 'moka')",
             name="ck_brew_method_category",
         ),
     )

@@ -36,8 +36,9 @@ class ControlChartRanges:
     a customized instance assembled from settings so the bands are tunable.
     """
 
-    strength_filter: tuple[Decimal, Decimal] = constants.STRENGTH_RANGE_FILTER
+    strength_pourover: tuple[Decimal, Decimal] = constants.STRENGTH_RANGE_POUROVER
     strength_immersion: tuple[Decimal, Decimal] = constants.STRENGTH_RANGE_IMMERSION
+    strength_moka: tuple[Decimal, Decimal] = constants.STRENGTH_RANGE_MOKA
     strength_espresso: tuple[Decimal, Decimal] = constants.STRENGTH_RANGE_ESPRESSO
     extraction_yield: tuple[Decimal, Decimal] = constants.EY_RANGE
 
@@ -100,7 +101,9 @@ def strength_range_for(
         return ranges.strength_espresso
     if category == constants.CATEGORY_IMMERSION:
         return ranges.strength_immersion
-    return ranges.strength_filter
+    if category == constants.CATEGORY_MOKA:
+        return ranges.strength_moka
+    return ranges.strength_pourover
 
 
 def classify_extraction(

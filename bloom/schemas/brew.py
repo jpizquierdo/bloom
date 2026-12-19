@@ -23,7 +23,7 @@ class BrewBase(BaseModel):
         examples=["2026-07-12T08:00:00Z"],
     )
     yield_grams: Grams | None = Field(default=None, description="Beverage mass in the cup (g).", examples=["250"])
-    water_grams: Grams | None = Field(default=None, description="Water used (g); for filter/immersion.", examples=["250"])
+    water_grams: Grams | None = Field(default=None, description="Water used (g); for pour-over, immersion and moka.", examples=["250"])
     grind_setting: GrindSetting | None = Field(default=None, description="Grinder setting (grinder-specific).", examples=["18"])
     water_temp_celsius: Celsius | None = Field(default=None, description="Water temperature (°C).", examples=["93.0"])
     brew_time_seconds: Seconds | None = Field(default=None, description="Total brew time (s).", examples=[150])

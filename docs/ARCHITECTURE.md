@@ -179,7 +179,7 @@ from it, and several may score that brew.
 | `bean`        | A coffee (farm/lot from a roaster): its stable identity, including the roaster's SCA score and the bag's EAN barcode (8–14 digits), both optional. Shared; `user_id` is the owner (see 1). |
 | `bean_lot`    | One physical bag bought of a bean: roast/purchase date, weight, price, `is_finished`; optional best-before and bag-opened dates, and freezing data (freeze/unfreeze dates: an unfreeze date needs a freeze date and cannot precede it; storage container; notes). A lot can be frozen in portions, each one a new lot with a bag code (see 26). An unfinished lot with a freeze date and no unfreeze date is *frozen*: `GET /beans?open_lot=true` (also used to suggest beans when logging a brew) leaves it out, and `?frozen_lot=true` keeps it. Both filters look at everyone's lots, since the shelf and the freezer are shared (households, #99, would scope them). Shared; `user_id` is the buyer. |
 | `roaster`     | Who roasted the bean. User-creatable, unique on `lower(name)` (see 13). |
-| `brew_method` | Lookup: V60, Espresso, AeroPress… with a category.                  |
+| `brew_method` | Lookup: V60, Espresso, AeroPress… with a category (espresso, pourover, immersion, moka). |
 | `equipment`   | Grinders, machines, kettles — one table, `type` discriminator.      |
 | `recipe`      | Optional reusable preparation parameters for one bean. Shared; `user_id` is the creator. |
 | `recipe_favorite` | Per-user bookmark of a shared recipe; composite key `(user_id, recipe_id)`. |
@@ -734,18 +734,20 @@ extraction_yield = (tds_percent * yield_grams) / dose_grams
 
 ### Extraction diagnostics
 Classify a brew against the brewing control chart. The strength (TDS %) band depends on the
-category — immersion brews stronger than a pour-over filter, and espresso far more than
-either — while the extraction-yield band is shared. Each axis is reported as `below` /
+category — immersion brews stronger than a pour-over, a moka pot stronger still, and
+espresso most of all — while the extraction-yield band is shared. Each axis is reported as `below` /
 `within` / `above` (or `None` when the measurement is missing). The defaults live in
 `domain/constants.py`:
 ```
-STRENGTH_RANGE_FILTER    = (1.15, 1.50)   # TDS %, filter (pour-over)
+STRENGTH_RANGE_POUROVER  = (1.15, 1.50)   # TDS %, pour-over (V60, Chemex)
 STRENGTH_RANGE_IMMERSION = (1.40, 1.70)   # TDS %, immersion (French press / AeroPress)
+STRENGTH_RANGE_MOKA      = (3.0, 6.0)     # TDS %, moka pot (a starting point; tune it)
 STRENGTH_RANGE_ESPRESSO  = (8.0, 12.0)    # TDS %, espresso
 EY_RANGE                 = (18.0, 22.0)   # extraction yield %, all categories
 ```
-Each bound is overridable from the environment (`STRENGTH_RANGE_FILTER_LOW/HIGH`,
-`STRENGTH_RANGE_IMMERSION_LOW/HIGH`, `STRENGTH_RANGE_ESPRESSO_LOW/HIGH`, `EY_RANGE_LOW/HIGH`).
+Each bound is overridable from the environment (`STRENGTH_RANGE_POUROVER_LOW/HIGH`,
+`STRENGTH_RANGE_IMMERSION_LOW/HIGH`, `STRENGTH_RANGE_MOKA_LOW/HIGH`, `STRENGTH_RANGE_ESPRESSO_LOW/HIGH`,
+`EY_RANGE_LOW/HIGH`).
 `domain/` stays pure: the settings are read in the service layer, which passes a
 `ControlChartRanges` into `classify_extraction` — the domain functions default to the
 constants above.
