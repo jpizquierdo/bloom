@@ -29,6 +29,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
+import { optionLabel } from "@/lib/archive"
 import { canEdit, useCurrentUser } from "@/lib/auth"
 import { isFrozen } from "@/lib/domain"
 import { formatDate, formatDateTime, formatNumber, formatSeconds, humanize } from "@/lib/format"
@@ -118,8 +119,10 @@ function BeanDetailPage() {
     (a, b) => Number(b.is_favorite) - Number(a.is_favorite) || a.id - b.id,
   )
   const viewingRecipe = recipes?.find((recipe) => recipe.id === viewingRecipeId) ?? null
-  const methodName = (methodId: number) =>
-    methods?.find((method) => method.id === methodId)?.name ?? `#${methodId}`
+  const methodName = (methodId: number) => {
+    const method = methods?.find((row) => row.id === methodId)
+    return method ? optionLabel(method) : `#${methodId}`
+  }
 
   function toggleFavorite(recipe: RecipeRead) {
     const mutation = recipe.is_favorite ? unfavoriteRecipe : favoriteRecipe
@@ -281,19 +284,25 @@ function BeanDetailPage() {
   }
 
   function brewButton(recipe: RecipeRead) {
+    // A brew from a recipe keeps its method, and an archived one can't be used (decision 28).
+    const archived = methods?.find((method) => method.id === recipe.method_id)?.is_active === false
     return (
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={(event) => {
-          event.stopPropagation()
-          setBrewingRecipe(recipe)
-          setBrewDialogOpen(true)
-        }}
-      >
-        <Coffee className="size-4" />
-        Brew
-      </Button>
+      // A disabled button shows no tooltip, so the reason sits on a wrapper.
+      <span title={archived ? "Its brew method is archived" : undefined}>
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={archived}
+          onClick={(event) => {
+            event.stopPropagation()
+            setBrewingRecipe(recipe)
+            setBrewDialogOpen(true)
+          }}
+        >
+          <Coffee className="size-4" />
+          Brew
+        </Button>
+      </span>
     )
   }
 
