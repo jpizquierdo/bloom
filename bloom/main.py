@@ -5,12 +5,13 @@ from contextlib import asynccontextmanager
 from importlib.metadata import version
 from pathlib import Path
 
-from fastapi import Depends, FastAPI, Request
+from fastapi import Depends, FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.routing import APIRoute
 from sqlalchemy import text
 from sqlalchemy.orm import Session
+from starlette.middleware.base import RequestResponseEndpoint
 from starlette.middleware.sessions import SessionMiddleware
 
 from bloom.core.config import get_settings
@@ -71,6 +72,15 @@ def mount_frontend(app: FastAPI) -> None:
         return
 
     app.frontend("/", directory=STATIC_DIR, fallback="index.html")
+
+    # Without this a browser may keep opening the previous release from its cache, and an
+    # installed app has no reload button. The page names the hashed assets, so it is enough.
+    @app.middleware("http")
+    async def revalidate_pages(request: Request, call_next: RequestResponseEndpoint) -> Response:
+        response = await call_next(request)
+        if response.headers.get("content-type", "").startswith("text/html"):
+            response.headers["Cache-Control"] = "no-cache"
+        return response
 
 
 def create_app() -> FastAPI:

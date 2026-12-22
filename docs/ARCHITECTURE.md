@@ -375,6 +375,9 @@ and proxies `/api` to the backend: `FRONTEND_HOST` (plus any `BACKEND_CORS_ORIGI
 origins allowed through the middleware. In a source checkout `bloom/static` does not exist and
 the app simply serves no UI.
 
+HTML pages are sent with `Cache-Control: no-cache`, so a browser asks for the current
+`index.html` every time it loads the page; the assets it names are hashed.
+
 ### 16 — shadcn/ui: components are vendored, not a dependency
 
 `frontend/src/components/ui/` holds the actual source of every primitive, copied in rather than
@@ -774,3 +777,21 @@ unarchives a row through the existing `PATCH`.
   one, since the edit form resends its current values, but switching to an archived one is a
   `422`. The pickers offer only active rows, plus the record's own archived value when editing.
 - Deleting is still possible, with the same rules as before.
+
+### 29 — Installable on phones, but online only
+
+A manifest and icons (`frontend/public/`) let a phone install the UI as an app that opens full
+screen. There is **no service worker**: installing does not need one, and it would add a cache to
+invalidate on every release. Writing offline would also need a queue, sync and conflict rules,
+which a log used at home does not justify.
+
+An installed app stays open for days and iOS gives it no reload button, so:
+
+- queries refetch when the app comes back to the foreground or online, except under an open
+  dialog, where a changed row would reset the form being filled in;
+- a route chunk that a new release removed makes TanStack Router reload the page by itself, but on
+  Safari only once per session, so a page that fails to load offers a *Reload* button;
+- a new release arrives when the page next loads, not when iOS resumes a suspended app.
+
+The page draws under the notch and the home indicator (`viewport-fit=cover`), so anything fixed
+to a screen edge must add the matching `env(safe-area-inset-*)`.

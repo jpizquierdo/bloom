@@ -24,7 +24,7 @@ function AppLayout() {
             <ThemeToggle />
           </div>
         </header>
-        <div className="flex-1 p-4 md:p-6">
+        <div className="flex-1 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] md:p-6">
           <Outlet />
         </div>
       </SidebarInset>
