@@ -20,7 +20,7 @@ import {
   Cog,
   Factory,
   FlaskConical,
-  LayoutDashboard,
+  House,
   type LucideIcon,
   NotebookPen,
   Users,
@@ -35,7 +35,7 @@ interface NavItem {
 }
 
 const LOG_ITEMS: NavItem[] = [
-  { title: "Dashboard", to: "/", icon: LayoutDashboard },
+  { title: "Home", to: "/", icon: House },
   { title: "Beans", to: "/beans", icon: Bean },
   { title: "Brews", to: "/brews", icon: Coffee },
   { title: "Tastings", to: "/tastings", icon: NotebookPen },
