@@ -2,7 +2,7 @@ import { BrewDialog } from "@/components/brews/brew-dialog"
 import { Button } from "@/components/ui/button"
 import { useSidebar } from "@/components/ui/sidebar"
 import { Link } from "@tanstack/react-router"
-import { Bean, Coffee, LayoutDashboard, type LucideIcon, Menu, Plus } from "lucide-react"
+import { Bean, Coffee, House, type LucideIcon, Menu, Plus } from "lucide-react"
 import { useState } from "react"
 
 const TAB =
@@ -20,7 +20,7 @@ export function TabBar() {
           aria-label="Main"
           className="sticky bottom-0 z-10 flex items-center border-t bg-background pb-[env(safe-area-inset-bottom)]"
         >
-          <Tab title="Home" to="/" icon={LayoutDashboard} />
+          <Tab title="Home" to="/" icon={House} />
           <Tab title="Beans" to="/beans" icon={Bean} />
           <div className="flex flex-1 justify-center">
             <Button
