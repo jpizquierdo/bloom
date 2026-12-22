@@ -51,14 +51,15 @@ const ADMIN_ITEMS: NavItem[] = [{ title: "Users", to: "/users", icon: Users }]
 
 export function AppSidebar() {
   const { user } = useCurrentUser()
-  const { setOpenMobile } = useSidebar()
+  const { isMobile, setOpenMobile } = useSidebar()
   const pathname = useRouterState({ select: (state) => state.location.pathname })
 
   // On phones the sidebar is a sheet over the page; close it once a page is chosen.
   useEffect(() => setOpenMobile(false), [pathname, setOpenMobile])
 
   return (
-    <Sidebar>
+    // On phones it opens from "More", at the right end of the tab bar.
+    <Sidebar side={isMobile ? "right" : "left"}>
       <SidebarHeader className="p-4">
         <Brand />
       </SidebarHeader>

@@ -50,3 +50,43 @@ test("add a bean, a lot and a brew, then rate the brew", async ({ page }, testIn
   await page.goto("/tastings")
   await expect(page.locator("[data-slot=card]", { hasText: name })).toBeVisible()
 })
+
+test.describe("on a phone", () => {
+  // The admin's seeded bean has an open lot, so the form offers it.
+  test.use({ storageState: authFile.admin })
+
+  // The tab bar is the only navigation there: without it, no page but the dashboard is reachable.
+  test("log a brew and move around from the tab bar", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "phone", "the tab bar is phone only")
+    await page.goto("/")
+    const tabs = page.getByRole("navigation", { name: "Main" })
+
+    await tabs.getByRole("button", { name: "Log brew" }).click()
+    const dialog = page.getByRole("dialog")
+    await dialog.getByRole("combobox", { name: "Bean" }).click()
+    await page.getByRole("option").first().click()
+    await dialog.getByRole("combobox", { name: "Method" }).click()
+    await page.getByRole("option").first().click()
+    await dialog.getByLabel("Dose (g)").fill("15")
+
+    // Sideways, an iPhone is wide enough for the desktop layout; the form must survive that.
+    const portrait = page.viewportSize()!
+    await page.setViewportSize({ width: 844, height: 390 })
+    // By CSS: an open dialog hides the bar from role queries even while it is there.
+    await expect(page.locator('nav[aria-label="Main"]')).toHaveCount(0)
+    await expect(dialog.getByLabel("Dose (g)")).toHaveValue("15")
+    await page.setViewportSize(portrait)
+
+    await dialog.getByRole("button", { name: "Log brew" }).click()
+    await expect(page.getByText("Brew logged")).toBeVisible()
+
+    await tabs.getByRole("link", { name: "Brews" }).click()
+    await expect(page).toHaveURL("/brews")
+
+    // Everything else is in the sidebar, behind "More".
+    await tabs.getByRole("button", { name: "More" }).click()
+    await page.getByRole("dialog").getByRole("link", { name: "Tastings" }).click()
+    await expect(page).toHaveURL("/tastings")
+    await expect(page.getByRole("dialog")).toHaveCount(0)
+  })
+})

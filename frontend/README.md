@@ -37,7 +37,8 @@ public sign-up.
 
 - **pages**: every page renders with no console errors and no sideways overflow, and phones get
   cards instead of tables;
-- **brew flow**: a regular user adds a bean, a lot and a brew, then rates it;
+- **brew flow**: a regular user adds a bean, a lot and a brew, then rates it; on a phone, the
+  tab bar logs a brew and reaches the other pages;
 - **permissions**: nobody is offered Edit on someone else's rows, except an admin;
 - **refetch**: coming back to the app refreshes the page, but never a form being filled in;
 - **auth**: the login form, and an expired session returning to `/login` without an error toast.
@@ -83,7 +84,7 @@ src/
   components/
     ui/           shadcn primitives — yours to modify
     data/         DataTable, ResourceDialog, DeleteAlert, RowActions, Combobox… the CRUD kit
-    layout/       sidebar, user menu, theme toggle
+    layout/       sidebar, phone tab bar, user menu, theme toggle
     beans/        bean, lot and recipe dialogs
     brews/        shared preparation fields, brew + tasting dialogs, diagnostics
   lib/            api client config, auth, formatting, domain constants

@@ -400,6 +400,10 @@ On phones (below the 768 px `useIsMobile` breakpoint) a wide table means sideway
 sorting and the row count stay shared with the table. Every `DataTable` passes one; desktop
 keeps the sortable table.
 
+Below the same breakpoint a **tab bar** (`components/layout/tab-bar.tsx`) replaces the sidebar
+button: Home, Beans, Brews, a middle button that logs a brew from any page, and *More*, which
+opens the sidebar with everything else. A new page goes in the sidebar only; the bar is full.
+
 On desktop, table cells don't wrap, so a long name, email or URL widens the table and pushes its
 last columns (often the actions) out of view. Free text in a cell goes in `Wrap`
 (`components/data/wrap.tsx`): it wraps anywhere, so a word without spaces breaks too, with a
