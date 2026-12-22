@@ -39,6 +39,7 @@ public sign-up.
   cards instead of tables;
 - **brew flow**: a regular user adds a bean, a lot and a brew, then rates it;
 - **permissions**: nobody is offered Edit on someone else's rows, except an admin;
+- **refetch**: coming back to the app refreshes the page, but never a form being filled in;
 - **auth**: the login form, and an expired session returning to `/login` without an error toast.
 
 They run against the API serving the built UI, as in the Docker image. Locally, with the API on

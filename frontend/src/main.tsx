@@ -4,10 +4,15 @@ import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 import { toast } from "sonner"
 
+import { PageError } from "@/components/layout/page-error"
 import { errorMessage } from "@/lib/api"
 import { isLoggedIn } from "@/lib/token"
 import "@/index.css"
 import { routeTree } from "@/routeTree.gen"
+
+// An installed app has no reload button, so coming back to it (or back online) refreshes the
+// page. Not under an open dialog: a row that changed would reset the form being filled in.
+const noOpenDialog = () => document.querySelector("[role=dialog]") === null
 
 const queryClient = new QueryClient({
   queryCache: new QueryCache({
@@ -21,11 +26,15 @@ const queryClient = new QueryClient({
     },
   }),
   defaultOptions: {
-    queries: { retry: false, refetchOnWindowFocus: false },
+    queries: {
+      retry: false,
+      refetchOnWindowFocus: noOpenDialog,
+      refetchOnReconnect: noOpenDialog,
+    },
   },
 })
 
-const router = createRouter({ routeTree, defaultPreload: "intent" })
+const router = createRouter({ routeTree, defaultPreload: "intent", defaultErrorComponent: PageError })
 
 declare module "@tanstack/react-router" {
   interface Register {

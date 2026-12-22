@@ -106,6 +106,19 @@ take turns on a database lock, so only the first one migrates.
 > GitHub as `ghcr.io/jpizquierdo/bloom`. To build it yourself, run the app from
 > source, or hack on it, see [Development](#development).
 
+### Install it on your phone
+
+Bloom can be installed as an app. Serve your instance over **HTTPS**: Android requires it.
+
+- **iPhone / iPad**: open it in Safari, then *Share → Add to Home Screen*.
+- **Android**: open it in Chrome, then *⋮ → Add to Home screen → Install*.
+
+It needs a connection to your server; there is no offline mode. After updating Bloom, close the
+app fully and open it again to get the new version. The installed app may ask you to sign in even
+if the browser is already signed in. You sign in again every
+`ACCESS_TOKEN_EXPIRE_HOURS` (12 by default). Raising it, for example to `720` (30 days), is
+handier on a phone, but a stolen token then works for that long too.
+
 ## Configuration
 
 Settings come from environment variables or a local `.env` (copy `.env.example`):

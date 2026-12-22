@@ -1,6 +1,6 @@
 import { Toaster } from "@/components/ui/sonner"
 import { Outlet, createRootRoute } from "@tanstack/react-router"
-import { ThemeProvider } from "next-themes"
+import { ThemeProvider, useTheme } from "next-themes"
 
 export const Route = createRootRoute({
   component: RootLayout,
@@ -10,10 +10,17 @@ export const Route = createRootRoute({
 function RootLayout() {
   return (
     <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+      <ThemeColor />
       <Outlet />
       <Toaster richColors />
     </ThemeProvider>
   )
+}
+
+/** Colours a phone's status bar like --background, following the theme toggle. */
+function ThemeColor() {
+  const { resolvedTheme } = useTheme()
+  return <meta name="theme-color" content={resolvedTheme === "dark" ? "#18130e" : "#fbf8f3"} />
 }
 
 function NotFound() {
