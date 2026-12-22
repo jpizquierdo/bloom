@@ -10,14 +10,21 @@ import {
 import { useTheme } from "next-themes"
 import { Toaster as Sonner, type ToasterProps } from "sonner"
 
+import { useIsMobile } from "@/hooks/use-mobile"
+
 const Toaster = ({ ...props }: ToasterProps) => {
   const { theme = "system" } = useTheme()
+  const isMobile = useIsMobile()
+  // At the top on phones: the bottom holds the tab bar and the open form's buttons.
+  const offset = isMobile ? { top: "calc(1rem + env(safe-area-inset-top))" } : undefined
 
   return (
     <Sonner
       theme={theme as ToasterProps["theme"]}
       className="toaster group"
-      mobileOffset={{ bottom: "calc(1rem + env(safe-area-inset-bottom))" }}
+      position={isMobile ? "top-center" : "bottom-right"}
+      offset={offset}
+      mobileOffset={offset}
       icons={{
         success: <CircleCheckIcon className="size-4" />,
         info: <InfoIcon className="size-4" />,
