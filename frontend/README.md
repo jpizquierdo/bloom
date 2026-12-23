@@ -86,7 +86,7 @@ src/
     data/         DataTable, ResourceDialog, DeleteAlert, RowActions, Combobox… the CRUD kit
     layout/       sidebar, phone tab bar, user menu, theme toggle
     beans/        bean, lot and recipe dialogs
-    brews/        shared preparation fields, brew + tasting dialogs, diagnostics
+    brews/        shared brew and preparation fields, brew + tasting dialogs, diagnostics
   lib/            api client config, auth, formatting, domain constants
   routes/         file-based routes; everything under `_app` requires a login
 ```

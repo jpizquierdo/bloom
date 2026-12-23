@@ -12,6 +12,8 @@ const pages = (ids: ReturnType<typeof seed>) => [
   `/beans/${ids.adminBean}`,
   "/brews",
   `/brews/${ids.brew}`,
+  "/brews/new",
+  `/brews/new?from=${ids.brew}`,
   "/tastings",
   "/roasters",
   `/roasters/${ids.roaster}`,

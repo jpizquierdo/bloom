@@ -419,9 +419,16 @@ lists its brews, a brew lists its tastings. Long pick-lists (beans) use the sear
 the row navigation are client-side, consistent with 20.
 
 Recipes stay nested on the bean detail page rather than adding another top-level route: the bean
-is required context, and the useful action is to open the existing brew form from a recipe. The
-recipe and brew dialogs share one preparation-fields component so their common parameters do not
-drift into two subtly different forms.
+is required context, and the useful action is to brew from one. The recipe dialog, the brew dialog
+and the new-brew page share the fields in `components/brews/preparation-fields.tsx`, so their
+common parameters do not drift apart.
+
+**Logging a brew is a page, not a dialog**: `/brews/new`, optionally with `?bean=`, `?recipe=` or
+`?from=` (brew again). It is the longest form and the one used on a phone, where it takes the whole
+screen and the system's *back* closes it, asking first if something was typed. The same page serves
+desktop, because a phone held sideways gets the desktop layout and must not lose the form. It copies
+its source once, when it opens, so a background refetch never touches what was typed. Editing a brew
+stays in a dialog.
 
 Two API rules are centralised rather than re-derived per page, because getting either wrong is
 silent:
@@ -789,10 +796,13 @@ screen. There is **no service worker**: installing does not need one, and it wou
 invalidate on every release. Writing offline would also need a queue, sync and conflict rules,
 which a log used at home does not justify.
 
+The manifest also adds a *Log brew* shortcut to the app icon; Android shows it, iOS ignores it.
+
 An installed app stays open for days and iOS gives it no reload button, so:
 
 - queries refetch when the app comes back to the foreground or online, except under an open
-  dialog, where a changed row would reset the form being filled in;
+  dialog, where a changed row would reset the form being filled in (`/brews/new` is a page, but it
+  copies its source once, so a refetch cannot touch it);
 - a route chunk that a new release removed makes TanStack Router reload the page by itself, but on
   Safari only once per session, so a page that fails to load offers a *Reload* button;
 - a new release arrives when the page next loads, not when iOS resumes a suspended app.
