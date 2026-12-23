@@ -26,12 +26,12 @@ treat it as a playground, not as storage.
 
 Each screenshot follows your GitHub theme, light or dark, like the app itself.
 
-Your dashboard: totals for the shared log and your most recent brews, with your own star
+The home page: totals for the shared log and your most recent brews, with your own star
 rating and the control-chart verdict on each:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dashboard-dark.png">
-  <img alt="Bloom dashboard" src="docs/screenshots/dashboard.png">
+  <img alt="Bloom home page" src="docs/screenshots/dashboard.png">
 </picture>
 
 The coffee catalog, filterable by roaster, roast type and origin, and a single coffee with
@@ -49,6 +49,26 @@ its recipes, lots and brews:
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/bean-detail-dark.png">
         <img alt="Bean detail" src="docs/screenshots/bean-detail.png">
+      </picture>
+    </td>
+  </tr>
+</table>
+
+On a phone, Bloom [installs as an app](#install-it-on-your-phone): a tab bar at the bottom, and a
+button in the middle to log a brew, with a timer that keeps the screen on while it runs:
+
+<table>
+  <tr>
+    <td>
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/phone-home-dark.png">
+        <img alt="Home page on a phone, with the tab bar" src="docs/screenshots/phone-home.png" width="320">
+      </picture>
+    </td>
+    <td>
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/phone-timer-dark.png">
+        <img alt="Logging a brew on a phone, with the timer running" src="docs/screenshots/phone-timer.png" width="320">
       </picture>
     </td>
   </tr>
