@@ -15,6 +15,7 @@ import {
   NotesField,
   TdsField,
 } from "@/components/brews/brew-form"
+import { BrewTimer, type TimerPhase } from "@/components/brews/brew-timer"
 import {
   BloomField,
   BrewTimeField,
@@ -167,7 +168,10 @@ function NewBrewForm({ beanId: presetBeanId, recipe, from }: NewBrewFormProps) {
     resolver: zodResolver(brewSchema),
     defaultValues: initial,
   })
-  const { isDirty } = form.formState
+  const [timer, setTimer] = useState<TimerPhase>("idle")
+  const timing = timer === "running"
+  // A measured time can equal the recipe's, which would not count as a change.
+  const unsaved = form.formState.isDirty || timer !== "idle"
 
   // Only a blank form narrows to beans with an open lot: otherwise the preselected bean might
   // be missing from the list.
@@ -229,8 +233,8 @@ function NewBrewForm({ beanId: presetBeanId, recipe, from }: NewBrewFormProps) {
   const isPending = create.isPending || createFromRecipe.isPending
 
   const blocker = useBlocker({
-    shouldBlockFn: () => isDirty,
-    enableBeforeUnload: () => isDirty,
+    shouldBlockFn: () => unsaved,
+    enableBeforeUnload: () => unsaved,
     withResolver: true,
   })
 
@@ -314,6 +318,14 @@ function NewBrewForm({ beanId: presetBeanId, recipe, from }: NewBrewFormProps) {
             <GrindSettingField />
           </div>
 
+          <BrewTimer
+            phase={timer}
+            onPhaseChange={setTimer}
+            bloomLabel={isEspresso ? "Pre-infusion" : "Bloom"}
+            target={initial.brew_time_seconds}
+            bloomTarget={initial.bloom_seconds}
+          />
+
           <details
             open={moreOpen}
             onToggle={(event) => setMoreOpen(event.currentTarget.open)}
@@ -336,9 +348,9 @@ function NewBrewForm({ beanId: presetBeanId, recipe, from }: NewBrewFormProps) {
           </details>
 
           <div className="sticky bottom-0 z-10 -mx-4 -mb-4 border-t bg-background p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] md:static md:m-0 md:border-0 md:p-0">
-            <Button type="submit" className="w-full md:w-auto" disabled={isPending}>
+            <Button type="submit" className="w-full md:w-auto" disabled={isPending || timing}>
               {isPending ? <Loader2 className="animate-spin" /> : null}
-              Log brew
+              {timing ? "Stop the timer to save" : "Log brew"}
             </Button>
           </div>
         </form>

@@ -113,6 +113,8 @@ Bloom can be installed as an app. Serve your instance over **HTTPS**: Android re
 - **iPhone / iPad**: open it in Safari, then *Share → Add to Home Screen*.
 - **Android**: open it in Chrome, then *⋮ → Add to Home screen → Install*.
 
+Logging a brew has a timer that keeps the screen on while it runs.
+
 It needs a connection to your server; there is no offline mode. After updating Bloom, close the
 app fully and open it again to get the new version. The installed app may ask you to sign in even
 if the browser is already signed in. You sign in again every

@@ -54,6 +54,27 @@ test("add a bean, a lot and a brew, then rate the brew", async ({ page }, testIn
   await expect(page.locator("[data-slot=card]", { hasText: name })).toBeVisible()
 })
 
+test("the timer fills in the brew time and the bloom", async ({ page }) => {
+  await page.clock.install()
+  await page.goto("/brews/new")
+  await page.getByRole("button", { name: "Start" }).click()
+  // Saving now would log a brew without its time.
+  await expect(page.getByRole("button", { name: "Stop the timer to save" })).toBeDisabled()
+
+  await page.clock.fastForward(45_000)
+  await page.getByRole("button", { name: "Bloom" }).click()
+  await page.clock.fastForward(100_000)
+  await expect(page.getByRole("timer")).toHaveText(/2:(2[5-9]|3\d)/)
+  // A double tap must not start over and lose the time.
+  await page.getByRole("button", { name: "Stop", exact: true }).dblclick()
+  await expect(page.getByRole("button", { name: "Restart" })).toBeVisible()
+
+  // The clock keeps ticking between steps, so allow a few seconds over 45 and 145.
+  await page.getByText("More details").click()
+  await expect(page.getByLabel("Bloom / pre-infusion (s)")).toHaveValue(/^(4[5-9]|5\d)$/)
+  await expect(page.getByLabel("Brew time (s)")).toHaveValue(/^1(4[5-9]|5\d)$/)
+})
+
 test.describe("on a phone", () => {
   // The admin's seeded bean has an open lot, so the form offers it.
   test.use({ storageState: authFile.admin })
