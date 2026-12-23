@@ -430,6 +430,13 @@ desktop, because a phone held sideways gets the desktop layout and must not lose
 its source once, when it opens, so a background refetch never touches what was typed. Editing a brew
 stays in a dialog.
 
+Its timer (`components/brews/brew-timer.tsx`) only fills in the brew time and bloom fields. A
+bloom copied from a recipe or an earlier brew is a target: if it was not marked, stopping clears it,
+so a timed brew never mixes measured and planned numbers. It counts
+from the clock time it started at, not from ticks, so locking the phone does not skew it, and holds a
+screen wake lock while it runs. Browsers allow that lock only over HTTPS; without it the timer still
+works and the screen may turn off. A running timer is lost if the system closes the app.
+
 Two API rules are centralised rather than re-derived per page, because getting either wrong is
 silent:
 
