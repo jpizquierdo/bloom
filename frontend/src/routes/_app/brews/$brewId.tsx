@@ -65,7 +65,6 @@ function BrewDetailPage() {
   })
 
   const [brewDialogOpen, setBrewDialogOpen] = useState(false)
-  const [duplicating, setDuplicating] = useState(false)
   const [recipeDialogOpen, setRecipeDialogOpen] = useState(false)
   const [tastingDialogOpen, setTastingDialogOpen] = useState(false)
   const [editingTasting, setEditingTasting] = useState<TastingRead | null>(null)
@@ -126,28 +125,18 @@ function BrewDetailPage() {
           .join(" · ")}
         actions={
           <div className="flex flex-wrap gap-2">
-            <Button
-              variant="outline"
-              onClick={() => {
-                setDuplicating(true)
-                setBrewDialogOpen(true)
-              }}
-            >
-              <Copy className="size-4" />
-              Brew again
+            <Button asChild variant="outline">
+              <Link to="/brews/new" search={{ from: brew.id }}>
+                <Copy className="size-4" />
+                Brew again
+              </Link>
             </Button>
             <Button variant="outline" onClick={() => setRecipeDialogOpen(true)}>
               <BookmarkPlus className="size-4" />
               Save as recipe
             </Button>
             {canEdit(brew, user) ? (
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setDuplicating(false)
-                  setBrewDialogOpen(true)
-                }}
-              >
+              <Button variant="outline" onClick={() => setBrewDialogOpen(true)}>
                 <Pencil className="size-4" />
                 Edit brew
               </Button>
@@ -299,15 +288,7 @@ function BrewDetailPage() {
         </div>
       )}
 
-      <BrewDialog
-        open={brewDialogOpen}
-        onOpenChange={(open) => {
-          setBrewDialogOpen(open)
-          if (!open) setDuplicating(false)
-        }}
-        brew={duplicating ? null : brew}
-        prefillFrom={duplicating ? brew : undefined}
-      />
+      <BrewDialog open={brewDialogOpen} onOpenChange={setBrewDialogOpen} brew={brew} />
       <RecipeDialog
         open={recipeDialogOpen}
         onOpenChange={setRecipeDialogOpen}

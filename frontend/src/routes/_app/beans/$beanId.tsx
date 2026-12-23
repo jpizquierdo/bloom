@@ -18,7 +18,6 @@ import { MergeBeanDialog } from "@/components/beans/merge-bean-dialog"
 import { QuickBeanRating } from "@/components/beans/quick-rating"
 import { RecipeDetailsDialog } from "@/components/beans/recipe-details-dialog"
 import { RecipeDialog } from "@/components/beans/recipe-dialog"
-import { BrewDialog } from "@/components/brews/brew-dialog"
 import { DataTable, type TableColumn } from "@/components/data/data-table"
 import { DeleteAlert } from "@/components/data/delete-alert"
 import { LoadMore } from "@/components/data/load-more"
@@ -60,7 +59,6 @@ function BeanDetailPage() {
   })
   const { data: methods } = useQuery(brewMethodsListBrewMethodsOptions())
 
-  const [brewDialogOpen, setBrewDialogOpen] = useState(false)
   const [editDialogOpen, setEditDialogOpen] = useState(false)
   const [mergeDialogOpen, setMergeDialogOpen] = useState(false)
   const [lotDialogOpen, setLotDialogOpen] = useState(false)
@@ -71,7 +69,6 @@ function BeanDetailPage() {
   const [editingRecipe, setEditingRecipe] = useState<RecipeRead | null>(null)
   const [viewingRecipeId, setViewingRecipeId] = useState<number | null>(null)
   const [deletingRecipe, setDeletingRecipe] = useState<RecipeRead | null>(null)
-  const [brewingRecipe, setBrewingRecipe] = useState<RecipeRead | undefined>()
 
   const removeLot = useMutation({
     ...lotsDeleteLotMutation(),
@@ -295,8 +292,7 @@ function BeanDetailPage() {
           disabled={archived}
           onClick={(event) => {
             event.stopPropagation()
-            setBrewingRecipe(recipe)
-            setBrewDialogOpen(true)
+            navigate({ to: "/brews/new", search: { recipe: recipe.id } })
           }}
         >
           <Coffee className="size-4" />
@@ -564,15 +560,11 @@ function BeanDetailPage() {
         <h2 className="text-lg font-semibold">
           Brews <span className="text-muted-foreground">({totalOf(brewsQuery.data)})</span>
         </h2>
-        <Button
-          variant="outline"
-          onClick={() => {
-            setBrewingRecipe(undefined)
-            setBrewDialogOpen(true)
-          }}
-        >
-          <Plus className="size-4" />
-          Log brew
+        <Button asChild variant="outline">
+          <Link to="/brews/new" search={{ bean: bean.id }}>
+            <Plus className="size-4" />
+            Log brew
+          </Link>
         </Button>
       </div>
 
@@ -631,16 +623,6 @@ function BeanDetailPage() {
         onOpenChange={(open) => !open && setViewingRecipeId(null)}
         onToggleFavorite={toggleFavorite}
         favoritePending={favoriteRecipe.isPending || unfavoriteRecipe.isPending}
-      />
-      <BrewDialog
-        open={brewDialogOpen}
-        onOpenChange={(open) => {
-          setBrewDialogOpen(open)
-          if (!open) setBrewingRecipe(undefined)
-        }}
-        brew={null}
-        defaultBeanId={bean.id}
-        recipe={brewingRecipe}
       />
       <DeleteAlert
         open={deletingRecipe !== null}

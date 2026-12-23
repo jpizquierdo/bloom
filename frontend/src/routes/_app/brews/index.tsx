@@ -42,13 +42,14 @@ import { formatDateTime, formatNumber, formatSeconds } from "@/lib/format"
 import { useCrudFeedback } from "@/lib/mutations"
 import { PAGE_SIZE, loadedItems, nextOffset, totalOf } from "@/lib/paging"
 import { useInfiniteQuery, useMutation, useQuery } from "@tanstack/react-query"
-import { Link, createFileRoute } from "@tanstack/react-router"
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router"
 import { BookmarkPlus, Plus, StarOff, User, X } from "lucide-react"
 import { useState } from "react"
 
 export const Route = createFileRoute("/_app/brews/")({ component: BrewsPage })
 
 function BrewsPage() {
+  const navigate = useNavigate()
   const { user } = useCurrentUser()
   const feedback = useCrudFeedback()
 
@@ -58,7 +59,6 @@ function BrewsPage() {
   const { data: roasters } = useQuery(roastersListRoastersOptions())
 
   const [editing, setEditing] = useState<BrewRead | null>(null)
-  const [duplicating, setDuplicating] = useState<BrewRead | null>(null)
   const [dialogOpen, setDialogOpen] = useState(false)
   const [deleting, setDeleting] = useState<BrewRead | null>(null)
   const [savingAsRecipe, setSavingAsRecipe] = useState<BrewRead | null>(null)
@@ -139,15 +139,11 @@ function BrewsPage() {
         title="Brews"
         description="Every extraction in the log. Open one to taste it."
         actions={
-          <Button
-            onClick={() => {
-              setEditing(null)
-              setDuplicating(null)
-              setDialogOpen(true)
-            }}
-          >
-            <Plus className="size-4" />
-            Log brew
+          <Button asChild>
+            <Link to="/brews/new">
+              <Plus className="size-4" />
+              Log brew
+            </Link>
           </Button>
         }
       />
@@ -283,14 +279,9 @@ function BrewsPage() {
                       canEdit={canEdit(brew, user)}
                       onEdit={() => {
                         setEditing(brew)
-                        setDuplicating(null)
                         setDialogOpen(true)
                       }}
-                      onDuplicate={() => {
-                        setEditing(null)
-                        setDuplicating(brew)
-                        setDialogOpen(true)
-                      }}
+                      onDuplicate={() => navigate({ to: "/brews/new", search: { from: brew.id } })}
                       additionalActions={[
                         {
                           label: "Save as recipe",
@@ -349,15 +340,7 @@ function BrewsPage() {
         onLoadMore={() => brewsQuery.fetchNextPage()}
       />
 
-      <BrewDialog
-        open={dialogOpen}
-        onOpenChange={(open) => {
-          setDialogOpen(open)
-          if (!open) setDuplicating(null)
-        }}
-        brew={editing}
-        prefillFrom={duplicating ?? undefined}
-      />
+      <BrewDialog open={dialogOpen} onOpenChange={setDialogOpen} brew={editing} />
 
       <RecipeDialog
         open={savingAsRecipe !== null}

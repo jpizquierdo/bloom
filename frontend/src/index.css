@@ -103,6 +103,12 @@
   body {
     @apply bg-background text-foreground;
   }
+  /* Phones have a bar at the bottom (tabs, or a form's button): scroll a focused field above it. */
+  @media (width < 48rem) {
+    html {
+      scroll-padding-bottom: 7rem;
+    }
+  }
   /* Clear a phone's notch. Not on body: an open dialog's scroll lock overrides its padding. */
   #root {
     padding-top: env(safe-area-inset-top);

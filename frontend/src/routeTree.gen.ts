@@ -24,6 +24,7 @@ import { Route as AppBeansIndexRouteImport } from './routes/_app/beans/index'
 import { Route as AppBeansBeanIdRouteImport } from './routes/_app/beans/$beanId'
 import { Route as AppBrewsIndexRouteImport } from './routes/_app/brews/index'
 import { Route as AppBrewsBrewIdRouteImport } from './routes/_app/brews/$brewId'
+import { Route as AppBrewsNewRouteImport } from './routes/_app/brews/new'
 import { Route as AppRoastersIndexRouteImport } from './routes/_app/roasters/index'
 import { Route as AppRoastersRoasterIdRouteImport } from './routes/_app/roasters/$roasterId'
 
@@ -101,6 +102,11 @@ const AppBrewsBrewIdRoute = AppBrewsBrewIdRouteImport.update({
   path: '/brews/$brewId',
   getParentRoute: () => AppRoute,
 } as any)
+const AppBrewsNewRoute = AppBrewsNewRouteImport.update({
+  id: '/brews/new',
+  path: '/brews/new',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppRoastersIndexRoute = AppRoastersIndexRouteImport.update({
   id: '/roasters/',
   path: '/roasters/',
@@ -125,6 +131,7 @@ export interface FileRoutesByFullPath {
   '/users': typeof AppUsersRoute
   '/beans/$beanId': typeof AppBeansBeanIdRoute
   '/brews/$brewId': typeof AppBrewsBrewIdRoute
+  '/brews/new': typeof AppBrewsNewRoute
   '/roasters/$roasterId': typeof AppRoastersRoasterIdRoute
   '/beans/': typeof AppBeansIndexRoute
   '/brews/': typeof AppBrewsIndexRoute
@@ -143,6 +150,7 @@ export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
   '/beans/$beanId': typeof AppBeansBeanIdRoute
   '/brews/$brewId': typeof AppBrewsBrewIdRoute
+  '/brews/new': typeof AppBrewsNewRoute
   '/roasters/$roasterId': typeof AppRoastersRoasterIdRoute
   '/beans': typeof AppBeansIndexRoute
   '/brews': typeof AppBrewsIndexRoute
@@ -163,6 +171,7 @@ export interface FileRoutesById {
   '/_app/': typeof AppIndexRoute
   '/_app/beans/$beanId': typeof AppBeansBeanIdRoute
   '/_app/brews/$brewId': typeof AppBrewsBrewIdRoute
+  '/_app/brews/new': typeof AppBrewsNewRoute
   '/_app/roasters/$roasterId': typeof AppRoastersRoasterIdRoute
   '/_app/beans/': typeof AppBeansIndexRoute
   '/_app/brews/': typeof AppBrewsIndexRoute
@@ -183,6 +192,7 @@ export interface FileRouteTypes {
     | '/users'
     | '/beans/$beanId'
     | '/brews/$brewId'
+    | '/brews/new'
     | '/roasters/$roasterId'
     | '/beans/'
     | '/brews/'
@@ -201,6 +211,7 @@ export interface FileRouteTypes {
     | '/'
     | '/beans/$beanId'
     | '/brews/$brewId'
+    | '/brews/new'
     | '/roasters/$roasterId'
     | '/beans'
     | '/brews'
@@ -220,6 +231,7 @@ export interface FileRouteTypes {
     | '/_app/'
     | '/_app/beans/$beanId'
     | '/_app/brews/$brewId'
+    | '/_app/brews/new'
     | '/_app/roasters/$roasterId'
     | '/_app/beans/'
     | '/_app/brews/'
@@ -341,6 +353,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppBrewsBrewIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/brews/new': {
+      id: '/_app/brews/new'
+      path: '/brews/new'
+      fullPath: '/brews/new'
+      preLoaderRoute: typeof AppBrewsNewRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/roasters/': {
       id: '/_app/roasters/'
       path: '/roasters'
@@ -367,6 +386,7 @@ interface AppRouteChildren {
   AppIndexRoute: typeof AppIndexRoute
   AppBeansBeanIdRoute: typeof AppBeansBeanIdRoute
   AppBrewsBrewIdRoute: typeof AppBrewsBrewIdRoute
+  AppBrewsNewRoute: typeof AppBrewsNewRoute
   AppRoastersRoasterIdRoute: typeof AppRoastersRoasterIdRoute
   AppBeansIndexRoute: typeof AppBeansIndexRoute
   AppBrewsIndexRoute: typeof AppBrewsIndexRoute
@@ -382,6 +402,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppIndexRoute: AppIndexRoute,
   AppBeansBeanIdRoute: AppBeansBeanIdRoute,
   AppBrewsBrewIdRoute: AppBrewsBrewIdRoute,
+  AppBrewsNewRoute: AppBrewsNewRoute,
   AppRoastersRoasterIdRoute: AppRoastersRoasterIdRoute,
   AppBeansIndexRoute: AppBeansIndexRoute,
   AppBrewsIndexRoute: AppBrewsIndexRoute,

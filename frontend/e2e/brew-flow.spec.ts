@@ -32,13 +32,16 @@ test("add a bean, a lot and a brew, then rate the brew", async ({ page }, testIn
   await expect(page.getByText("Lot added")).toBeVisible()
   await expect(page.getByText("250 g").first()).toBeVisible()
 
-  await page.getByRole("button", { name: "Log brew" }).click()
-  const brewDialog = page.getByRole("dialog")
-  await brewDialog.getByRole("combobox", { name: "Method" }).click()
+  // Logging a brew is its own page, with this bean already picked; saving comes back here.
+  const beanUrl = page.url()
+  await page.getByRole("link", { name: "Log brew" }).click()
+  await expect(page.getByRole("combobox", { name: "Bean" })).toContainText(name)
+  await page.getByRole("combobox", { name: "Method" }).click()
   await page.getByRole("option").first().click()
-  await brewDialog.getByLabel("Dose (g)").fill("15")
-  await brewDialog.getByRole("button", { name: "Log brew" }).click()
+  await page.getByLabel("Dose (g)").fill("15")
+  await page.getByRole("button", { name: "Log brew" }).click()
   await expect(page.getByText("Brew logged")).toBeVisible()
+  await expect(page).toHaveURL(beanUrl)
 
   // The quick rating on the brews log creates a stars-only tasting.
   await page.goto("/brews")
@@ -61,24 +64,40 @@ test.describe("on a phone", () => {
     await page.goto("/")
     const tabs = page.getByRole("navigation", { name: "Main" })
 
-    await tabs.getByRole("button", { name: "Log brew" }).click()
-    const dialog = page.getByRole("dialog")
-    await dialog.getByRole("combobox", { name: "Bean" }).click()
+    await tabs.getByRole("link", { name: "Beans" }).click()
+    await expect(page).toHaveURL("/beans")
+    await tabs.getByRole("link", { name: "Log brew" }).click()
+    await page.getByRole("combobox", { name: "Bean" }).click()
     await page.getByRole("option").first().click()
-    await dialog.getByRole("combobox", { name: "Method" }).click()
+    await page.getByRole("combobox", { name: "Method" }).click()
     await page.getByRole("option").first().click()
-    await dialog.getByLabel("Dose (g)").fill("15")
+    const dose = page.getByLabel("Dose (g)")
+    await dose.fill("15")
 
     // Sideways, an iPhone is wide enough for the desktop layout; the form must survive that.
     const portrait = page.viewportSize()!
     await page.setViewportSize({ width: 844, height: 390 })
-    // By CSS: an open dialog hides the bar from role queries even while it is there.
-    await expect(page.locator('nav[aria-label="Main"]')).toHaveCount(0)
-    await expect(dialog.getByLabel("Dose (g)")).toHaveValue("15")
+    await expect(page.getByRole("button", { name: "Toggle Sidebar" })).toBeVisible()
+    await expect(dose).toHaveValue("15")
     await page.setViewportSize(portrait)
 
-    await dialog.getByRole("button", { name: "Log brew" }).click()
+    // Going back asks first, and staying keeps what was typed.
+    await page.goBack()
+    await page.getByRole("alertdialog").getByRole("button", { name: "Cancel" }).click()
+    await expect(page).toHaveURL("/brews/new")
+    await expect(dose).toHaveValue("15")
+
+    // Going back during a slow save must leave the page once, not twice.
+    await page.route("**/api/v1/brews", async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 1500))
+      await route.continue()
+    })
+    await page.getByRole("button", { name: "Log brew" }).click()
+    await page.goBack()
+    await expect(page.getByRole("alertdialog")).toBeVisible()
     await expect(page.getByText("Brew logged")).toBeVisible()
+    await expect(page.getByRole("alertdialog")).toHaveCount(0)
+    await expect(page).toHaveURL("/beans")
 
     await tabs.getByRole("link", { name: "Brews" }).click()
     await expect(page).toHaveURL("/brews")

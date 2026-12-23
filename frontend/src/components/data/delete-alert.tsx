@@ -17,6 +17,7 @@ interface DeleteAlertProps {
   onConfirm: () => void
   title?: string
   description: string
+  confirmLabel?: string
 }
 
 export function DeleteAlert({
@@ -25,6 +26,7 @@ export function DeleteAlert({
   onConfirm,
   title = "Are you sure?",
   description,
+  confirmLabel = "Delete",
 }: DeleteAlertProps) {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
@@ -39,7 +41,7 @@ export function DeleteAlert({
             onClick={onConfirm}
             className={cn(buttonVariants({ variant: "destructive" }))}
           >
-            Delete
+            {confirmLabel}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

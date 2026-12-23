@@ -66,7 +66,7 @@ export function Combobox({
           className={cn(
             "justify-between font-normal",
             !selected && "text-muted-foreground",
-            className ?? "w-full",
+            className ?? "w-full min-w-0",
           )}
         >
           <span className="truncate">{selected ? selected.label : placeholder}</span>
