@@ -111,12 +111,12 @@ Two API rules every page must respect:
 
 - **Ownership.** Anyone reads everything; only the row's creator (or an admin) may edit or
   delete it. Use `canEdit(row, user)` from `lib/auth.ts` to drive `RowActions`.
-- **No nulls on PATCH.** The API rejects an explicit `null` for fields backed by NOT NULL
-  columns. Build payloads with `stripEmpty()` from `lib/format.ts`, which omits empty keys
-  instead of sending `null`.
+- **Clearing a field on PATCH.** Build the body with `patchBody(values, CLEARABLE)` from
+  `lib/format.ts`: a cleared nullable field is sent as `null`, so it is really emptied, and any
+  other empty field is omitted, because the API rejects `null` for NOT NULL columns. Creates use
+  `stripEmpty()`, which omits every empty field.
 
 ## Not implemented yet
 
-`/signup` and `/recover-password` render the full form, but the submit button is disabled:
-the API has no sign-up or password-reset endpoint. When those land, swap the disabled button
-for the generated mutation — nothing else changes.
+`/signup` renders the full form, but the submit button is disabled: the API has no sign-up
+endpoint. When it lands, swap the disabled button for the generated mutation.

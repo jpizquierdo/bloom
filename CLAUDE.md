@@ -45,7 +45,6 @@ Guidance for AI assistants working in this repository.
 - Respect the layering rule: `routes → services → repositories → db`, with `domain/`
   as pure functions. `domain/` never imports ORM/FastAPI/session; routes contain no
   SQL; repositories are the only DB-access layer.
-- Typed SQLAlchemy 2.x (`Mapped[...]`), Pydantic v2, FastAPI dependency injection.
 - Every API route is served under `/api/v1` (`settings.API_V1_STR`). **`/health` stays at
   the root** — container healthchecks probe it.
 - **Services stay framework-agnostic**: they raise domain errors from `bloom/services/errors.py`
@@ -65,17 +64,17 @@ Guidance for AI assistants working in this repository.
 
 ## Web UI (`frontend/`)
 
-React + TypeScript SPA: Vite, Tailwind v4, shadcn/ui, TanStack Router + Query,
-react-hook-form + zod. See `frontend/README.md` for the stack and how to add a page.
+See `frontend/README.md` for the stack and how to add a page.
 
 - **`frontend/src/client/` is generated — never edit it by hand.** It is committed, so it
   looks editable, but any change is lost on the next run. After touching a route or a schema:
   `uv run python scripts/dump_openapi.py && (cd frontend && npm run generate-client)`.
 - **Ownership**: rows are readable by everyone, editable only by their creator or an admin.
   Drive the UI from `canEdit(row, user)` (`src/lib/auth.ts`) — never re-derive the rule.
-- **PATCH never sends `null`**: the API rejects an explicit `null` for fields backed by NOT
-  NULL columns (`bloom/schemas/common.py:reject_null`). Build payloads with `stripEmpty()`
-  (`src/lib/format.ts`), which omits empty keys.
+- **PATCH bodies go through `patchBody(values, CLEARABLE)`** (`src/lib/format.ts`): a cleared
+  *nullable* field is sent as `null`, so it is really emptied, and any other empty field is
+  omitted, because the API rejects `null` for NOT NULL columns
+  (`bloom/schemas/common.py:reject_null`). Creates use `stripEmpty()`.
 - Numeric columns arrive as **strings** (`"18.50"`) — format via `src/lib/format.ts`.
 - **Wide tables become cards on phones**: give `DataTable` a `mobileCard` renderer instead of
   letting a table scroll sideways (see `routes/_app/api-keys.tsx`, decision 17). A card's grid
@@ -86,7 +85,7 @@ react-hook-form + zod. See `frontend/README.md` for the stack and how to add a p
   separate frontend container. It therefore calls the API with **relative** URLs — do not
   reintroduce an absolute base URL, or the image stops working behind a reverse proxy.
 - Checks: `npm run lint`, `npm test`, `npm run build` (all run in CI, and the build gates the release
-  image). Node comes from `nvm`.
+  image). The Node version is in `frontend/.nvmrc`.
 - **E2E (`frontend/e2e/`, CI job `e2e`)**: a small Playwright suite for what would make the app
   unusable — every page renders on desktop and phone, the bean → lot → brew → rating flow,
   ownership, login. Run it when a change could break those (see *E2E tests* in
@@ -108,29 +107,5 @@ react-hook-form + zod. See `frontend/README.md` for the stack and how to add a p
 
 ## Releasing
 
-The version lives in five places and they must agree: `pyproject.toml`, `uv.lock`, the image
-tag in `docker/docker-compose.yml`, `openapi.json`, and `frontend/package.json`. Bump
-`pyproject.toml`, then run `uv lock` and `uv run python scripts/dump_openapi.py` to refresh
-the derived ones — a stale `uv.lock` fails the Docker build, which runs `uv sync --frozen`.
-
-CI regenerates `openapi.json` and the frontend client and fails if either drifts — this also
-catches a half-done version bump, since `openapi.json` embeds the version.
-
-**Release notes use one format for release candidates and final releases**, so a tester reads
-the same notes an upgrader will. A candidate only adds the first line and, from `rc2` on, a
-*Since the previous candidate* section; the rest is the full list since the last final release.
-
-```markdown
-Release candidate for **X.Y.Z** — the image is published only as `X.Y.Z-rcN`;
-`latest` and `X.Y` are not moved.                          ← candidates only
-
-## Since rcN-1                                              ← rc2 and later only
-## ⚠️ Before you upgrade   (backup, migrations, behaviour changes, new settings)
-## Features
-## Fixes
-## Internal                (version bump, docs, CI)
-```
-
-Each item names its PR (`(#123)`). Build the list from every PR merged since the last final
-release, not from memory, and skip empty sections. Mark candidates as **pre-release**: the
-image workflow then publishes only the exact tag.
+Before bumping the version or writing release notes, read `docs/RELEASING.md`: the version lives in
+several files that must agree, and the notes have a fixed format.
