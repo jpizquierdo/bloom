@@ -1,6 +1,7 @@
 """The MCP server: who may call it, what each tool returns, and which errors reach the assistant."""
 
 import json
+from datetime import UTC, datetime
 
 import pytest
 from fastapi.testclient import TestClient
@@ -225,6 +226,32 @@ def test_log_a_brew_from_a_recipe(call, client, alice_headers, key_for, bean, lo
     assert (brew["recipe_id"], brew["bean_id"], brew["method"]) == (recipe["id"], bean["id"], "Espresso")
     # The time was overridden; the rest comes from the recipe.
     assert (brew["dose_grams"], brew["yield_grams"], brew["brew_time_seconds"]) == ("18.00", "40.00", 31)
+
+
+def test_null_means_not_mentioned_when_brewing_from_a_recipe(call, client, alice_headers, key_for, bean, lookups):
+    # The tool's schema shows null as the default of every optional field, so assistants may send it.
+    recipe = client.post(
+        f"/beans/{bean['id']}/recipes",
+        headers=alice_headers,
+        json={
+            "name": "V60",
+            "method_id": lookups["pourover"]["id"],
+            "grinder_id": lookups["grinder"]["id"],
+            "dose_grams": "15",
+            "water_grams": "250",
+        },
+    ).json()
+    brew = call(key_for(), "log_brew", brew={"recipe_id": recipe["id"], "bean_id": None, "water_grams": None, "grinder_id": None})
+    assert (brew["water_grams"], brew["grinder"], brew["ratio"]) == ("250.00", "Niche Zero", "16.67")
+
+
+def test_a_brew_time_needs_an_offset(call, call_error, key_for, bean, lookups):
+    key = key_for()
+    base = {"bean_id": bean["id"], "method_id": lookups["pourover"]["id"], "dose_grams": 15}
+    # "At 9 this morning" without a zone would be stored as 09:00 UTC, the wrong hour for most users.
+    assert "timezone" in call_error(key, "log_brew", brew={**base, "brewed_at": "2026-12-27T09:00:00"})
+    brew = call(key, "log_brew", brew={**base, "brewed_at": "2026-12-27T09:00:00+01:00"})
+    assert datetime.fromisoformat(brew["brewed_at"]) == datetime(2026, 12, 27, 8, tzinfo=UTC)
 
 
 def test_the_assistant_is_told_why_a_brew_was_refused(call, call_error, key_for, bean, lookups):

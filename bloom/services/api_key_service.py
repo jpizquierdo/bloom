@@ -77,8 +77,11 @@ def revoke_all_for_user(db: Session, user_id: int) -> None:
         logger.info("Revoked %s API key(s) of user %s", count, user_id)
 
 
-def authenticate(db: Session, secret: str) -> ApiKey | None:
-    """Return the live key matching ``secret``, or ``None``."""
+def authenticate(db: Session, secret: str) -> tuple[ApiKey, User] | None:
+    """Return the live key matching ``secret`` and its active owner, stripped of admin rights, or ``None``.
+
+    The scope is for the caller to check, before ``record_use``.
+    """
     pepper = get_settings().API_KEY_PEPPER
     if not pepper:
         return None
@@ -86,13 +89,7 @@ def authenticate(db: Session, secret: str) -> ApiKey | None:
     now = datetime.now(UTC)
     if key is None or key.revoked_at is not None or (key.expires_at is not None and key.expires_at <= now):
         return None
-    return key
-
-
-def authenticate_owner(db: Session, secret: str) -> tuple[ApiKey, User] | None:
-    """Return the live key matching ``secret`` and its active owner, stripped of admin rights, or ``None``."""
-    key = authenticate(db, secret)
-    user = users_repo.get_by_id(db, key.user_id) if key is not None else None
+    user = users_repo.get_by_id(db, key.user_id)
     if user is None or not user.is_active:
         return None
     user.via_api_key = True

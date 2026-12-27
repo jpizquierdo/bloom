@@ -6,14 +6,14 @@ reject unknown fields: a misspelt one must come back as an error, not vanish fro
 
 from typing import Self
 
-from pydantic import AliasPath, BaseModel, ConfigDict, Field, model_validator
+from pydantic import AliasPath, AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
 from bloom.schemas.bean import BeanRead
 from bloom.schemas.bean_lot import BeanLotRead
-from bloom.schemas.brew import BrewRead
+from bloom.schemas.brew import BrewRead, BrewUpdate
 from bloom.schemas.common import Page
 from bloom.schemas.lookups import BrewMethodRead, GrinderRead
-from bloom.schemas.recipe import BrewFromRecipeCreate, RecipeRead
+from bloom.schemas.recipe import RecipeRead
 from bloom.schemas.tasting import TastingBase, TastingCreate
 
 
@@ -61,7 +61,7 @@ class BrewingOptions(BaseModel):
     grinders: list[GrinderRead]
 
 
-class BrewInput(BrewFromRecipeCreate):
+class BrewInput(BrewUpdate):
     """A brew from a recipe (`recipe_id`, plus whatever differed) or from scratch (`bean_id`, `method_id`, `dose_grams`)."""
 
     model_config = ConfigDict(extra="forbid")
@@ -71,6 +71,12 @@ class BrewInput(BrewFromRecipeCreate):
     )
     bean_id: int | None = Field(default=None, description="Coffee brewed. Omit it with recipe_id.", examples=[1])
     method_id: int | None = Field(default=None, description="Brew method id. Omit it with recipe_id.", examples=[1])
+    # Without an offset it would be stored as UTC, hours away from what the user said.
+    brewed_at: AwareDatetime | None = Field(
+        default=None,
+        description="When it was brewed, with the user's UTC offset (defaults to now).",
+        examples=["2026-07-12T08:00:00+02:00"],
+    )
 
     @model_validator(mode="after")
     def _recipe_or_scratch(self) -> Self:

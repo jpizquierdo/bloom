@@ -36,7 +36,7 @@ from bloom.schemas.lookups import BrewMethodRead, GrinderRead
 from bloom.schemas.recipe import BrewFromRecipeCreate
 from bloom.schemas.tasting import TastingBase
 from bloom.services import api_key_service, bean_lot_service, bean_service, brew_service, lookups_service, recipe_service, tasting_service
-from bloom.services.errors import BadRequestError, ConflictError, ForbiddenError, NotFoundError, UnprocessableError
+from bloom.services.errors import DomainError
 
 INSTRUCTIONS = """\
 Bloom is a log of specialty coffee: coffees (beans), the bags bought of each one (lots), recipes, brews and tastings.
@@ -59,7 +59,7 @@ class ApiKeyVerifier(TokenVerifier):
     @staticmethod
     def _verify(token: str) -> AccessToken | None:
         with SessionLocal() as db:
-            authenticated = api_key_service.authenticate_owner(db, token)
+            authenticated = api_key_service.authenticate(db, token)
             if authenticated is None:
                 return None
             key, user = authenticated
@@ -71,14 +71,14 @@ def _caller() -> Iterator[tuple[Session, User]]:
     """Open a session as the key's owner, and let the assistant read why a service refused."""
     token = get_access_token()
     with SessionLocal() as db:
-        authenticated = api_key_service.authenticate_owner(db, token.token) if token is not None else None
+        authenticated = api_key_service.authenticate(db, token.token) if token is not None else None
         if authenticated is None:
             raise ToolError("Could not validate credentials")
         key, user = authenticated
         api_key_service.record_use(db, key)
         try:
             yield db, user
-        except (BadRequestError, ConflictError, ForbiddenError, NotFoundError, UnprocessableError) as exc:
+        except DomainError as exc:
             raise ToolError(str(exc)) from exc
 
 
@@ -96,8 +96,10 @@ def _named_brew(brew: Brew, viewer: User) -> NamedBrew:
 
 def find_coffees(
     query: Annotated[str | None, Field(max_length=100, description="Words from the coffee's or the roaster's name.")] = None,
-    open_lot: Annotated[bool, Field(description="Only coffees with an unfinished bag outside the freezer.")] = False,
-    frozen_lot: Annotated[bool, Field(description="Only coffees with a bag in the freezer. With open_lot, keeps either.")] = False,
+    open_lot: Annotated[bool, Field(description="Only coffees with an unfinished bag (anyone's) outside the freezer.")] = False,
+    frozen_lot: Annotated[
+        bool, Field(description="Only coffees with a bag (anyone's) in the freezer. With open_lot, keeps either.")
+    ] = False,
     mine: Annotated[bool, Field(description="Only coffees this user added.")] = False,
     limit: Annotated[int, Field(ge=1, le=200)] = 50,
 ) -> CoffeePage:
@@ -155,7 +157,8 @@ def log_brew(brew: BrewInput) -> NamedBrew:
 
     Each call adds a new brew, so do not repeat one that succeeded.
     """
-    fields = brew.model_dump(exclude_unset=True, exclude={"recipe_id"})
+    # Assistants may send null for "not mentioned", which must not blank out the recipe's value.
+    fields = brew.model_dump(exclude_none=True, exclude={"recipe_id"})
     with _caller() as (db, user):
         if brew.recipe_id is not None:
             created = brew_service.create_brew_from_recipe(db, brew.recipe_id, BrewFromRecipeCreate(**fields), user)

@@ -47,7 +47,7 @@ def get_current_user(
         headers={"WWW-Authenticate": "Bearer"},
     )
     if token.startswith(API_KEY_PREFIX):
-        authenticated = api_key_service.authenticate_owner(db, token)
+        authenticated = api_key_service.authenticate(db, token)
         if authenticated is None:
             raise credentials_exception
         key, user = authenticated

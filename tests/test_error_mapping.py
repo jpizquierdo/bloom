@@ -14,7 +14,9 @@ def test_every_service_error_has_a_status():
     defined = {
         cls for _, cls in inspect.getmembers(errors, inspect.isclass) if issubclass(cls, Exception) and cls.__module__ == errors.__name__
     }
-    assert defined == set(DOMAIN_ERRORS)
+    # DomainError is only the common base: services raise its subclasses, never the class itself.
+    assert defined - {errors.DomainError} == set(DOMAIN_ERRORS)
+    assert all(issubclass(cls, errors.DomainError) for cls in defined)
 
 
 def test_errors_map_to_their_status_and_detail():
