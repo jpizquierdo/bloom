@@ -9,6 +9,7 @@ from bloom.db.models.bean import Bean
 from bloom.db.models.bean_lot import BeanLot
 from bloom.db.models.brew import Brew
 from bloom.db.models.recipe import Recipe
+from bloom.db.models.roaster import Roaster
 
 
 def get(db: Session, bean_id: int) -> Bean | None:
@@ -28,13 +29,18 @@ def get_duplicate(db: Session, *, roaster_id: int, name: str, exclude_id: int | 
     return db.execute(stmt.order_by(Bean.id).limit(1)).scalars().first()
 
 
-def list_beans(db: Session, *, owner_id: int | None = None, open_lot: bool = False, frozen_lot: bool = False) -> list[Bean]:
+def list_beans(
+    db: Session, *, owner_id: int | None = None, open_lot: bool = False, frozen_lot: bool = False, q: str | None = None
+) -> list[Bean]:
     """List beans (shared), optionally only those owned by ``owner_id``. ``open_lot`` keeps beans
     with an unfinished lot outside the freezer, ``frozen_lot`` those with one still in it, whoever
-    bought it; given both, a bean matching either is kept."""
+    bought it; given both, a bean matching either is kept. Every word of ``q`` must appear in the
+    bean's or its roaster's name."""
     stmt = select(Bean).options(joinedload(Bean.roaster)).order_by(Bean.id)
     if owner_id is not None:
         stmt = stmt.where(Bean.user_id == owner_id)
+    for word in (q or "").split():
+        stmt = stmt.where(or_(Bean.name.icontains(word, autoescape=True), Bean.roaster.has(Roaster.name.icontains(word, autoescape=True))))
     in_freezer = and_(BeanLot.freeze_date.is_not(None), BeanLot.unfreeze_date.is_(None))
     lot_matches = []
     if open_lot:

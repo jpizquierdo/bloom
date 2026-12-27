@@ -11,6 +11,7 @@ from bloom.core.security import API_KEY_DISPLAY_LENGTH, generate_api_key, hash_a
 from bloom.db.models.api_key import ApiKey
 from bloom.db.models.user import User
 from bloom.repositories import api_keys as api_keys_repo
+from bloom.repositories import users as users_repo
 from bloom.services.errors import NotFoundError, UnprocessableError
 
 logger = get_logger(__name__)
@@ -77,10 +78,7 @@ def revoke_all_for_user(db: Session, user_id: int) -> None:
 
 
 def authenticate(db: Session, secret: str) -> ApiKey | None:
-    """Return the live key matching ``secret``, or ``None``.
-
-    The owner's state and the scope are for the caller to check, before ``record_use``.
-    """
+    """Return the live key matching ``secret``, or ``None``."""
     pepper = get_settings().API_KEY_PEPPER
     if not pepper:
         return None
@@ -89,6 +87,16 @@ def authenticate(db: Session, secret: str) -> ApiKey | None:
     if key is None or key.revoked_at is not None or (key.expires_at is not None and key.expires_at <= now):
         return None
     return key
+
+
+def authenticate_owner(db: Session, secret: str) -> tuple[ApiKey, User] | None:
+    """Return the live key matching ``secret`` and its active owner, stripped of admin rights, or ``None``."""
+    key = authenticate(db, secret)
+    user = users_repo.get_by_id(db, key.user_id) if key is not None else None
+    if user is None or not user.is_active:
+        return None
+    user.via_api_key = True
+    return key, user
 
 
 def record_use(db: Session, key: ApiKey) -> None:

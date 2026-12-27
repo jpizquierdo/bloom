@@ -47,15 +47,14 @@ def get_current_user(
         headers={"WWW-Authenticate": "Bearer"},
     )
     if token.startswith(API_KEY_PREFIX):
-        key = api_key_service.authenticate(db, token)
-        user = users_repo.get_by_id(db, key.user_id) if key is not None else None
-        if user is None or not user.is_active:
+        authenticated = api_key_service.authenticate_owner(db, token)
+        if authenticated is None:
             raise credentials_exception
+        key, user = authenticated
         scope = "read" if request.method in _READ_METHODS else "write"
         if scope not in key.scopes:
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=f"This API key lacks the '{scope}' scope")
         api_key_service.record_use(db, key)
-        user.via_api_key = True
         return user
 
     payload = decode_token(token, expected_type="access")

@@ -18,6 +18,7 @@ from bloom.core.config import get_settings
 from bloom.core.dependencies import get_db
 from bloom.core.logger import configure_logging
 from bloom.db import init_db
+from bloom.mcp.server import mount_mcp
 from bloom.routes import api_keys, auth, bean_lots, beans, brew_methods, brews, grinders, recipes, roasters, tastings, users
 from bloom.services.errors import BadRequestError, ConflictError, ForbiddenError, NotFoundError, UnprocessableError
 
@@ -139,6 +140,7 @@ def create_app() -> FastAPI:
     ):
         app.include_router(router, prefix=settings.API_V1_STR)
 
+    mount_mcp(app)
     mount_frontend(app)
 
     return app
