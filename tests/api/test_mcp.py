@@ -119,6 +119,12 @@ def test_scopes_decide_which_tools_exist(rpc, key_for, call_error, bean, lookups
     assert "log_brew" in call_error(read_key, "log_brew", brew=brew)
 
 
+def test_every_tool_asks_to_be_loaded_upfront(rpc, key_for):
+    # Without it Claude Code hides the parameters until the model asks for them, and Haiku did not.
+    tools = _result(rpc(key_for(), "tools/list"))["tools"]
+    assert [tool["_meta"].get("anthropic/alwaysLoad") for tool in tools] == [True] * len(READ_TOOLS | WRITE_TOOLS)
+
+
 def test_using_a_tool_stamps_the_key(call, db, key_for):
     call(key_for(), "get_brewing_options")
     assert db.query(ApiKey).one().last_used_at is not None
