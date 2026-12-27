@@ -153,7 +153,7 @@ Settings come from environment variables or a local `.env` (copy `.env.example`)
 | `ACCESS_TOKEN_EXPIRE_HOURS` | Access-token lifetime in hours (default 12): how often people sign in again, since there is no refresh flow. |
 | `RESET_TOKEN_EXPIRE_MINUTES` | Lifetime of a password-reset link (default 30). |
 | `API_KEY_PEPPER` | Secret mixed into every API-key hash, at least 32 characters (`openssl rand -hex 32`). Unset or blank disables API keys. Changing it invalidates every existing key. |
-| `FASTAPI_PUBLIC_URL` | Public URL of the app, needed by [AI assistants](#ai-assistants-mcp) to connect from anywhere but `localhost`. FastAPI Cloud sets it by itself. It is read from the process environment, so from source export it instead of using `.env`. |
+| `FASTAPI_PUBLIC_URL` | Public URL of the app, needed by [AI assistants](docs/AI.md) to connect from anywhere but `localhost`. FastAPI Cloud sets it by itself. It is read from the process environment, so from source export it instead of using `.env`. |
 | `SMTP_HOST` / `SMTP_PORT` | Outgoing mail server (default port `587`). Leave the host blank to disable sending — links are written to the log instead. |
 | `SMTP_USER` / `SMTP_PASSWORD` | SMTP credentials, if the server needs them. |
 | `SMTP_TLS` / `SMTP_SSL` | STARTTLS (default `true`, port 587) or implicit TLS (`SMTP_SSL=true`, port 465). |
@@ -211,17 +211,8 @@ Bloom serves an [MCP](https://modelcontextprotocol.io) server at `/mcp`, so an a
 your coffees and past brews, log a brew and rate it. *"I just made a V60 with the Guji, 15 g, 250 g
 of water, 45 seconds of pre-infusion, 3 minutes in total. A 4."*
 
-It uses the API keys above: a `read` key can only look things up, and `read` + `write` can also log
-brews and tastings. No tool can edit or delete anything. In Claude Code, for example:
-
-```bash
-claude mcp add --transport http bloom https://bloom.example.com/mcp \
-  --header "Authorization: Bearer bloom_..."
-```
-
-Unless you connect through `localhost`, set `FASTAPI_PUBLIC_URL` to the address you use, or Bloom
-answers `421 Misdirected Request`. The client must be able to send an `Authorization` header; OAuth
-is not supported.
+It uses the API keys above, and no tool can edit or delete anything. See [docs/AI.md](docs/AI.md) to
+connect Claude Code or another assistant, and to use it from your phone.
 
 ### Single sign-on (OIDC)
 
