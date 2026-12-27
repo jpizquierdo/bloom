@@ -18,8 +18,9 @@ from bloom.core.config import get_settings
 from bloom.core.dependencies import get_db
 from bloom.core.logger import configure_logging
 from bloom.db import init_db
+from bloom.mcp.server import mount_mcp
 from bloom.routes import api_keys, auth, bean_lots, beans, brew_methods, brews, grinders, recipes, roasters, tastings, users
-from bloom.services.errors import BadRequestError, ConflictError, ForbiddenError, NotFoundError, UnprocessableError
+from bloom.services.errors import BadRequestError, ConflictError, DomainError, ForbiddenError, NotFoundError, UnprocessableError
 
 
 @asynccontextmanager
@@ -37,7 +38,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 
 # Service errors stay framework-agnostic; this is where each becomes an HTTP status.
-DOMAIN_ERRORS: dict[type[Exception], tuple[int, str]] = {
+DOMAIN_ERRORS: dict[type[DomainError], tuple[int, str]] = {
     BadRequestError: (400, "Bad request"),
     ForbiddenError: (403, "Forbidden"),
     NotFoundError: (404, "Not found"),
@@ -139,6 +140,7 @@ def create_app() -> FastAPI:
     ):
         app.include_router(router, prefix=settings.API_V1_STR)
 
+    mount_mcp(app)
     mount_frontend(app)
 
     return app

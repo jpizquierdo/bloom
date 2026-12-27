@@ -58,7 +58,13 @@ def list_page(
 
     total = db.scalar(select(func.count()).select_from(stmt.subquery())) or 0
     page = (
-        stmt.options(joinedload(Brew.method), joinedload(Brew.author), selectinload(Brew.tastings))
+        stmt.options(
+            joinedload(Brew.method),
+            joinedload(Brew.author),
+            joinedload(Brew.grinder),
+            joinedload(Brew.bean).joinedload(Bean.roaster),
+            selectinload(Brew.tastings),
+        )
         .order_by(Brew.brewed_at.desc(), Brew.id.desc())
         .limit(limit)
         .offset(offset)

@@ -63,6 +63,7 @@ bloom/
 │   │   ├── recipe_service.py  brew_service.py  tasting_service.py  lookups_service.py
 │   │   ├── access.py          # ownership helper (owns_or_admin)
 │   │   └── errors.py          # NotFound/Forbidden/Conflict/Unprocessable/BadRequest (framework-agnostic)
+│   ├── mcp/                   # MCP server: curated tools for AI assistants, a peer of routes/
 │   └── routes/                # FastAPI routers (thin — validate, delegate, return)
 │       ├── auth.py  users.py  beans.py  recipes.py  brews.py
 │       ├── tastings.py  brew_methods.py  grinders.py
@@ -83,7 +84,8 @@ bloom/
 Requests flow **routes → services → repositories → database**, with **domain** called by
 services for any calculation. Dependencies only ever point downward:
 
-- **routes** are thin: parse input, call a service, shape the response. No SQL here.
+- **routes** are thin: parse input, call a service, shape the response. No SQL here. The **MCP
+  tools** (`bloom/mcp/`, decision 30) sit at the same level and follow the same rule.
 - **services** hold business logic and orchestrate repositories + domain functions.
 - **repositories** are the only place that talks to the database.
 - **domain** is pure and imports nothing from the layers above — it never sees a session,
@@ -816,3 +818,31 @@ An installed app stays open for days and iOS gives it no reload button, so:
 
 The page draws under the notch and the home indicator (`viewport-fit=cover`), so anything fixed
 to a screen edge must add the matching `env(safe-area-inset-*)`.
+
+### 30 — AI assistants use a curated MCP server, not the REST API
+
+`/mcp` serves an MCP server (FastAPI's `app.mcp()`, FastMCP underneath) so an assistant can answer
+"what do I have open and how did I brew it last time?" or log a brew from a sentence. The tools are
+written by hand, one per task, instead of generated from the OpenAPI schema: dozens of CRUD
+operations would fill the model's context and offer it actions nobody wants to delegate.
+
+| Tool | Scope | Purpose |
+|------|-------|---------|
+| `find_coffees` | `read` | Search by coffee or roaster name; open or frozen ones |
+| `get_coffee` | `read` | One coffee with its lots and recipes |
+| `list_brews` | `read` | Brews with ratio, extraction, diagnostics and your tasting |
+| `get_brewing_options` | `read` | Active methods and grinders, with their ids |
+| `log_brew` | `write` | Log a brew, from scratch or from a recipe |
+| `rate_brew` | `write` | Add your tasting of a brew |
+
+- **No tool deletes, merges, edits or administers anything**, so a misunderstanding can at worst add
+  a row its owner can delete.
+- **Authentication is the API keys of decision 27**, checked by `ApiKeyVerifier`: FastAPI
+  dependencies do not apply to MCP tools. A key only sees the tools its scopes allow. Session
+  tokens are refused. There is no OAuth, so clients that cannot send a header cannot connect.
+- **Same layer as the routes**: tools call services, so ownership and validation are not repeated.
+  Service errors become `ToolError`s, because FastMCP hides the text of any other exception and the
+  assistant needs it to correct itself.
+- **`list_brews` returns only the caller's brews by default**, unlike the REST log, because
+  "my last brews" is the usual question; `everyone` widens it.
+- FastMCP rejects hosts it does not know (`421`), so a public instance sets `FASTAPI_PUBLIC_URL`.

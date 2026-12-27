@@ -1,0 +1,98 @@
+"""Tool inputs and results that the REST DTOs do not already cover.
+
+Results carry names next to ids, so an assistant can answer without extra lookups. Inputs
+reject unknown fields: a misspelt one must come back as an error, not vanish from the log.
+"""
+
+from datetime import UTC, datetime
+from typing import Annotated, Self
+
+from pydantic import AfterValidator, AliasPath, BaseModel, ConfigDict, Field, model_validator
+
+from bloom.schemas.bean import BeanRead
+from bloom.schemas.bean_lot import BeanLotRead
+from bloom.schemas.brew import BrewRead, BrewUpdate
+from bloom.schemas.common import Page
+from bloom.schemas.lookups import BrewMethodRead, GrinderRead
+from bloom.schemas.recipe import RecipeRead
+from bloom.schemas.tasting import TastingBase, TastingCreate
+
+
+class CoffeeSummary(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+    roaster: str = Field(validation_alias=AliasPath("roaster", "name"))
+    origin_country: str | None
+    process: str | None
+    roast_type: str
+    tasting_notes_label: str | None
+    rating: int | None
+
+
+class CoffeePage(Page[CoffeeSummary]):
+    """Matching coffees, newest first."""
+
+
+class NamedRecipe(RecipeRead):
+    method: str
+    grinder: str | None
+
+
+class CoffeeDetail(BeanRead):
+    lots: list[BeanLotRead]
+    recipes: list[NamedRecipe]
+
+
+class NamedBrew(BrewRead):
+    coffee: str
+    roaster: str
+    method: str
+    grinder: str | None
+    my_tasting: TastingBase | None = Field(default=None, description="The user's own tasting of this brew, if any.")
+
+
+class NamedBrewPage(Page[NamedBrew]):
+    """One page of brews, most recent first."""
+
+
+class BrewingOptions(BaseModel):
+    methods: list[BrewMethodRead]
+    grinders: list[GrinderRead]
+
+
+def _utc_if_naive(value: datetime) -> datetime:
+    # Otherwise the database would read it in its own session time zone.
+    return value if value.tzinfo else value.replace(tzinfo=UTC)
+
+
+class BrewInput(BrewUpdate):
+    """A brew from a recipe (`recipe_id`, plus whatever differed) or from scratch (`bean_id`, `method_id`, `dose_grams`)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    recipe_id: int | None = Field(
+        default=None, description="Start from this recipe: it sets the coffee, the method and any value you omit.", examples=[1]
+    )
+    bean_id: int | None = Field(default=None, description="Coffee brewed. Omit it with recipe_id.", examples=[1])
+    method_id: int | None = Field(default=None, description="Brew method id. Omit it with recipe_id.", examples=[1])
+    brewed_at: Annotated[datetime, AfterValidator(_utc_if_naive)] | None = Field(
+        default=None,
+        description="When it was brewed (defaults to now). Include the user's UTC offset if you can find it out; "
+        "do not ask for it. Without one, the time is taken as UTC.",
+        examples=["2026-07-12T08:00:00+02:00"],
+    )
+
+    @model_validator(mode="after")
+    def _recipe_or_scratch(self) -> Self:
+        if self.recipe_id is not None:
+            if self.bean_id is not None or self.method_id is not None:
+                raise ValueError("recipe_id already sets the coffee and the method: omit bean_id and method_id")
+        elif self.bean_id is None or self.method_id is None or self.dose_grams is None:
+            raise ValueError("give either recipe_id, or all of bean_id, method_id and dose_grams")
+        return self
+
+
+class TastingInput(TastingCreate):
+    model_config = ConfigDict(extra="forbid")
