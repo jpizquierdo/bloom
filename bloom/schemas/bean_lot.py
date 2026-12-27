@@ -14,13 +14,16 @@ from bloom.schemas.user import AuthorRead
 FreezingStorageType = Literal["unknown", "coffee_bag", "coffee_jar", "zip_lock", "vacuum_sealed", "tube"]
 
 
-class BeanLotBase(BaseModel):
+class BeanLotPurchase(BaseModel):
     roast_date: date | None = Field(default=None, description="Roast date.", examples=["2026-07-01"])
     purchase_date: date | None = Field(default=None, description="Purchase date.", examples=["2026-07-05"])
     weight_grams: int | None = Field(default=None, gt=0, description="Bag weight in grams.", examples=[250])
     price: Decimal | None = Field(default=None, ge=0, description="Price paid for the bag.", examples=["18.50"])
     best_bean_date: date | None = Field(default=None, description="Best-before date printed on the bag.", examples=["2026-10-01"])
     bag_open_date: date | None = Field(default=None, description="Date the bag was opened.", examples=["2026-07-08"])
+
+
+class BeanLotBase(BeanLotPurchase):
     freeze_date: date | None = Field(default=None, description="Date the bag was frozen.", examples=["2026-07-10"])
     unfreeze_date: date | None = Field(
         default=None, description="Date the bag was taken out of the freezer; not before `freeze_date`.", examples=["2026-08-01"]

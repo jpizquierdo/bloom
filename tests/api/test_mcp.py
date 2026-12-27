@@ -14,7 +14,7 @@ from bloom.mcp import server
 from bloom.services import api_key_service, users_service
 
 READ_TOOLS = {"find_coffees", "get_coffee", "list_brews", "get_brewing_options"}
-WRITE_TOOLS = {"log_brew", "rate_brew"}
+WRITE_TOOLS = {"log_brew", "rate_brew", "save_recipe", "add_coffee", "add_lot"}
 
 
 @pytest.fixture(autouse=True)
@@ -301,3 +301,91 @@ def test_the_assistant_is_told_why_a_brew_was_refused(call, call_error, key_for,
     # A service rule: the bloom is part of the total time.
     assert "bloom time" in call_error(key, "log_brew", brew={**base, "bloom_seconds": 60, "brew_time_seconds": 30})
     assert call(key, "list_brews")["total"] == 0
+
+
+# --- Recipes ---
+
+
+def test_save_a_brew_as_a_recipe(call, call_error, key_for, bean, lookups):
+    key = key_for()
+    brew = call(
+        key,
+        "log_brew",
+        brew={
+            "bean_id": bean["id"],
+            "method_id": lookups["pourover"]["id"],
+            "grinder_id": lookups["grinder"]["id"],
+            "grind_setting": "24",
+            "dose_grams": 15,
+            "water_grams": 250,
+            "bloom_seconds": 45,
+            "brew_time_seconds": 180,
+            "notes": "a bit sour",
+        },
+    )
+    # A null is "not mentioned", so it must not erase what the brew had.
+    saved = call(key, "save_recipe", recipe={"name": "House V60", "brew_id": brew["id"], "grind_setting": "22", "water_grams": None})
+    assert (saved["bean_id"], saved["method_id"], saved["grinder_id"]) == (bean["id"], brew["method_id"], brew["grinder_id"])
+    assert (saved["dose_grams"], saved["water_grams"], saved["bloom_seconds"], saved["brew_time_seconds"]) == ("15.00", "250.00", 45, 180)
+    assert saved["grind_setting"] == "22"  # overridden
+    assert saved["notes"] is None  # those were about that cup
+
+    [recipe] = call(key, "get_coffee", bean_id=bean["id"])["recipes"]
+    assert (recipe["id"], recipe["name"], recipe["owner"]["username"]) == (saved["id"], "House V60", "alice")
+    assert call_error(key, "save_recipe", recipe={"name": "x", "brew_id": 9999}) == "Brew not found"
+
+
+def test_save_a_recipe_from_scratch(call, call_error, key_for, bean, lookups):
+    key = key_for()
+    recipe = {"name": "Espresso", "bean_id": bean["id"], "method_id": lookups["espresso"]["id"], "dose_grams": 18}
+    saved = call(key, "save_recipe", recipe={**recipe, "yield_grams": 40})
+    assert (saved["bean_id"], saved["dose_grams"], saved["yield_grams"]) == (bean["id"], "18.00", "40.00")
+
+    assert "either brew_id" in call_error(key, "save_recipe", recipe={"name": "x", "bean_id": bean["id"]})
+    assert "omit bean_id" in call_error(key, "save_recipe", recipe={**recipe, "brew_id": 1})
+    assert "yield" in call_error(key, "save_recipe", recipe={**recipe, "yield": 40})
+
+
+# --- Adding coffees ---
+
+
+def test_add_a_coffee_with_its_bag(call, key_for):
+    key = key_for()
+    coffee = call(
+        key,
+        "add_coffee",
+        coffee={
+            "name": "Tarrazú",
+            "roaster": "JR Roasters",
+            "origin_country": "Costa Rica",
+            "process": "washed",
+            "sca_score": 84,
+            "lot": {"roast_date": "2026-12-18", "weight_grams": 250},
+        },
+    )
+    assert (coffee["name"], coffee["roaster"]["name"], coffee["sca_score"]) == ("Tarrazú", "JR Roasters", "84.00")
+    assert (coffee["variety"], coffee["ean"]) == (None, None)
+    [lot] = coffee["lots"]
+    assert (lot["roast_date"], lot["weight_grams"], lot["owner"]["username"]) == ("2026-12-18", 250, "alice")
+
+    # The bag is optional.
+    assert call(key, "add_coffee", coffee={"name": "Kenya AA", "roaster": "jr roasters"})["lots"] == []
+
+
+def test_a_known_coffee_only_gets_a_new_bag(call, call_error, client, alice_headers, key_for, bean):
+    key = key_for("bob")
+    again = {"name": "guji natural", "roaster": "Nomad Coffee", "lot": {"weight_grams": 250}}
+    # The refusal carries the id that add_lot needs, and leaves nothing behind.
+    assert f"already exists (bean {bean['id']})" in call_error(key, "add_coffee", coffee=again)
+    assert call(key, "get_coffee", bean_id=bean["id"])["lots"] == []
+
+    lot = call(key, "add_lot", bean_id=bean["id"], lot={"weight_grams": 250, "price": 18.5})
+    assert (lot["bean_id"], lot["price"], lot["owner"]["username"]) == (bean["id"], "18.50", "bob")
+    assert call_error(key, "add_lot", bean_id=9999, lot={}) == "Bean not found"
+
+
+def test_a_bad_bag_does_not_leave_a_coffee_behind(call, call_error, key_for):
+    key = key_for()
+    for lot in ({"weight_grams": 0}, {"roast_date": "18/12/26"}, {"freeze_date": "2026-12-20"}):  # freezing is not offered
+        call_error(key, "add_coffee", coffee={"name": "Tarrazú", "roaster": "JR Roasters", "lot": lot})
+    assert call(key, "find_coffees")["total"] == 0

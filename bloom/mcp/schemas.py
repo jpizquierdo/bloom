@@ -9,12 +9,12 @@ from typing import Annotated, Self
 
 from pydantic import AfterValidator, AliasPath, BaseModel, ConfigDict, Field, model_validator
 
-from bloom.schemas.bean import BeanRead
-from bloom.schemas.bean_lot import BeanLotRead
+from bloom.schemas.bean import BeanCreate, BeanRead
+from bloom.schemas.bean_lot import BeanLotPurchase, BeanLotRead
 from bloom.schemas.brew import BrewRead, BrewUpdate
-from bloom.schemas.common import Page
+from bloom.schemas.common import MAX_RECIPE_NAME_LENGTH, CleanName, Page
 from bloom.schemas.lookups import BrewMethodRead, GrinderRead
-from bloom.schemas.recipe import RecipeRead
+from bloom.schemas.recipe import RecipeRead, RecipeUpdate
 from bloom.schemas.tasting import TastingBase, TastingCreate
 
 
@@ -99,3 +99,40 @@ class BrewInput(BrewUpdate):
 
 class TastingInput(TastingCreate):
     model_config = ConfigDict(extra="forbid")
+
+
+class RecipeInput(RecipeUpdate):
+    """A recipe from a brew (`brew_id`, plus whatever should differ) or from scratch (`bean_id`, `method_id`, `dose_grams`)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    name: CleanName = Field(
+        max_length=MAX_RECIPE_NAME_LENGTH,
+        description="Recipe name. If the user gives none, make up a short one, like the example.",
+        examples=["Guji V60 15 g"],
+    )
+    brew_id: int | None = Field(
+        default=None,
+        description="Copy this brew (id from list_brews or log_brew): it sets the coffee, the method and any value you omit.",
+        examples=[1],
+    )
+    bean_id: int | None = Field(default=None, description="Coffee the recipe is for. Omit it with brew_id.", examples=[1])
+
+    @model_validator(mode="after")
+    def _brew_or_scratch(self) -> Self:
+        if self.brew_id is not None:
+            if self.bean_id is not None or self.method_id is not None:
+                raise ValueError("brew_id already sets the coffee and the method: omit bean_id and method_id")
+        elif self.bean_id is None or self.method_id is None or self.dose_grams is None:
+            raise ValueError("give either brew_id, or all of bean_id, method_id and dose_grams")
+        return self
+
+
+class LotInput(BeanLotPurchase):
+    model_config = ConfigDict(extra="forbid")
+
+
+class CoffeeInput(BeanCreate):
+    model_config = ConfigDict(extra="forbid")
+
+    lot: LotInput | None = Field(default=None, description="The bag the user has, if they have one.")
