@@ -79,15 +79,38 @@ it apart from your other projects.
 
 4. Run `claude` once in the folder to trust it, check `/mcp`, and exit.
 
-5. Leave it running, here in `tmux`. `dontAsk` refuses anything you have not allowed instead of
-   asking:
+5. Run it as a systemd user service, so it starts with the machine and comes back if it stops.
+   `dontAsk` refuses anything you have not allowed instead of asking:
 
    ```bash
-   tmux new -d -s barista 'claude remote-control --name Barista --permission-mode dontAsk'
+   mkdir -p ~/.config/systemd/user
+   cat > ~/.config/systemd/user/barista.service <<EOF
+   [Unit]
+   Description=Coffee assistant (Claude Code Remote Control)
+
+   [Service]
+   WorkingDirectory=%h/barista
+   ExecStart=$(command -v claude) remote-control --name Barista --permission-mode dontAsk
+   Restart=always
+   RestartSec=60
+
+   [Install]
+   WantedBy=default.target
+   EOF
+
+   systemctl --user daemon-reload
+   systemctl --user enable --now barista
+   sudo loginctl enable-linger "$USER"   # keep it running while you are logged out
    ```
 
-The session then shows up in the Claude app. `tmux` does not survive a reboot; use a service for
-that. To start from scratch, send `/clear`: the log lives in Bloom, so nothing is lost.
+"Barista" then shows up in the Claude app. If it does not, read the log with
+`journalctl --user -u barista`; the usual causes are a folder you have not trusted (step 4) and an
+expired login.
+
+The Claude login ends after a while, even if you use it every day. `claude auth status --text` shows
+the date. To renew it, run `claude auth login` and then `systemctl --user restart barista`.
+
+To start a conversation from scratch, send `/clear`: the log lives in Bloom, so nothing is lost.
 
 ## Other assistants
 
