@@ -53,6 +53,21 @@ def list_for_bean(db: Session, bean_id: int) -> list[BeanLot]:
     return lots_repo.list_for_bean(db, bean_id)
 
 
+def get_open_lot(db: Session, bean_id: int, user: User) -> BeanLot | None:
+    """The user's own bag in use: the most recently purchased one that is neither finished nor in the freezer.
+
+    The web UI preselects a new brew's lot with the same rule (`brews/new.tsx`).
+    """
+    return next(
+        (
+            lot
+            for lot in list_for_bean(db, bean_id)
+            if lot.user_id == user.id and not lot.is_finished and (lot.freeze_date is None or lot.unfreeze_date is not None)
+        ),
+        None,
+    )
+
+
 def get_lot(db: Session, lot_id: int) -> BeanLot:
     """Fetch a lot (any user may read any lot), else 404."""
     lot = lots_repo.get(db, lot_id)
