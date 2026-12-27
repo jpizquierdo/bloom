@@ -65,13 +65,13 @@ it apart from your other projects.
    ```json
    {
      "model": "haiku",
-     "effortLevel": "low",
+     "effortLevel": "medium",
      "permissions": { "allow": ["mcp__bloom__*", "Bash(date:*)"] }
    }
    ```
 
-   For advice on a brew, switch that conversation to a larger model with `/model sonnet`. If it
-   mixes up coffees or amounts, raise the effort first.
+   For advice on a brew, or if it mixes up coffees or amounts, switch that conversation to a larger
+   model with `/model sonnet`.
 
 4. Run `claude` once in the folder to trust it, check `/mcp`, and exit.
 
