@@ -66,9 +66,13 @@ it apart from your other projects.
    {
      "model": "haiku",
      "effortLevel": "medium",
+     "autoCompactWindow": 100000,
      "permissions": { "allow": ["mcp__bloom__*", "Bash(date:*)"] }
    }
    ```
+
+   `autoCompactWindow` makes a long conversation summarise itself before it grows past 100,000 tokens,
+   where Haiku gets more expensive.
 
    For advice on a brew, or if it mixes up coffees or amounts, switch that conversation to a larger
    model with `/model sonnet`.
@@ -83,7 +87,7 @@ it apart from your other projects.
    ```
 
 The session then shows up in the Claude app. `tmux` does not survive a reboot; use a service for
-that. Start a new conversation now and then: the log lives in Bloom, so nothing is lost.
+that. To start from scratch, send `/clear`: the log lives in Bloom, so nothing is lost.
 
 ## Other assistants
 
