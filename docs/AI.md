@@ -59,11 +59,19 @@ it apart from your other projects.
    run `date` and send the time with its UTC offset.
    ```
 
-3. Allow Bloom's tools, so it does not ask every time, in `.claude/settings.json`:
+3. In `.claude/settings.json`, allow Bloom's tools, so it does not ask every time, and pick a small,
+   fast model, which should be enough to look things up and log brews:
 
    ```json
-   { "permissions": { "allow": ["mcp__bloom__*", "Bash(date:*)"] } }
+   {
+     "model": "haiku",
+     "effortLevel": "low",
+     "permissions": { "allow": ["mcp__bloom__*", "Bash(date:*)"] }
+   }
    ```
+
+   For advice on a brew, switch that conversation to a larger model with `/model sonnet`. If it
+   mixes up coffees or amounts, raise the effort first.
 
 4. Run `claude` once in the folder to trust it, check `/mcp`, and exit.
 
