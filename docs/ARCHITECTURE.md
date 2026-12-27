@@ -843,6 +843,8 @@ operations would fill the model's context and offer it actions nobody wants to d
 - **Same layer as the routes**: tools call services, so ownership and validation are not repeated.
   Service errors become `ToolError`s, because FastMCP hides the text of any other exception and the
   assistant needs it to correct itself.
+- **Tools ask to be loaded upfront** (`anthropic/alwaysLoad`): Claude Code otherwise gives the model
+  only their names, and a small model called them blind, missing the filters. Six tools are few enough.
 - **`list_brews` returns only the caller's brews by default**, unlike the REST log, because
   "my last brews" is the usual question; `everyone` widens it.
 - FastMCP rejects hosts it does not know (`421`), so a public instance sets `FASTAPI_PUBLIC_URL`.

@@ -79,8 +79,8 @@ class BrewInput(BrewUpdate):
     method_id: int | None = Field(default=None, description="Brew method id. Omit it with recipe_id.", examples=[1])
     brewed_at: Annotated[datetime, AfterValidator(_utc_if_naive)] | None = Field(
         default=None,
-        description="When it was brewed (defaults to now). Include the user's UTC offset if you can find it out; "
-        "do not ask for it. Without one, the time is taken as UTC.",
+        description="When it was brewed (defaults to now). Write it with the user's UTC offset, taken from what you know "
+        "about them or from the system clock. Only if you cannot find it out, leave it off instead of asking: it is then read as UTC.",
         examples=["2026-07-12T08:00:00+02:00"],
     )
 
