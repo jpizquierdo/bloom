@@ -4,9 +4,10 @@ Results carry names next to ids, so an assistant can answer without extra lookup
 reject unknown fields: a misspelt one must come back as an error, not vanish from the log.
 """
 
-from typing import Self
+from datetime import UTC, datetime
+from typing import Annotated, Self
 
-from pydantic import AliasPath, AwareDatetime, BaseModel, ConfigDict, Field, model_validator
+from pydantic import AfterValidator, AliasPath, BaseModel, ConfigDict, Field, model_validator
 
 from bloom.schemas.bean import BeanRead
 from bloom.schemas.bean_lot import BeanLotRead
@@ -61,6 +62,11 @@ class BrewingOptions(BaseModel):
     grinders: list[GrinderRead]
 
 
+def _utc_if_naive(value: datetime) -> datetime:
+    # Otherwise the database would read it in its own session time zone.
+    return value if value.tzinfo else value.replace(tzinfo=UTC)
+
+
 class BrewInput(BrewUpdate):
     """A brew from a recipe (`recipe_id`, plus whatever differed) or from scratch (`bean_id`, `method_id`, `dose_grams`)."""
 
@@ -71,10 +77,10 @@ class BrewInput(BrewUpdate):
     )
     bean_id: int | None = Field(default=None, description="Coffee brewed. Omit it with recipe_id.", examples=[1])
     method_id: int | None = Field(default=None, description="Brew method id. Omit it with recipe_id.", examples=[1])
-    # Without an offset it would be stored as UTC, hours away from what the user said.
-    brewed_at: AwareDatetime | None = Field(
+    brewed_at: Annotated[datetime, AfterValidator(_utc_if_naive)] | None = Field(
         default=None,
-        description="When it was brewed, with the user's UTC offset (defaults to now).",
+        description="When it was brewed (defaults to now). Include the user's UTC offset if you can find it out; "
+        "do not ask for it. Without one, the time is taken as UTC.",
         examples=["2026-07-12T08:00:00+02:00"],
     )
 

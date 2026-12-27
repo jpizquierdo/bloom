@@ -245,13 +245,13 @@ def test_null_means_not_mentioned_when_brewing_from_a_recipe(call, client, alice
     assert (brew["water_grams"], brew["grinder"], brew["ratio"]) == ("250.00", "Niche Zero", "16.67")
 
 
-def test_a_brew_time_needs_an_offset(call, call_error, key_for, bean, lookups):
+def test_a_brew_time_without_an_offset_is_utc(call, key_for, bean, lookups):
     key = key_for()
     base = {"bean_id": bean["id"], "method_id": lookups["pourover"]["id"], "dose_grams": 15}
-    # "At 9 this morning" without a zone would be stored as 09:00 UTC, the wrong hour for most users.
-    assert "timezone" in call_error(key, "log_brew", brew={**base, "brewed_at": "2026-12-27T09:00:00"})
-    brew = call(key, "log_brew", brew={**base, "brewed_at": "2026-12-27T09:00:00+01:00"})
-    assert datetime.fromisoformat(brew["brewed_at"]) == datetime(2026, 12, 27, 8, tzinfo=UTC)
+    # Assistants send the user's offset when they know it; needing one would mean asking the user every time.
+    for sent, stored_hour in {"2026-12-27T09:00:00+01:00": 8, "2026-12-27T09:00:00": 9}.items():
+        brew = call(key, "log_brew", brew={**base, "brewed_at": sent})
+        assert datetime.fromisoformat(brew["brewed_at"]) == datetime(2026, 12, 27, stored_hour, tzinfo=UTC)
 
 
 def test_the_assistant_is_told_why_a_brew_was_refused(call, call_error, key_for, bean, lookups):
