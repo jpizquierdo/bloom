@@ -77,6 +77,9 @@ class BrewInput(BrewUpdate):
     )
     bean_id: int | None = Field(default=None, description="Coffee brewed. Omit it with recipe_id.", examples=[1])
     method_id: int | None = Field(default=None, description="Brew method id. Omit it with recipe_id.", examples=[1])
+    lot_id: int | None = Field(
+        default=None, description="Lot (bag) used, if the user says which. Otherwise their open bag of this coffee is used.", examples=[1]
+    )
     brewed_at: Annotated[datetime, AfterValidator(_utc_if_naive)] | None = Field(
         default=None,
         description="When it was brewed (defaults to now). Write it with the user's UTC offset, taken from what you know "

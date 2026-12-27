@@ -845,6 +845,8 @@ operations would fill the model's context and offer it actions nobody wants to d
   assistant needs it to correct itself.
 - **Tools ask to be loaded upfront** (`anthropic/alwaysLoad`): Claude Code otherwise gives the model
   only their names, and a small model called them blind, missing the filters. Six tools are few enough.
+- **`log_brew` picks the user's open bag** when no lot is given, with the same rule as the web form.
+  The server does it, because an assistant that is not asked about the bag leaves it out.
 - **`list_brews` returns only the caller's brews by default**, unlike the REST log, because
   "my last brews" is the usual question; `everyone` widens it.
 - FastMCP rejects hosts it does not know (`421`), so a public instance sets `FASTAPI_PUBLIC_URL`.

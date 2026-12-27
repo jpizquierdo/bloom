@@ -234,6 +234,37 @@ def test_log_a_brew_from_a_recipe(call, client, alice_headers, key_for, bean, lo
     assert (brew["dose_grams"], brew["yield_grams"], brew["brew_time_seconds"]) == ("18.00", "40.00", 31)
 
 
+def test_a_brew_defaults_to_the_users_open_bag(call, client, alice_headers, bob_headers, key_for, bean, lookups):
+    def lot(headers, **fields) -> int:
+        resp = client.post(f"/beans/{bean['id']}/lots", headers=headers, json={"weight_grams": 250, **fields})
+        assert resp.status_code == 201, resp.text
+        return resp.json()["id"]
+
+    key = key_for()
+    brew = {"bean_id": bean["id"], "method_id": lookups["pourover"]["id"], "dose_grams": 15}
+
+    # None of these is Alice's bag in use, though all were bought later than the one that is.
+    lot(alice_headers, purchase_date="2026-12-20", is_finished=True)
+    frozen = lot(alice_headers, purchase_date="2026-12-21", freeze_date="2026-12-22")
+    lot(bob_headers, purchase_date="2026-12-23")
+    assert call(key, "log_brew", brew=brew)["lot_id"] is None
+
+    in_use = lot(alice_headers, purchase_date="2026-12-01")
+    assert call(key, "log_brew", brew=brew)["lot_id"] == in_use
+    # A bag the user names wins.
+    assert call(key, "log_brew", brew={**brew, "lot_id": frozen})["lot_id"] == frozen
+    # A thawed bag is in use again, and it is the newest.
+    thawed = lot(alice_headers, purchase_date="2026-12-24", freeze_date="2026-12-24", unfreeze_date="2026-12-26")
+    assert call(key, "log_brew", brew=brew)["lot_id"] == thawed
+
+    recipe = client.post(
+        f"/beans/{bean['id']}/recipes",
+        headers=alice_headers,
+        json={"name": "V60", "method_id": lookups["pourover"]["id"], "dose_grams": "15"},
+    ).json()
+    assert call(key, "log_brew", brew={"recipe_id": recipe["id"]})["lot_id"] == thawed
+
+
 def test_null_means_not_mentioned_when_brewing_from_a_recipe(call, client, alice_headers, key_for, bean, lookups):
     # The tool's schema shows null as the default of every optional field, so assistants may send it.
     recipe = client.post(

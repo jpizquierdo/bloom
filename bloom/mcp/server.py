@@ -166,6 +166,10 @@ def log_brew(brew: BrewInput) -> NamedBrew:
     # Assistants may send null for "not mentioned", which must not blank out the recipe's value.
     fields = brew.model_dump(exclude_none=True, exclude={"recipe_id"})
     with _caller() as (db, user):
+        if brew.lot_id is None:
+            bean_id = brew.bean_id if brew.recipe_id is None else recipe_service.get_recipe(db, brew.recipe_id).bean_id
+            if open_lot := bean_lot_service.get_open_lot(db, bean_id, user):
+                fields["lot_id"] = open_lot.id
         if brew.recipe_id is not None:
             created = brew_service.create_brew_from_recipe(db, brew.recipe_id, BrewFromRecipeCreate(**fields), user)
         else:
