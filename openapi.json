@@ -3644,6 +3644,7 @@
             "anyOf": [
               {
                 "type": "integer",
+                "maximum": 2147483647.0,
                 "exclusiveMinimum": 0.0
               },
               {
@@ -3660,6 +3661,7 @@
             "anyOf": [
               {
                 "type": "number",
+                "maximum": 99999.99,
                 "minimum": 0.0
               },
               {
@@ -3904,6 +3906,7 @@
             "anyOf": [
               {
                 "type": "integer",
+                "maximum": 2147483647.0,
                 "exclusiveMinimum": 0.0
               },
               {
@@ -4156,6 +4159,7 @@
             "anyOf": [
               {
                 "type": "integer",
+                "maximum": 2147483647.0,
                 "exclusiveMinimum": 0.0
               },
               {
@@ -4172,6 +4176,7 @@
             "anyOf": [
               {
                 "type": "number",
+                "maximum": 99999.99,
                 "minimum": 0.0
               },
               {
@@ -4349,6 +4354,7 @@
             "anyOf": [
               {
                 "type": "integer",
+                "maximum": 2147483647.0,
                 "exclusiveMinimum": 0.0
               },
               {
