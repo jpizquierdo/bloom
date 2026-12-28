@@ -9,7 +9,7 @@ from typing import Annotated, Self
 
 from pydantic import AfterValidator, AliasPath, BaseModel, ConfigDict, Field, model_validator
 
-from bloom.schemas.bean import BeanCreate, BeanRead
+from bloom.schemas.bean import BeanCreate, BeanRead, Blend
 from bloom.schemas.bean_lot import BeanLotPurchase, BeanLotRead
 from bloom.schemas.brew import BrewRead, BrewUpdate
 from bloom.schemas.common import MAX_RECIPE_NAME_LENGTH, CleanName, Page
@@ -135,4 +135,6 @@ class LotInput(BeanLotPurchase):
 class CoffeeInput(BeanCreate):
     model_config = ConfigDict(extra="forbid")
 
+    # The web form shows its "single_origin" default before saving; here nobody would see it.
+    blend: Blend = Field(default="unknown", description="Single origin or a blend, if known.", examples=["single_origin"])
     lot: LotInput | None = Field(default=None, description="The bag the user has, if they have one.")

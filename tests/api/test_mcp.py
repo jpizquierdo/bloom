@@ -364,7 +364,7 @@ def test_add_a_coffee_with_its_bag(call, key_for):
         },
     )
     assert (coffee["name"], coffee["roaster"]["name"], coffee["sca_score"]) == ("Tarrazú", "JR Roasters", "84.00")
-    assert (coffee["variety"], coffee["ean"]) == (None, None)
+    assert (coffee["variety"], coffee["ean"], coffee["blend"]) == (None, None, "unknown")  # not told, so not assumed
     [lot] = coffee["lots"]
     assert (lot["roast_date"], lot["weight_grams"], lot["owner"]["username"]) == ("2026-12-18", 250, "alice")
 
@@ -376,7 +376,7 @@ def test_a_known_coffee_only_gets_a_new_bag(call, call_error, client, alice_head
     key = key_for("bob")
     again = {"name": "guji natural", "roaster": "Nomad Coffee", "lot": {"weight_grams": 250}}
     # The refusal carries the id that add_lot needs, and leaves nothing behind.
-    assert f"already exists (bean {bean['id']})" in call_error(key, "add_coffee", coffee=again)
+    assert f"already exists (bean {bean['id']}) — use it instead" in call_error(key, "add_coffee", coffee=again)
     assert call(key, "get_coffee", bean_id=bean["id"])["lots"] == []
 
     lot = call(key, "add_lot", bean_id=bean["id"], lot={"weight_grams": 250, "price": 18.5})
@@ -386,6 +386,14 @@ def test_a_known_coffee_only_gets_a_new_bag(call, call_error, client, alice_head
 
 def test_a_bad_bag_does_not_leave_a_coffee_behind(call, call_error, key_for):
     key = key_for()
-    for lot in ({"weight_grams": 0}, {"roast_date": "18/12/26"}, {"freeze_date": "2026-12-20"}):  # freezing is not offered
-        call_error(key, "add_coffee", coffee={"name": "Tarrazú", "roaster": "JR Roasters", "lot": lot})
+    bad_lots = (
+        {"weight_grams": 0},
+        {"roast_date": "18/12/26"},
+        {"freeze_date": "2026-12-20"},  # freezing is not offered
+        # More than the columns hold: the insert would fail once the coffee is already saved.
+        {"price": 250_000},
+        {"weight_grams": 3_000_000_000},
+    )
+    for lot in bad_lots:
+        assert next(iter(lot)) in call_error(key, "add_coffee", coffee={"name": "Tarrazú", "roaster": "JR Roasters", "lot": lot})
     assert call(key, "find_coffees")["total"] == 0
