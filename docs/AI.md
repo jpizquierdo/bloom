@@ -7,6 +7,8 @@ with your coffee log in plain language:
 - *"How did I brew the Guji last time? It came out sour, what should I change?"*
 - *"I just made a V60 with it: 15 g, 250 g of water, 45 seconds of pre-infusion, 3 minutes in
   total. A 4."*
+- *"Save that one as a recipe."*
+- *"Add this coffee"*, with a photo of the bag. It shows you what it read before saving it.
 
 | Tool | Scope | Purpose |
 |------|-------|---------|
@@ -16,6 +18,9 @@ with your coffee log in plain language:
 | `get_brewing_options` | `read` | Available methods and grinders |
 | `log_brew` | `write` | Log a brew, from scratch or from a recipe |
 | `rate_brew` | `write` | Add your tasting of a brew, once per brew |
+| `save_recipe` | `write` | Save a recipe, by copying a brew or from scratch |
+| `add_coffee` | `write` | Add a coffee and your bag of it |
+| `add_lot` | `write` | Add a new bag of a coffee that is already there |
 
 No tool edits or deletes anything: fix a mistake in the web UI.
 
@@ -26,7 +31,7 @@ No tool edits or deletes anything: fix a mistake in the web UI.
 2. Unless the assistant connects through `localhost`, set `FASTAPI_PUBLIC_URL` to the address it
    uses. An address on your network works too: `http://192.168.1.50:8000`.
 3. Restart Bloom, then create a key under **API keys** in the user menu. `read` can only look things
-   up; add `write` to log brews and tastings. The assistant acts as you.
+   up; add `write` to log brews and tastings, and to add recipes and coffees. The assistant acts as you.
 
 ## Claude Code
 

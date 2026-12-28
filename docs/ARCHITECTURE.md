@@ -834,6 +834,9 @@ operations would fill the model's context and offer it actions nobody wants to d
 | `get_brewing_options` | `read` | Active methods and grinders, with their ids |
 | `log_brew` | `write` | Log a brew, from scratch or from a recipe |
 | `rate_brew` | `write` | Add your tasting of a brew |
+| `save_recipe` | `write` | Save a recipe, by copying a brew or from scratch |
+| `add_coffee` | `write` | Add a coffee and your bag of it |
+| `add_lot` | `write` | Add a new bag of a coffee that is already there |
 
 - **No tool deletes, merges, edits or administers anything**, so a misunderstanding can at worst add
   a row its owner can delete.
@@ -844,9 +847,13 @@ operations would fill the model's context and offer it actions nobody wants to d
   Service errors become `ToolError`s, because FastMCP hides the text of any other exception and the
   assistant needs it to correct itself.
 - **Tools ask to be loaded upfront** (`anthropic/alwaysLoad`): Claude Code otherwise gives the model
-  only their names, and a small model called them blind, missing the filters. Six tools are few enough.
+  only their names, and a small model called them blind, missing the filters. Nine tools are few enough.
 - **`log_brew` picks the user's open bag** when no lot is given, with the same rule as the web form.
   The server does it, because an assistant that is not asked about the bag leaves it out.
+- **A coffee read from a photo is shown to the user before it is saved**, and holds only what is legible on
+  the bag. The server cannot tell a photo from typed text, so this lives in the server's instructions.
+  `add_coffee` never offers `allow_duplicate` (decision 22): a coffee that exists gets a new lot instead.
+- **Freezing is not offered**: splitting a bag into portions stays in the web UI.
 - **`list_brews` returns only the caller's brews by default**, unlike the REST log, because
   "my last brews" is the usual question; `everyone` widens it.
 - FastMCP rejects hosts it does not know (`421`), so a public instance sets `FASTAPI_PUBLIC_URL`.

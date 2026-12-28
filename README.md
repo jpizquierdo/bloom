@@ -208,7 +208,7 @@ curl http://localhost:8000/api/v1/beans?open_lot=true -H "Authorization: Bearer 
 ### AI assistants (MCP)
 
 Bloom serves an [MCP](https://modelcontextprotocol.io) server at `/mcp`, so an assistant can look up
-your coffees and past brews, log a brew and rate it. *"I just made a V60 with the Guji, 15 g, 250 g
+your coffees and past brews, log and rate a brew, save a recipe or add a coffee from a photo of its bag. *"I just made a V60 with the Guji, 15 g, 250 g
 of water, 45 seconds of pre-infusion, 3 minutes in total. A 4."*
 
 It uses the API keys above, and no tool can edit or delete anything. See [docs/AI.md](docs/AI.md) to

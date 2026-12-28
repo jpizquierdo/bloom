@@ -8,11 +8,12 @@ from bloom.core.config import get_settings
 from bloom.core.logger import get_logger
 from bloom.db.models.bean_lot import BeanLot
 from bloom.db.models.brew import Brew
+from bloom.db.models.recipe import Recipe
 from bloom.db.models.user import User
 from bloom.domain.calculations import brew_ratio, classify_extraction, extraction_yield
 from bloom.repositories import brews as brews_repo
 from bloom.schemas.brew import BrewCreate, BrewFilters, BrewRead, BrewUpdate, ExtractionDiagnosticsRead
-from bloom.schemas.recipe import BrewFromRecipeCreate, RecipeParameters
+from bloom.schemas.recipe import BrewFromRecipeCreate, RecipeCreate, RecipeParameters, RecipeUpdate
 from bloom.schemas.tasting import TastingRead
 from bloom.services import bean_lot_service, bean_service, lookups_service, recipe_service
 from bloom.services.access import owns_or_admin
@@ -106,6 +107,14 @@ def create_brew_from_recipe(db: Session, recipe_id: int, data: BrewFromRecipeCre
     payload = {field: getattr(recipe, field) for field in _RECIPE_PARAMETER_FIELDS}
     payload.update(data.model_dump(exclude_unset=True))
     return create_brew(db, BrewCreate(bean_id=recipe.bean_id, method_id=recipe.method_id, **payload), user, recipe_id=recipe.id)
+
+
+def create_recipe_from_brew(db: Session, brew_id: int, data: RecipeUpdate, user: User) -> Recipe:
+    """Save a brew's parameters, plus overrides, as a recipe for the same coffee. Brew notes are never copied."""
+    brew = get_brew(db, brew_id)
+    payload = {field: getattr(brew, field) for field in (*_RECIPE_PARAMETER_FIELDS, "method_id")}
+    payload.update(data.model_dump(exclude_unset=True))
+    return recipe_service.create_recipe(db, brew.bean_id, RecipeCreate(**payload), user)
 
 
 def _resolve_lot(db: Session, lot_id: int, bean_id: int) -> BeanLot:

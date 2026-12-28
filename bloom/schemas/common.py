@@ -10,6 +10,8 @@ from bloom.domain.naming import normalize_name
 
 # Numeric caps match the PostgreSQL column capacity; text caps bound authenticated writes.
 MAX_BREWING_MASS_GRAMS = Decimal("9999.99")
+MAX_LOT_WEIGHT_GRAMS = 2_147_483_647
+MAX_LOT_PRICE = Decimal("99999.99")
 MAX_WATER_TEMP_CELSIUS = Decimal("999.9")
 MAX_TDS_PERCENT = Decimal("99.99")
 MAX_BREW_TIME_SECONDS = 2_147_483_647

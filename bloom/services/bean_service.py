@@ -92,7 +92,7 @@ def create_bean(db: Session, data: BeanCreate, user: User, allow_duplicate: bool
             roaster=roaster,
             name=fields["name"],
             exclude_id=None,
-            hint="open it, or resend with allow_duplicate=true",
+            hint="use it instead",
         )
     bean = beans_repo.add(db, user_id=user.id, roaster_id=roaster.id, **fields)
     db.commit()
