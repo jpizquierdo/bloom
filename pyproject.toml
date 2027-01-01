@@ -7,7 +7,7 @@ license = "AGPL-3.0-or-later"
 license-files = ["LICENSE"]
 requires-python = ">=3.14"
 dependencies = [
-    "fastapi[mcp,standard]>=0.169.0",
+    "fastapi[mcp,standard]>=0.170.9",
     "sqlalchemy>=2.0.51",
     "psycopg[binary]>=3.3.4",
     "alembic>=1.18.5",
